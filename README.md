@@ -8,9 +8,29 @@ An independent fork of **CPython 3.15.3** that experiments with the C implementa
 
 ## Results
 
-[set](#set) · [int](#int) · [tuple](#tuple) · [str](#str) · [list](#list) · [dict](#dict) · [Full comparison](#full-comparison)
+[bytes](#bytes) · [set](#set) · [int](#int) · [tuple](#tuple) · [str](#str) · [list](#list) · [dict](#dict) · [Full comparison](#full-comparison)
 
-Measurements use release builds on an **Apple M4** with Clang 21, `-O3` and PGO disabled. The paired slowdown check below uses four-process blocks. The other tables show medians across fresh processes, 20 per build for the list iterator experiment, 10 for the list and tuple input experiments, and 12 for the earlier three-build comparison. A speedup above 1× means the patched build took less time for that input.
+Measurements use release builds on an **Apple M4** with Clang 21, `-O3` and PGO disabled. The paired slowdown check below uses four-process blocks. The other tables show medians across fresh processes, 20 per build for the list iterator experiment, 10 for the byte search, byte counting, list input and tuple input experiments, and 12 for the earlier three-build comparison. A speedup above 1× means the patched build took less time for that input.
+
+### bytes
+
+![Before-and-after timings for finding and counting one byte in 12-byte and 64-KiB buffers.](benchmarks/core-types/2026-12-11-bytes/bytes.png)
+
+For an exact one-byte needle such as `b'x'`, CPython can read the value directly and skip acquiring a buffer view. Forward search still uses the existing scan, including the platform’s `memchr` on long buffers. For counting, the loop accumulates at most 65,535 matches in a 16-bit partial total before adding it to the full-size result. Clang can use narrower vector lanes for this loop.
+
+Times are nanoseconds per call, comparing `39fb83c` with `b06886a` on the same Apple M4. Each value is the median of 10 fresh processes per build, with alternating build order. The same prebuilt buffer is reused for every call.
+
+| Method | Matches | 12 B · before → after | Speedup | 64 KiB · before → after | Speedup |
+| --- | --- | ---: | ---: | ---: | ---: |
+| `find` | First byte | 15.60 → 12.57 | 1.24× | 15.79 → 12.73 | 1.24× |
+| `find` | Last byte | 16.03 → 13.14 | 1.22× | 1,061.00 → 1,061.34 | 1.00× |
+| `find` | Absent | 16.09 → 13.23 | 1.22× | 1,058.10 → 1,059.61 | 1.00× |
+| `count` | No matches | 16.61 → 13.14 | 1.26× | 7,963.03 → 1,800.64 | 4.42× |
+| `count` | One match | 16.66 → 13.16 | 1.27× | 7,956.58 → 1,799.94 | 4.42× |
+| `count` | Every other byte | 16.68 → 13.07 | 1.28× | 7,962.87 → 1,807.78 | 4.40× |
+| `count` | Every byte | 16.66 → 13.06 | 1.28× | 7,963.11 → 1,809.27 | 4.40× |
+
+The two-byte needle controls on a 12-byte buffer measured 1.14× for `find` and 1.17× for `count`. [All 16 timings](benchmarks/core-types/2026-12-11-bytes/timings.txt) · [Raw samples](benchmarks/core-types/2026-12-11-bytes/samples.json)
 
 ### set
 
@@ -245,7 +265,7 @@ The first path should point inside your project’s `.venv-steroids`. The second
 Build the baseline and patched revisions with the same compiler and options. From the repository root, pass their executable paths to the runner in that order.
 
 ```sh
-python3 benchmarks/core-types/compare.py --suite set-list-iter /path/to/baseline/python /path/to/patched/python
+python3 benchmarks/core-types/compare.py --suite bytes /path/to/baseline/python /path/to/patched/python
 ```
 
-Use `--suite set-list` for direct list input or `--suite set` for tuple input. The runner prints median times and writes `samples.json` in the current directory. For the earlier integer, tuple, string, list and dictionary results, use the three-build procedure. [Exact inputs](benchmarks/core-types/compare.py) · [Three-build procedure](benchmarks/core-types/2026-12-11-dict-copy/diagnosis.md#repeating-the-timings) · [Upstream CPython README](README.rst) · [License](LICENSE)
+Use `--suite set-list-iter` for list iterators, `--suite set-list` for direct list input or `--suite set` for tuple input. The runner prints median times and writes `samples.json` in the current directory. For the earlier integer, tuple, string, list and dictionary results, use the three-build procedure. [Exact inputs](benchmarks/core-types/compare.py) · [Three-build procedure](benchmarks/core-types/2026-12-11-dict-copy/diagnosis.md#repeating-the-timings) · [Upstream CPython README](README.rst) · [License](LICENSE)

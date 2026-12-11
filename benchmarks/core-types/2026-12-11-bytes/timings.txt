@@ -1,0 +1,17 @@
+Case                                      Before ns   After ns    Ratio
+find, 12 B, first                             15.60      12.57    1.24x
+find, 12 B, last                              16.03      13.14    1.22x
+find, 12 B, absent                            16.09      13.23    1.22x
+count, 12 B, none                             16.61      13.14    1.26x
+count, 12 B, one                              16.66      13.16    1.27x
+count, 12 B, half                             16.68      13.07    1.28x
+count, 12 B, all                              16.66      13.06    1.28x
+find, 65536 B, first                          15.79      12.73    1.24x
+find, 65536 B, last                         1061.00    1061.34    1.00x
+find, 65536 B, absent                       1058.10    1059.61    1.00x
+count, 65536 B, none                        7963.03    1800.64    4.42x
+count, 65536 B, one                         7956.58    1799.94    4.42x
+count, 65536 B, half                        7962.87    1807.78    4.40x
+count, 65536 B, all                         7963.11    1809.27    4.40x
+find, 12 B, two-byte needle                   18.94      16.58    1.14x
+count, 12 B, two-byte needle                  19.27      16.50    1.17x
