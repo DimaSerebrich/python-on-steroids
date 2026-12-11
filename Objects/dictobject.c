@@ -5430,6 +5430,9 @@ static PyObject *
 dict_new(PyTypeObject *type, PyObject *Py_UNUSED(args), PyObject *Py_UNUSED(kwds))
 {
     /* tp_new ignores args/kwds; args/kwds are consumed by dict_init (tp_init). */
+    if (type == &PyDict_Type) {
+        return PyDict_New();
+    }
     PyObject *self = dict_new_untracked(type);
     if (self == NULL) {
         return NULL;

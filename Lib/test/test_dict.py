@@ -37,6 +37,25 @@ class DictTest(unittest.TestCase):
         self.assertEqual(dict(), {})
         self.assertIsNot(dict(), {})
 
+    def test_new_after_releasing_dicts(self):
+        class Slotted(dict):
+            __slots__ = ('slot',)
+
+        pool = [dict(old=i) for i in range(32)]
+        pool.clear()
+        self.assertEqual(dict.__new__(dict, ignored=1), {})
+        src = {'first': [], 'second': 2}
+        copies = [dict(src, second=3) for _ in range(32)]
+        copies[0].clear()
+        for copy in copies[1:]:
+            self.assertEqual(list(copy), list(src))
+            self.assertIs(copy['first'], src['first'])
+            self.assertEqual(copy['second'], 3)
+        sub = Slotted(src)
+        sub.slot = 42
+        self.assertIs(type(sub), Slotted)
+        self.assertEqual(sub.slot, 42)
+
     def test_literal_constructor(self):
         # check literal constructor for different sized dicts
         # (to exercise the BUILD_MAP oparg).
