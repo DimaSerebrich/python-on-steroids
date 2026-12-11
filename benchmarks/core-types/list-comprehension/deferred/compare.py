@@ -1,4 +1,4 @@
-"""Compare ordinary, eager and deferred growth on one experimental executable."""
+"""Compare three list growth policies on one experimental executable."""
 
 import argparse
 import hashlib
@@ -17,17 +17,22 @@ MODES = {
     "eager": ["-X", "listcomp_reserve"],
     "deferred": ["-X", "listcomp_deferred"],
 }
+GROWTH_MODES = {
+    "ordinary": [],
+    "deferred": ["-X", "listcomp_deferred"],
+    "revised": ["-X", "listcomp_growth"],
+}
 BLOCKS = 24
 
 
-def command(binary, cache, mode, script):
+def command(binary, cache, flags, script):
     return [
         binary,
         "-I",
         "-B",
         "-X",
         f"pycache_prefix={cache}",
-        *MODES[mode],
+        *flags,
         str(script),
     ]
 
@@ -45,22 +50,24 @@ def short_worker(reverse):
     return original["worker"](reverse)
 
 
-def compare(binary, cache, short_only=False):
+def compare(
+    binary, cache, short_only=False, modes=MODES, check=HERE / "check.py"
+):
     blocks = []
     sizes = {}
     digests = None
-    orders = list(itertools.permutations(MODES))
+    orders = list(itertools.permutations(modes))
     for i in range(BLOCKS):
         first = orders[i % len(orders)]
         block = []
         for mode in (*first, *reversed(first)):
             if short_only:
-                cmd = command(binary, cache, mode, __file__) + [
+                cmd = command(binary, cache, modes[mode], __file__) + [
                     "--short-worker"
                 ]
             else:
                 cmd = command(
-                    binary, cache, mode, HERE.parent / "compare.py"
+                    binary, cache, modes[mode], HERE.parent / "compare.py"
                 ) + ["--worker"]
             if (i // len(orders)) % 2:
                 cmd.append("--reverse")
@@ -76,11 +83,9 @@ def compare(binary, cache, short_only=False):
         blocks.append(block)
     memory = {
         mode: json.loads(
-            subprocess.check_output(
-                command(binary, cache, mode, HERE / "check.py")
-            )
+            subprocess.check_output(command(binary, cache, modes[mode], check))
         )
-        for mode in MODES
+        for mode in modes
     }
     return {
         "blocks": blocks,
@@ -94,9 +99,11 @@ def compare(binary, cache, short_only=False):
 
 
 def summarize(data, name):
-    times = {m: [] for m in MODES}
+    modes = GROWTH_MODES if "revised" in data["result_bytes"] else MODES
+    ordinary, previous, candidate = modes
+    times = {m: [] for m in modes}
     for block in data["blocks"]:
-        for mode in MODES:
+        for mode in modes:
             times[mode].append(
                 statistics.geometric_mean(
                     row[name] for label, row in block if label == mode
@@ -118,15 +125,20 @@ def summarize(data, name):
 
     return (
         {m: statistics.median(t) for m, t in times.items()},
-        change("deferred", "ordinary"),
-        change("eager", "ordinary"),
-        change("deferred", "eager"),
+        change(candidate, ordinary),
+        change(previous, ordinary),
+        change(candidate, previous),
     )
 
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("binary", nargs="?")
+    p.add_argument(
+        "--growth-fix",
+        action="store_true",
+        help="compare ordinary, deferred and revised growth",
+    )
     p.add_argument("--short-only", action="store_true")
     p.add_argument(
         "--short-worker", action="store_true", help=argparse.SUPPRESS
@@ -140,7 +152,16 @@ if __name__ == "__main__":
     if not args.binary or not args.out:
         p.error("supply the experimental interpreter and --out")
     with tempfile.TemporaryDirectory() as cache:
-        data = compare(args.binary, cache, args.short_only)
+        if args.growth_fix:
+            data = compare(
+                args.binary,
+                cache,
+                args.short_only,
+                GROWTH_MODES,
+                HERE / "growth-fix/check.py",
+            )
+        else:
+            data = compare(args.binary, cache, args.short_only)
     args.out.write_text(json.dumps(data, indent=2) + "\n")
     for name in data["result_digests"]:
         times, (delta, lo, hi), _, _ = summarize(data, name)

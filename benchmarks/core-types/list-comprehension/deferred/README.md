@@ -1,5 +1,7 @@
 # Deferred reservation for list comprehensions
 
+The follow-up measures a revised first allocation for short lists and exact tuples. [Growth policy and measurements](growth-fix/README.md)
+
 This experiment compares three compilation modes of the same CPython 3.15.3 fork executable on an Apple M4. Ordinary growth is the default. Eager mode reserves output slots before the loop. Deferred mode uses ordinary growth for the first four outputs. On the fifth append, after the expression has run, it reads the current length of the exact source list. If that length exceeds eight, it reserves up to 4,096 slots. Further growth follows the normal list policy. The extra operation is in the body of the loop, so an empty source executes the ordinary initialization and exit sequence.
 
 ![Timings and retained memory for the three allocation strategies.](comparison.png)

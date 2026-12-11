@@ -1,0 +1,108 @@
+--- a/Include/internal/pycore_list.h
++++ b/Include/internal/pycore_list.h
+@@ -59,6 +59,9 @@
+ PyAPI_FUNC(int)
+ _PyList_AppendWithSource(PyListObject *self, PyObject *newitem, PyObject *source);
+
++PyAPI_FUNC(int)
++_PyList_AppendCompGrow(PyListObject *self, PyObject *item, PyObject *source);
++
+ static inline int
+ _PyList_AppendTakeRef(PyListObject *self, PyObject *newitem)
+ {
+--- a/Include/internal/pycore_magic_number.h
++++ b/Include/internal/pycore_magic_number.h
+@@ -311,7 +311,7 @@
+ */
+
+ /* Private to the list comprehension experiment. */
+-#define PYC_MAGIC_NUMBER 21338
++#define PYC_MAGIC_NUMBER 21339
+ /* This is equivalent to converting PYC_MAGIC_NUMBER to 2 bytes
+    (little-endian) and then appending b'\r\n'. */
+ #define PYC_MAGIC_NUMBER_TOKEN \
+--- a/Objects/listobject.c
++++ b/Objects/listobject.c
+@@ -589,6 +589,35 @@
+             /* A failed speculative allocation can still fit an ordinary append. */
+             PyErr_Clear();
+         }
++    }
++    return _PyList_AppendTakeRefListResize(self, item);
++}
++
++/* The caller only reaches this helper when the destination is full. */
++int
++_PyList_AppendCompGrow(PyListObject *self, PyObject *item, PyObject *source)
++{
++    Py_ssize_t len = Py_SIZE(self);
++    if (len == 0 && self->allocated == 0 && self->ob_item == NULL) {
++        /* A tuple cannot shrink during evaluation. A mutable source still
++           starts with the usual four slots, even if it was originally large. */
++        Py_ssize_t capacity = 4;
++        if (PyTuple_CheckExact(source)) {
++            Py_ssize_t size = PyTuple_GET_SIZE(source);
++            capacity = Py_MIN(size, 4096);
++        }
++        if (capacity > 0) {
++            ensure_shared_on_resize(self);
++            if (list_preallocate_exact(self, capacity) == 0) {
++                FT_ATOMIC_STORE_PTR_RELEASE(self->ob_item[0], item);
++                Py_SET_SIZE(self, 1);
++                return 0;
++            }
++            PyErr_Clear();  /* Retry using ordinary growth. */
++        }
++    }
++    if (len == 4 && PyList_CheckExact(source)) {
++        return _PyList_AppendWithSource(self, item, source);
+     }
+     return _PyList_AppendTakeRefListResize(self, item);
+ }
+--- a/Python/bytecodes.c
++++ b/Python/bytecodes.c
+@@ -1387,6 +1387,16 @@
+             ERROR_IF(err < 0);
+         }
+
++        inst(LIST_APPEND_COMP_GROW, (list, iter, unused, v -- list, iter, unused)) {
++            PyListObject *dest = (PyListObject *)PyStackRef_AsPyObjectBorrow(list);
++            PyObject *item = PyStackRef_AsPyObjectSteal(v);
++            int err = 0;
++            if (!_PyList_TryAppendTakeRef(dest, item)) {
++                err = _PyList_AppendCompGrow(dest, item, PyStackRef_AsPyObjectBorrow(iter));
++            }
++            ERROR_IF(err < 0);
++        }
++
+         inst(SET_ADD, (set, unused[oparg-1], v -- set, unused[oparg-1])) {
+             PyObject *set_o = PyStackRef_AsPyObjectBorrow(set);
+             // gh-154902: user code can rebind __conditional_annotations__
+--- a/Python/codegen.c
++++ b/Python/codegen.c
+@@ -4637,14 +4637,19 @@
+             else {
+                 VISIT(c, expr, elt);
+                 if (iter_pos == ITERABLE_ON_STACK && asdl_seq_LEN(generators) == 1 &&
+-                    n == 0 && _Py_get_xoption(&_Py_GetConfig()->xoptions,
+-                                               L"listcomp_deferred") != NULL) {
++                    n == 0) {
++                    const PyWideStringList *options = &_Py_GetConfig()->xoptions;
+                     assert(depth == 2);
+-                    ADDOP(c, elt_loc, LIST_APPEND_DEFERRED);
++                    if (_Py_get_xoption(options, L"listcomp_growth")) {
++                        ADDOP(c, elt_loc, LIST_APPEND_COMP_GROW);
++                        break;
++                    }
++                    if (_Py_get_xoption(options, L"listcomp_deferred")) {
++                        ADDOP(c, elt_loc, LIST_APPEND_DEFERRED);
++                        break;
++                    }
+                 }
+-                else {
+-                    ADDOP_I(c, elt_loc, LIST_APPEND, depth + 1);
+-                }
++                ADDOP_I(c, elt_loc, LIST_APPEND, depth + 1);
+             }
+             break;
+         case COMP_SETCOMP:
