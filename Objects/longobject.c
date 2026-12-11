@@ -2325,6 +2325,24 @@ long_to_decimal_string_internal(PyObject *aa,
 static PyObject *
 long_to_decimal_string(PyObject *aa)
 {
+    PyLongObject *a = (PyLongObject *)aa;
+    if (_PyLong_IsCompact(a)) {
+        /* One limb needs at most _PyLong_DECIMAL_SHIFT + 1 decimal digits
+           and a possible minus sign. Avoid the multi-limb scratch object. */
+        char buf[_PyLong_DECIMAL_SHIFT + 2];
+        char *end = buf + sizeof(buf);
+        char *p = end;
+        stwodigits value = medium_value(a);
+        digit magnitude = (digit)(value < 0 ? -value : value);
+        do {
+            *--p = (char)('0' + magnitude % 10);
+            magnitude /= 10;
+        } while (magnitude);
+        if (value < 0) {
+            *--p = '-';
+        }
+        return _PyUnicode_FromASCII(p, end - p);
+    }
     PyObject *v;
     if (long_to_decimal_string_internal(aa, &v, NULL, NULL, NULL) == -1)
         return NULL;

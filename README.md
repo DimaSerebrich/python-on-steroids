@@ -14,6 +14,39 @@ Measurements use release builds on an **Apple M4** with Clang 21, `-O3` and PGO 
 
 ### Jinja2 HTML report
 
+#### Escaping the order report
+
+![Before and after timings for converting the report’s integers, escaping its 401 values and rendering the full page twice.](benchmarks/applications/jinja2/escape/comparison.png)
+
+Rendering the compiled template took **1.01% less time** than the previous fork with the attribute-lookup patch. A second run measured **1.45% less time**. For a fresh environment and template on every page, both intervals include zero.
+
+The original 18.4% was the self time of MarkupSafe’s Python `escape` function. On the fork with faster attribute lookup, the wrapper accounted for 19.4% of profiled render time and the native `_escape_inner` helper accounted for 3.1%. [Profile before this patch](benchmarks/applications/jinja2/attribute-lookup/profile-after.json)
+
+Each page passes `escape` 200 strings and 201 integers. Each order ID appears twice, followed by the final order count. MarkupSafe calls `str(value)` for the integers before passing their text to its native HTML escaper. CPython now writes the decimal digits of a compact integer into a small stack buffer and creates the result string directly. That saves a temporary Python integer allocation on each conversion.
+
+| Work per report | Previous fork | Patched fork | Time change | Median interval |
+| --- | ---: | ---: | ---: | ---: |
+| Convert 201 integers to strings | 8.07 µs | 5.17 µs | -36.00% | -37.04% to -34.72% |
+| Escape all 401 values | 88.53 µs | 85.92 µs | -3.05% | -4.63% to -1.65% |
+| Render compiled template | 255.75 µs | 253.45 µs | -1.01% | -1.68% to -0.27% |
+| Compile and render | 985.31 µs | 982.00 µs | -0.33% | -2.03% to +1.39% |
+| Render compiled template · repeat | 259.46 µs | 256.16 µs | -1.45% | -1.97% to -0.53% |
+| Compile and render · repeat | 1,006.19 µs | 1,003.57 µs | -0.46% | -1.38% to +1.89% |
+
+The baseline is the published fork at `dd57856`, including the earlier `AttributeError` optimization. Each run used 20 balanced four-process blocks without a profiler. The isolated measurements replay the exact arguments captured during one render, in their original order. They include the loop over those arguments. Both full-report runs used the same template, packages, and native MarkupSafe extension. All workers produced the same 13,829 bytes of HTML as the original report, verified by SHA-256. [Isolated samples](benchmarks/applications/jinja2/escape/replay.json) · [First report run](benchmarks/applications/jinja2/escape/samples.json) · [Second report run](benchmarks/applications/jinja2/escape/repeat.json)
+
+<details>
+<summary>Reproduce the escape and full-report timings</summary>
+
+Use the package directory from the Jinja2 installation instructions below. Run each command with the same two release builds.
+
+```sh
+python3 benchmarks/applications/jinja2/compare.py --baseline-label previous_fork /path/to/previous-fork/python /path/to/patched/python --packages ./build/jinja-packages --escape-only --output ./build/escape-replay.json
+python3 benchmarks/applications/jinja2/compare.py --baseline-label previous_fork /path/to/previous-fork/python /path/to/patched/python --packages ./build/jinja-packages --output ./build/escape-report.json
+```
+
+</details>
+
 #### Attribute lookup profile and follow-up
 
 ![Jinja2 report timing after optimizing AttributeError, compared with the previous fork and upstream.](benchmarks/applications/jinja2/attribute-lookup/comparison.png)

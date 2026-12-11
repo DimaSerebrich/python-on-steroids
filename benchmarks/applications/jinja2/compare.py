@@ -16,6 +16,7 @@ HERE = Path(__file__).resolve().parent
 ORDERS = 100
 BLOCKS = 20
 REPEATS = {"compile_and_render": 40, "render_compiled": 200}
+ESCAPE_REPEATS = {"escape_page_inputs": 400, "stringify_page_integers": 2000}
 
 
 def make_workload():
@@ -38,7 +39,40 @@ def make_workload():
     return compile_and_render, render_compiled
 
 
-def worker(packages, reverse):
+def make_escape_jobs(expected_page):
+    from unittest.mock import patch
+    from markupsafe import escape
+
+    inputs = []
+
+    def record(value):
+        inputs.append(value)
+        return escape(value)
+
+    # Generated template code imports escape from jinja2.runtime.
+    with patch("jinja2.runtime.escape", record):
+        _, render = make_workload()
+        inputs.clear()
+        if render() != expected_page:
+            raise ValueError("Recording escape inputs changed the page")
+    integers = [value for value in inputs if type(value) is int]
+    if (len(integers) != 201 or sum(type(v) is str for v in inputs) != 200
+            or len(inputs) != 401):
+        raise ValueError("Unexpected escape input mix")
+
+    def escape_page_inputs():
+        for value in inputs:
+            escape(value)
+
+    def stringify_page_integers():
+        for value in integers:
+            str(value)
+
+    return [("escape_page_inputs", escape_page_inputs),
+            ("stringify_page_integers", stringify_page_integers)]
+
+
+def worker(packages, reverse, escape_only=False):
     sys.path.insert(0, str(packages))
     from importlib.metadata import version
     from markupsafe import _speedups
@@ -49,6 +83,10 @@ def worker(packages, reverse):
             or "Shop &lt;0&gt; &amp; Co." not in page):
         raise ValueError("Unexpected HTML report")
     jobs = [("compile_and_render", compile_and_render), ("render_compiled", render_compiled)]
+    repeats = REPEATS
+    if escape_only:
+        jobs = make_escape_jobs(page)
+        repeats = ESCAPE_REPEATS
     if reverse:
         jobs.reverse()
     timings = {}
@@ -57,9 +95,9 @@ def worker(packages, reverse):
             render()
         gc.collect()
         start = time.perf_counter_ns()
-        for _ in range(REPEATS[name]):
+        for _ in range(repeats[name]):
             render()
-        timings[name] = (time.perf_counter_ns() - start) / REPEATS[name] / 1000
+        timings[name] = (time.perf_counter_ns() - start) / repeats[name] / 1000
 
     output = page.encode("utf-8")
     return {
@@ -87,7 +125,7 @@ def summary(blocks, case, baseline="upstream"):
             statistics.median(ratios), ratios[rank - 1], ratios[-rank])
 
 
-def compare(binaries, packages, baseline):
+def compare(binaries, packages, baseline, escape_only=False):
     blocks = []
     common = None
     versions = {}
@@ -100,6 +138,8 @@ def compare(binaries, packages, baseline):
         for label in order:
             cmd = [binaries[label], "-B", "-P", "-S", __file__, "--worker",
                    "--packages", str(packages)]
+            if escape_only:
+                cmd.append("--escape-only")
             if (i // 2) % 2:
                 cmd.append("--reverse")
             result = json.loads(subprocess.check_output(cmd, env=env))
@@ -109,7 +149,8 @@ def compare(binaries, packages, baseline):
                 raise ValueError("HTML or dependency mismatch between workers")
             common = result
         blocks.append(block)
-    return {"common": common, "python": versions, "repeats": REPEATS,
+    return {"common": common, "python": versions,
+            "repeats": ESCAPE_REPEATS if escape_only else REPEATS,
             "executable_sha256": {k: hashlib.sha256(Path(p).read_bytes()).hexdigest()
                                   for k, p in binaries.items()},
             "blocks": blocks}
@@ -120,20 +161,23 @@ if __name__ == "__main__":
     parser.add_argument("--packages", required=True, type=Path)
     parser.add_argument("--worker", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--reverse", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument("--escape-only", action="store_true",
+                        help="replay the report's escape inputs and integer conversions")
     parser.add_argument("--output", type=Path, default=Path("samples.json"))
     parser.add_argument("--baseline-label", choices=("upstream", "previous_fork"), default="upstream")
     parser.add_argument("baseline", nargs="?")
     parser.add_argument("fork", nargs="?")
     args = parser.parse_args()
     if args.worker:
-        print(json.dumps(worker(args.packages.resolve(), args.reverse)))
+        print(json.dumps(worker(args.packages.resolve(), args.reverse, args.escape_only)))
     else:
         if not (args.baseline and args.fork):
             parser.error("supply both interpreter paths")
         label = args.baseline_label
-        data = compare({label: args.baseline, "fork": args.fork}, args.packages.resolve(), label)
+        data = compare({label: args.baseline, "fork": args.fork},
+                       args.packages.resolve(), label, args.escape_only)
         args.output.write_text(json.dumps(data, indent=2) + "\n")
-        for case in REPEATS:
+        for case in data["repeats"]:
             old, new, ratio, lo, hi = summary(data["blocks"], case, label)
             print(f"{case}: {old:.2f} -> {new:.2f} us. "
                   f"Paired time change {ratio-1:+.2%} [{lo-1:+.2%}, {hi-1:+.2%}]")
