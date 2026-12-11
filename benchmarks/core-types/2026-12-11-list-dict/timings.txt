@@ -1,0 +1,19 @@
+Case                                      Before ns   After ns    Ratio
+list, sort empty                              11.82       9.49    1.25x
+list, sort one item                           11.91       9.55    1.25x
+list, sort one item with key                  27.12      27.79    0.98x
+list, sort 32 ordered items                   54.69      54.66    1.00x
+list, compare alias of 4 items                 9.51       7.43    1.28x
+list, compare alias of 1024 items            446.90       7.34   60.90x
+list, compare equal 64-item lists             34.41      34.43    1.00x
+list, first item differs                      13.11      13.53    0.97x
+dict, construct from 1-pair list              61.76      59.95    1.03x
+dict, update from 4-pair tuple                80.43      76.00    1.06x
+dict, construct from 64 pairs                938.93     864.40    1.09x
+dict, construct from zip of 64              1177.91    1109.66    1.06x
+dict, construct from 64 list pairs           973.53    1009.46    0.96x
+dict, construct from mapping                  37.28      41.33    0.90x
+dict, compare after 16 deletions              17.00       8.49    2.00x
+dict, compare after 4096 deletions          2246.49       8.41  267.13x
+dict, compare two fresh empty dicts            7.90       8.35    0.95x
+dict, compare equal 64-item dicts            304.87     282.77    1.08x

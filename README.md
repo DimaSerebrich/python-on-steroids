@@ -1,6 +1,32 @@
 # Python on Steroids
 
-This independent fork of CPython measures how changes to built-in types affect everyday operations. The experiments below compare upstream CPython 3.15.3 with the three patches through [`ceb1212`](https://github.com/DimaSerebrich/python-on-steroids/commit/ceb1212).
+This independent fork of CPython 3.15.3 measures how changes to built-in types affect specific Python operations. Each experiment identifies the baseline, the patched code and the inputs used.
+
+## Lists and dictionaries
+
+On 11 December 2026 we compared the previous fork revision (`7818e18`) with the list and dictionary changes through `d7ebe6e`. Both release builds used the same Apple M4, Clang 21.0.0 and `-O3`, with PGO disabled. The screenshots show median nanoseconds per operation over ten processes per build, alternating which build ran first. [Baseline-to-patched diff](https://github.com/DimaSerebrich/python-on-steroids/compare/7818e18...d7ebe6e)
+
+### List sorting and comparison
+
+- `list.sort()` can return immediately for an empty list or a single item with no key function. Sorting a singleton took 9.55 ns, down from 11.91 ns. A singleton with a supplied key still calls it once and took 27.79 ns, up from 27.12 ns.
+- When both operands refer to the same list, every corresponding item is identical. The comparison now returns immediately for all six comparison operators. Equality for a 1,024-item list and its alias fell from 446.90 ns to 7.34 ns. Two distinct, equal 64-item lists took 34.43 ns, compared with 34.41 ns before. [List patch and tests](https://github.com/DimaSerebrich/python-on-steroids/commit/ec0fce0)
+
+![Eight list timings, including empty and singleton sorts, sorts with a key, equality with an alias, and comparisons of distinct lists.](benchmarks/core-types/2026-12-11-list-dict/list.png)
+
+### Dictionary construction and equality
+
+- When an input iterator yields an exact two-item tuple, the tuple keeps its key and value alive during insertion. The constructor and `update()` can insert the pair directly. Building a dictionary from 64 tuples went from 938.93 ns to 864.40 ns. Two controls took longer in the patched build. Construction from 64 list pairs rose from 973.53 ns to 1,009.46 ns, and copying a one-entry dictionary with `dict(src)` rose from 37.28 ns to 41.33 ns.
+- Deleting keys one by one can leave a dictionary with a large table and zero live entries. When the left operand is empty, equality now checks the right operand's live count and returns. Comparing against `{}` after 4,096 individual deletions fell from 2,246.49 ns to 8.41 ns. Deletions took place outside the timer. Two freshly created empty dictionaries took 8.35 ns, up from 7.90 ns. [Dictionary patch and tests](https://github.com/DimaSerebrich/python-on-steroids/commit/d7ebe6e)
+
+![Ten dictionary timings, including tuple and list pairs, zip, a dictionary input, and equality after deleting 16 or 4,096 keys.](benchmarks/core-types/2026-12-11-list-dict/dict.png)
+
+To repeat these 18 cases, build `7818e18` and `d7ebe6e` with the same options and run the benchmark from the current checkout. The script writes raw samples into the current directory. [Exact inputs](benchmarks/core-types/compare.py) · [Timing table](benchmarks/core-types/2026-12-11-list-dict/timings.txt) · [All 360 samples](benchmarks/core-types/2026-12-11-list-dict/samples.json)
+
+```sh
+python3 benchmarks/core-types/compare.py --suite list-dict /path/to/baseline/python /path/to/patched/python
+```
+
+The patched interpreter passed 18 selected test modules in release mode, nine in debug mode and seven in a free-threaded debug build running with the GIL disabled. The last run included the dedicated concurrent list and dictionary tests.
 
 ## Counting spaces in seven languages
 
@@ -22,7 +48,7 @@ Tuple comparison skips leading positions where both tuples refer to the same obj
 
 ![Tuple equality timings for shared items, equal distinct items, and an early mismatch.](benchmarks/core-types/2026-12-11/tuple.png)
 
-## Reproducing the measurements
+## Reproducing the string, integer and tuple measurements
 
 Both runs took place on 11 December 2026 on an Apple M4 running macOS 27.2.1. Both interpreters used Clang 21.0.0 and `-O3`, with profile-guided optimization disabled. Each reported time is a median of ten fresh processes per build. The benchmark alternates which build runs first and creates inputs outside the timed statements. The patched interpreter passed 20 selected CPython test modules in the release build and eight in the debug build.
 

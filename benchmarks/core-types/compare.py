@@ -1,9 +1,9 @@
-"""Run from the checkout: python3 benchmarks/core-types/compare.py BEFORE AFTER."""
+"""Compare two CPython builds on a selected suite of built-in type operations."""
 
+import argparse
 import json
 import statistics
 import subprocess
-import sys
 import timeit
 from pathlib import Path
 
@@ -42,10 +42,41 @@ for language, sample in SPACE_SAMPLES.items():
 CASES["str.count, emoji control"] = ("s = 'Сонце ☀️ і хмари 🌤'; c = ' '", "s.count(c)")
 CASES["str.count, two-character control"] = ("s = 'У Києві сонячно'; c = 'но'", "s.count(c)")
 
+LIST_DICT_CASES = {
+    "list, sort empty": ("a = []", "a.sort()"),
+    "list, sort one item": ("a = [1]", "a.sort()"),
+    "list, sort one item with key": ("a = [1]", "a.sort(key=abs)"),
+    "list, sort 32 ordered items": ("a = list(range(32))", "a.sort()"),
+    "list, compare alias of 4 items": ("a = list(range(4)); b = a", "a == b"),
+    "list, compare alias of 1024 items": ("a = list(range(1024)); b = a", "a == b"),
+    "list, compare equal 64-item lists": ("a = list(range(64)); b = a.copy()", "a == b"),
+    "list, first item differs": ("a = [1, 2, 3]; b = [0, 2, 3]", "a == b"),
+    "dict, construct from 1-pair list": ("src = [(1, 2)]", "dict(src)"),
+    "dict, update from 4-pair tuple": (
+        "src = tuple(enumerate(range(4))); d = dict(src)", "d.update(src)"
+    ),
+    "dict, construct from 64 pairs": ("src = list(enumerate(range(64)))", "dict(src)"),
+    "dict, construct from zip of 64": ("x = tuple(range(64))", "dict(zip(x, x))"),
+    "dict, construct from 64 list pairs": (
+        "src = [[i, i] for i in range(64)]", "dict(src)"
+    ),
+    "dict, construct from mapping": ("src = {1: 2}", "dict(src)"),
+    "dict, compare after 16 deletions": (
+        "d = dict.fromkeys(range(16)); e = {}\nfor k in range(16): del d[k]", "d == e"
+    ),
+    "dict, compare after 4096 deletions": (
+        "d = dict.fromkeys(range(4096)); e = {}\nfor k in range(4096): del d[k]", "d == e"
+    ),
+    "dict, compare two fresh empty dicts": ("d = {}; e = {}", "d == e"),
+    "dict, compare equal 64-item dicts": ("d = dict.fromkeys(range(64)); e = d.copy()", "d == e"),
+}
 
-def measure():
+SUITES = {"core-types": CASES, "list-dict": LIST_DICT_CASES}
+
+
+def measure(cases):
     samples = {}
-    for name, (setup, statement) in CASES.items():
+    for name, (setup, statement) in cases.items():
         timer = timeit.Timer(statement, setup)
         number = 4096
         elapsed = timer.timeit(number)
@@ -57,25 +88,31 @@ def measure():
     return samples
 
 
-def compare(before, after):
+def compare(before, after, suite):
     runs = {"before": [], "after": []}
     pair = [("before", before), ("after", after)]
     for _ in range(10):
         for label, binary in pair:
-            output = subprocess.check_output([binary, "-I", __file__, "--worker"])
+            output = subprocess.check_output([binary, "-I", __file__, "--worker", "--suite", suite])
             runs[label].append(json.loads(output))
         pair.reverse()
     Path("samples.json").write_text(json.dumps(runs, indent=2))
     print(f"{'Case':40s} {'Before ns':>10s} {'After ns':>10s} {'Ratio':>8s}")
-    for name in CASES:
+    for name in SUITES[suite]:
         old, new = (statistics.median(run[name] for run in group) for group in runs.values())
         print(f"{name:40s} {old:10.2f} {new:10.2f} {old/new:7.2f}x")
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] == ["--worker"]:
-        print(json.dumps(measure()))
-    elif len(sys.argv) == 3:
-        compare(*sys.argv[1:])
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--suite", choices=SUITES, default="core-types")
+    parser.add_argument("--worker", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument("before", nargs="?")
+    parser.add_argument("after", nargs="?")
+    args = parser.parse_args()
+    if args.worker:
+        print(json.dumps(measure(SUITES[args.suite])))
+    elif args.before and args.after:
+        compare(args.before, args.after, args.suite)
     else:
-        sys.exit(__doc__)
+        parser.error("supply the paths to both the baseline and patched interpreters")
