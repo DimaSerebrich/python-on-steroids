@@ -1,0 +1,11 @@
+Case                                      Before ns   After ns    Ratio
+set, empty tuple                              36.91      26.13    1.41x
+set, 4 integers in tuple                      61.43      45.54    1.35x
+set, 64 integers in tuple                    490.20     394.76    1.24x
+set, 1024 integers in tuple                 6793.01    5509.33    1.23x
+set, 64 duplicate entries                    375.38     278.56    1.35x
+frozenset, 64 integers in tuple              586.21     490.14    1.20x
+set.update, 64 existing tuple keys           354.18     259.78    1.36x
+set, 64 integers in list                     478.31     484.00    0.99x
+set, iterator over 64 integers               481.81     482.61    1.00x
+set, copy 64-item set                        158.40     155.41    1.02x

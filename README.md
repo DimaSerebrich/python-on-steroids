@@ -8,9 +8,23 @@ An independent fork of **CPython 3.15.3** that experiments with the C implementa
 
 ## Results
 
-[int](#int) · [tuple](#tuple) · [str](#str) · [list](#list) · [dict](#dict) · [Full comparison](#full-comparison)
+[set](#set) · [int](#int) · [tuple](#tuple) · [str](#str) · [list](#list) · [dict](#dict) · [Full comparison](#full-comparison)
 
-Each screenshot below shows the original experiment. The tables give the latest measurements on an **Apple M4** with Clang 21, release builds, `-O3` and PGO disabled. Times are medians across 12 fresh processes per build. A speedup above 1× means the patched build took less time for that input.
+Measurements use release builds on an **Apple M4** with Clang 21, `-O3` and PGO disabled. Times are medians across fresh processes, 10 per build for the set experiment and 12 for the earlier three-build comparison. A speedup above 1× means the patched build took less time for that input.
+
+### set
+
+![Before-and-after timings for set and frozenset construction and set.update with tuples, plus list, iterator and set controls.](benchmarks/core-types/2026-12-11-set/set.png)
+
+When the input is a built-in tuple, `set`, `frozenset` and `set.update` can read its items directly by index. This saves an iterator allocation and a call to advance it for each item. Tuple subclasses still use their iteration protocol.
+
+| Operation on a tuple of 64 distinct integers | Before (`1626b85`) | Patched (`02d61d0`) | Speedup |
+| --- | ---: | ---: | ---: |
+| Build a set | 490.20 ns | 394.76 ns | **1.24×** |
+| Build a frozenset | 586.21 ns | 490.14 ns | **1.20×** |
+| Update a set that already contains all 64 items | 354.18 ns | 259.78 ns | **1.36×** |
+
+The input was prepared outside the timer. The two builds alternated which ran first. For the same 64 integers, the list input measured 0.99×, the explicit iterator 1.00× and the set input 1.02×. [All ten timings](benchmarks/core-types/2026-12-11-set/timings.txt) · [Raw samples](benchmarks/core-types/2026-12-11-set/samples.json)
 
 ### int
 
@@ -78,7 +92,7 @@ The copy fix alone improved the one-key case by **1.30×** (37.25 → 28.68 ns).
 
 ### Full comparison
 
-The final run covers 40 operations on patched revision `81aeae1`. Each screenshot includes both baselines and the control cases.
+The earlier three-build run covers 40 operations on patched revision `81aeae1`. Each screenshot includes both baselines and the control cases.
 
 **Lists and dictionaries, including the copy fix** · [Timings as text](benchmarks/core-types/2026-12-11-dict-copy/dict-copy.txt)
 
@@ -172,7 +186,7 @@ The first path should point inside your project’s `.venv-steroids`. The second
 Build the baseline and patched revisions with the same compiler and options. From the repository root, pass their executable paths to the runner in that order.
 
 ```sh
-python3 benchmarks/core-types/compare.py --suite list-dict /path/to/baseline/python /path/to/patched/python
+python3 benchmarks/core-types/compare.py --suite set /path/to/baseline/python /path/to/patched/python
 ```
 
-The runner prints median times and writes `samples.json` in the current directory. Use the three-build procedure to reproduce the tables above. [Exact inputs](benchmarks/core-types/compare.py) · [Three-build procedure](benchmarks/core-types/2026-12-11-dict-copy/diagnosis.md#repeating-the-timings) · [Upstream CPython README](README.rst) · [License](LICENSE)
+The runner prints median times and writes `samples.json` in the current directory. For the earlier integer, tuple, string, list and dictionary results, use the three-build procedure. [Exact inputs](benchmarks/core-types/compare.py) · [Three-build procedure](benchmarks/core-types/2026-12-11-dict-copy/diagnosis.md#repeating-the-timings) · [Upstream CPython README](README.rst) · [License](LICENSE)
