@@ -1,4 +1,4 @@
-"""Compare one HTML report on two interpreters using the same installed packages."""
+"""Compare an HTML report across interpreters or Jinja2 package builds."""
 
 import argparse
 import gc
@@ -125,7 +125,7 @@ def summary(blocks, case, baseline="upstream"):
             statistics.median(ratios), ratios[rank - 1], ratios[-rank])
 
 
-def compare(binaries, packages, baseline, escape_only=False):
+def compare(binaries, packages, baseline, escape_only=False, fork_packages=None):
     blocks = []
     common = None
     versions = {}
@@ -136,8 +136,9 @@ def compare(binaries, packages, baseline, escape_only=False):
         block = []
         env = {**os.environ, "PYTHONHASHSEED": str(i + 1), "PYTHONPATH": ""}
         for label in order:
+            source = fork_packages if label == "fork" and fork_packages else packages
             cmd = [binaries[label], "-B", "-P", "-S", __file__, "--worker",
-                   "--packages", str(packages)]
+                   "--packages", str(source)]
             if escape_only:
                 cmd.append("--escape-only")
             if (i // 2) % 2:
@@ -159,6 +160,8 @@ def compare(binaries, packages, baseline, escape_only=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--packages", required=True, type=Path)
+    parser.add_argument("--fork-packages", type=Path,
+                        help="use a second package directory for the fork workers")
     parser.add_argument("--worker", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--reverse", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--escape-only", action="store_true",
@@ -175,7 +178,12 @@ if __name__ == "__main__":
             parser.error("supply both interpreter paths")
         label = args.baseline_label
         data = compare({label: args.baseline, "fork": args.fork},
-                       args.packages.resolve(), label, args.escape_only)
+                       args.packages.resolve(), label, args.escape_only, args.fork_packages)
+        if args.fork_packages:
+            data["jinja_environment_sha256"] = {
+                key: hashlib.sha256((directory / "jinja2/environment.py").read_bytes()).hexdigest()
+                for key, directory in ((label, args.packages), ("fork", args.fork_packages))
+            }
         args.output.write_text(json.dumps(data, indent=2) + "\n")
         for case in data["repeats"]:
             old, new, ratio, lo, hi = summary(data["blocks"], case, label)

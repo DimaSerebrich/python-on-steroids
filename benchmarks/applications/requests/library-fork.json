@@ -1,0 +1,216 @@
+{
+  "python": "3.12.9 (main, Feb 12 2025, 15:09:19) [Clang 19.1.6 ]",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "source_sha256": {
+    "baseline": {
+      "models.py": "d1bc0d990abf5d5ebee05f890911b4363fadf2d5264b686a963df47c529b6ace",
+      "sessions.py": "96fbb30bbbf06a59a5268d13b57885149756aa3f31695b5c15e41dd7bb2f67a6"
+    },
+    "candidate": {
+      "models.py": "ddeb3b56a45b0fca42855682d3b1e8a76bc7eddb309e8fce8dd7f131d4617d60",
+      "sessions.py": "50e334f7cb8eefaf5abeb57a6a01b53949920ac1b8ba27d38d6e41ac2d0d587c"
+    }
+  },
+  "dependencies": {
+    "requests": "2.34.2",
+    "urllib3": "2.8.0",
+    "certifi": "2026.11.20",
+    "idna": "3.22",
+    "charset-normalizer": "3.5.3"
+  },
+  "rounds": 12,
+  "loops_per_sample": 2000,
+  "warmup": 250,
+  "summary": {
+    "get_params": {
+      "baseline_us": 34.48214575473685,
+      "candidate_us": 27.399510247050785,
+      "paired_reduction_pct": 19.74689563903822,
+      "faster_rounds": 11
+    },
+    "post_json": {
+      "baseline_us": 29.242405988043174,
+      "candidate_us": 22.256354248384014,
+      "paired_reduction_pct": 24.081896642733636,
+      "faster_rounds": 11
+    }
+  },
+  "prepared": {
+    "get_params": {
+      "method": "GET",
+      "url": "https://api.example.test/v1/orders?status=new&status=paid&q=Kyiv+%26+Lviv&page=2",
+      "headers": [
+        [
+          "User-Agent",
+          "python-requests/2.34.2"
+        ],
+        [
+          "Accept-Encoding",
+          "gzip, deflate, br"
+        ],
+        [
+          "Accept",
+          "*/*"
+        ],
+        [
+          "Connection",
+          "keep-alive"
+        ]
+      ],
+      "body_hex": null
+    },
+    "post_json": {
+      "method": "POST",
+      "url": "https://api.example.test/v1/orders",
+      "headers": [
+        [
+          "User-Agent",
+          "python-requests/2.34.2"
+        ],
+        [
+          "Accept-Encoding",
+          "gzip, deflate, br"
+        ],
+        [
+          "Accept",
+          "*/*"
+        ],
+        [
+          "Connection",
+          "keep-alive"
+        ],
+        [
+          "Content-Length",
+          "92"
+        ],
+        [
+          "Content-Type",
+          "application/json"
+        ]
+      ],
+      "body_hex": "7b22637573746f6d6572223a20225c75303431615c75303433385c75303435375c7530343332222c20226974656d73223a205b7b22736b75223a2022412d3137222c2022717479223a20327d5d2c202270616964223a20747275657d"
+    }
+  },
+  "samples_us": [
+    {
+      "baseline": {
+        "get_params": 34.328833484323695,
+        "post_json": 29.236728994874284
+      },
+      "candidate": {
+        "get_params": 27.41247901576571,
+        "post_json": 21.88954150187783
+      }
+    },
+    {
+      "candidate": {
+        "post_json": 21.579624997684732,
+        "get_params": 26.985041506122798
+      },
+      "baseline": {
+        "post_json": 29.601479502161965,
+        "get_params": 34.702353994362056
+      }
+    },
+    {
+      "baseline": {
+        "post_json": 28.761312511051074,
+        "get_params": 34.25210449495353
+      },
+      "candidate": {
+        "post_json": 21.884687506826594,
+        "get_params": 32.09527049330063
+      }
+    },
+    {
+      "candidate": {
+        "get_params": 29.148520989110693,
+        "post_json": 22.80960397911258
+      },
+      "baseline": {
+        "get_params": 35.127125011058524,
+        "post_json": 30.016395990969613
+      }
+    },
+    {
+      "baseline": {
+        "get_params": 34.897979494417086,
+        "post_json": 31.211312481900677
+      },
+      "candidate": {
+        "get_params": 28.279082995140925,
+        "post_json": 22.564666985999793
+      }
+    },
+    {
+      "candidate": {
+        "post_json": 22.24283351097256,
+        "get_params": 27.386541478335857
+      },
+      "baseline": {
+        "post_json": 29.32641698862426,
+        "get_params": 33.955770486500114
+      }
+    },
+    {
+      "baseline": {
+        "post_json": 29.248082981212065,
+        "get_params": 37.512604001676664
+      },
+      "candidate": {
+        "post_json": 22.269874985795468,
+        "get_params": 26.45097899949178
+      }
+    },
+    {
+      "candidate": {
+        "get_params": 37.05291650840081,
+        "post_json": 37.05375001300126
+      },
+      "baseline": {
+        "get_params": 33.96154151414521,
+        "post_json": 28.717708017211407
+      }
+    },
+    {
+      "baseline": {
+        "get_params": 33.77577100764029,
+        "post_json": 28.286937507800758
+      },
+      "candidate": {
+        "get_params": 26.919791504042223,
+        "post_json": 25.9491250035353
+      }
+    },
+    {
+      "candidate": {
+        "post_json": 22.280104516539723,
+        "get_params": 26.792479009600356
+      },
+      "baseline": {
+        "post_json": 28.89541699551046,
+        "get_params": 34.63545802515
+      }
+    },
+    {
+      "baseline": {
+        "post_json": 32.264020992442966,
+        "get_params": 34.670583496335894
+      },
+      "candidate": {
+        "post_json": 21.58160399994813,
+        "get_params": 29.130437498679385
+      }
+    },
+    {
+      "candidate": {
+        "get_params": 27.056708495365456,
+        "post_json": 21.20518751326017
+      },
+      "baseline": {
+        "get_params": 34.03227048693225,
+        "post_json": 28.774395992513746
+      }
+    }
+  ]
+}

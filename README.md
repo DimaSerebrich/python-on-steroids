@@ -2,9 +2,28 @@
 
 # Python on Steroids
 
-An independent fork of **CPython 3.15.3** that experiments with the C implementations of Python’s built-in types. You can inspect each patch, repeat its benchmarks, or use the interpreter in a project virtual environment.
+Python on Steroids brings an optimized **CPython 3.15.3** interpreter and independently installable Python library forks into one checkout. You can use the libraries on standard CPython, build the interpreter, or run both together.
 
-[Results](#results) · [Application example](#application-example) · [Install the interpreter](#install-the-interpreter) · [Use it in your project](#use-it-in-your-project)
+[Libraries](#libraries) · [Interpreter results](#results) · [Application example](#application-example) · [Install the interpreter](#install-the-interpreter) · [Use it in your project](#use-it-in-your-project)
+
+## Libraries
+
+| Library | Changes in the fork | Repository |
+| --- | --- | --- |
+| Requests 2.34.2 | Reduces work when preparing cookies, query parameters and session settings. Reads long lines from streamed responses in segments. | [requests-on-steroids](https://github.com/DimaSerebrich/requests-on-steroids) |
+| Jinja2 3.1.6 | Resolves template expressions such as `order.id` on plain dictionaries without raising an exception for each ordinary key. | [jinja2-on-steroids](https://github.com/DimaSerebrich/jinja2-on-steroids) |
+
+Clone the workspace with its pinned library revisions. If you already have this checkout, run `git submodule update --init --recursive` after pulling.
+
+```sh
+git clone --depth 1 --recurse-submodules --shallow-submodules https://github.com/DimaSerebrich/python-on-steroids.git
+cd python-on-steroids
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install ./libraries/requests ./libraries/jinja2
+```
+
+Use Python 3.10 or newer to install both libraries together. On Windows, activate the environment with `.\.venv\Scripts\Activate.ps1`. To install just one library, pass its directory to pip. Applications keep using `import requests` and `import jinja2`. [Library benchmarks and workflow](libraries/README.md)
 
 ## Results
 
