@@ -2108,6 +2108,45 @@ class AttributeErrorTests(unittest.TestCase):
         self.assertEqual(exc.name, 'carry')
         self.assertIs(exc.obj, sentinel)
 
+    def test_reset_lookup_context_without_keywords(self):
+        err = AttributeError("first", name="key", obj={})
+        err.__init__("second")
+        self.assertEqual(err.args, ("second",))
+        self.assertIsNone(err.name)
+        self.assertIsNone(err.obj)
+
+    def test_lookup_preserves_existing_context(self):
+        err = AttributeError(name="inner")
+
+        class Raises:
+            @property
+            def outer(self):
+                raise err
+
+        with self.assertRaises(AttributeError) as cm:
+            getattr(Raises(), "outer")
+        self.assertIs(cm.exception, err)
+        self.assertEqual(err.name, "inner")
+        self.assertIsNone(err.obj)
+
+    def test_subclass_lookup_context_uses_setattr(self):
+        assigned = []
+
+        class CustomError(AttributeError):
+            def __setattr__(self, name, value):
+                assigned.append((name, value))
+                super().__setattr__(name, value)
+
+        class Raises:
+            @property
+            def key(self):
+                raise CustomError()
+
+        obj = Raises()
+        with self.assertRaises(CustomError):
+            getattr(obj, "key")
+        self.assertEqual(assigned, [("name", "key"), ("obj", obj)])
+
     def test_getattr_has_name_and_obj(self):
         class A:
             blech = None

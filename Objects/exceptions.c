@@ -2695,16 +2695,18 @@ AttributeError_init(PyObject *op, PyObject *args, PyObject *kwds)
         return -1;
     }
 
-    PyObject *empty_tuple = PyTuple_New(0);
-    if (!empty_tuple) {
-        return -1;
-    }
-    if (!PyArg_ParseTupleAndKeywords(empty_tuple, kwds, "|$OO:AttributeError", kwlist,
-                                     &name, &obj)) {
+    if (kwds != NULL) {
+        PyObject *empty_tuple = PyTuple_New(0);
+        if (!empty_tuple) {
+            return -1;
+        }
+        if (!PyArg_ParseTupleAndKeywords(empty_tuple, kwds, "|$OO:AttributeError", kwlist,
+                                         &name, &obj)) {
+            Py_DECREF(empty_tuple);
+            return -1;
+        }
         Py_DECREF(empty_tuple);
-        return -1;
     }
-    Py_DECREF(empty_tuple);
 
     PyAttributeErrorObject *self = PyAttributeErrorObject_CAST(op);
     Py_XSETREF(self->name, Py_XNewRef(name));

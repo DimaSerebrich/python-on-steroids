@@ -1287,7 +1287,19 @@ _Py_COMP_DIAG_POP
 int
 _PyObject_SetAttributeErrorContext(PyObject* v, PyObject* name)
 {
-    assert(PyErr_Occurred());
+    PyObject *raised = _PyThreadState_GET()->current_exception;
+    assert(raised != NULL);
+    if (Py_IS_TYPE(raised, (PyTypeObject *)PyExc_AttributeError)) {
+        // The built-in type stores both attributes in plain object members.
+        PyAttributeErrorObject *err = (PyAttributeErrorObject *)raised;
+        Py_BEGIN_CRITICAL_SECTION(raised);
+        if (err->name == NULL && err->obj == NULL) {
+            FT_ATOMIC_STORE_PTR_RELEASE(err->name, Py_NewRef(name));
+            FT_ATOMIC_STORE_PTR_RELEASE(err->obj, Py_NewRef(v));
+        }
+        Py_END_CRITICAL_SECTION();
+        return 0;
+    }
     if (!PyErr_ExceptionMatches(PyExc_AttributeError)){
         return 0;
     }
