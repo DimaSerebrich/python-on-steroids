@@ -1,0 +1,207 @@
+# Built-in type benchmarks
+
+Measurements use release builds on an Apple M4 with Clang 21, `-O3` and PGO disabled. Run the reproduction commands from the repository root.
+
+## range
+
+![Before-and-after timings for range membership, count, index lookup, subscripts and slices with iteration controls.](2026-12-11-range/range.png)
+
+Integer membership checks use native comparisons and arithmetic when the value, bounds and step fit CPython’s compact integer representation. For steps of +1 and −1, the bounds alone determine membership, even for arbitrarily large integers. Both `r.count(x)` and `r.index(x)` reuse that check.
+
+Indexing checks the sign directly. After normalizing a negative index, only the lower bound needs checking. In a zero-based range with step +1, the normalized index is already the result.
+
+| Operation | Before (`4d6f4b0`) | Patched (`6f290e4`) | Speedup |
+| --- | ---: | ---: | ---: |
+| `5432 in range(10000)`, ascending | 31.17 ns | 6.45 ns | **4.83×** |
+| `5432 in range(10000, 0, -1)`, descending | 31.11 ns | 7.17 ns | **4.34×** |
+| Membership with step +3, value present | 31.10 ns | 6.79 ns | **4.58×** |
+| Membership with step −3, value between two elements | 34.16 ns | 6.64 ns | **5.14×** |
+| Membership with a 2,048-bit integer, step +1 | 59.88 ns | 14.20 ns | **4.22×** |
+| Positive subscript into a zero-based range | 28.51 ns | 13.05 ns | **2.18×** |
+| Negative subscript into a descending range | 39.92 ns | 26.74 ns | **1.49×** |
+| `r[100:9000:2]` on a zero-based range | 53.91 ns | 44.00 ns | **1.23×** |
+
+Ranges and lookup values were prepared outside the timer. The iteration control (`sum(range(100))` with the range prebuilt) measured 1.00×, and membership via float equality measured 0.99×. [All 14 timings](2026-12-11-range/timings.txt) · [Raw samples](2026-12-11-range/samples.json)
+
+## bytes
+
+![Before-and-after timings for finding and counting one byte in 12-byte and 64-KiB buffers.](2026-12-11-bytes/bytes.png)
+
+For an exact one-byte needle such as `b'x'`, CPython can read the value directly and skip acquiring a buffer view. Forward search still uses the existing scan, including the platform’s `memchr` on long buffers. For counting, the loop accumulates at most 65,535 matches in a 16-bit partial total before adding it to the full-size result. Clang can use narrower vector lanes for this loop.
+
+Times are nanoseconds per call, comparing `39fb83c` with `b06886a` on the same Apple M4. Each value is the median of 10 fresh processes per build, with alternating build order. The same prebuilt buffer is reused for every call.
+
+| Method | Matches | 12 B · before → after | Speedup | 64 KiB · before → after | Speedup |
+| --- | --- | ---: | ---: | ---: | ---: |
+| `find` | First byte | 15.60 → 12.57 | 1.24× | 15.79 → 12.73 | 1.24× |
+| `find` | Last byte | 16.03 → 13.14 | 1.22× | 1,061.00 → 1,061.34 | 1.00× |
+| `find` | Absent | 16.09 → 13.23 | 1.22× | 1,058.10 → 1,059.61 | 1.00× |
+| `count` | No matches | 16.61 → 13.14 | 1.26× | 7,963.03 → 1,800.64 | 4.42× |
+| `count` | One match | 16.66 → 13.16 | 1.27× | 7,956.58 → 1,799.94 | 4.42× |
+| `count` | Every other byte | 16.68 → 13.07 | 1.28× | 7,962.87 → 1,807.78 | 4.40× |
+| `count` | Every byte | 16.66 → 13.06 | 1.28× | 7,963.11 → 1,809.27 | 4.40× |
+
+The two-byte needle controls on a 12-byte buffer measured 1.14× for `find` and 1.17× for `count`. [All 16 timings](2026-12-11-bytes/timings.txt) · [Raw samples](2026-12-11-bytes/samples.json)
+
+## set
+
+### Direct list slowdown check
+
+![Paired timings and uncertainty intervals for direct lists and list iterators, including a same-binary control.](2026-12-11-set-control/comparison.png)
+
+**The earlier 2% slowdown for `set(src)` did not recur.** With the same release executables and `src = list(range(64))`, the paired time change was −0.96%. Its interval includes zero and excludes a 2% slowdown. The iterator patch still reduced the time for `set(iter(src))` by 10.91% (1.12×). Both timings include building and discarding the set. The iterator case also includes creating the iterator.
+
+| Expression | Before (`04300cb`) | Iterator patch (`96f8f06`) | Paired time change | Interval for the median |
+| --- | ---: | ---: | ---: | ---: |
+| `set(src)` | 425.16 ns | 419.45 ns | −0.96% | −2.66% to +0.27% |
+| `set(iter(src))` | 491.10 ns | 437.31 ns | −10.91% | −12.63% to −10.33% |
+
+In the earlier run, the direct-list median rose from 436.83 to 444.79 ns. Pairing those original samples by run gives a wide interval (−3.51% to +5.24%). The new same-binary control gave −0.47% for direct lists, with an interval of −1.08% to +1.17%. The earlier result is consistent with timing variability on this machine. [Original samples](2026-12-11-set-list-iter/samples.json) · [Paired samples](2026-12-11-set-control/samples.json) · [Same-binary samples](2026-12-11-set-control/same-build.json)
+
+The direct-list branch returns before the iterator type check. In the arm64 disassembly, its loop moved 16 bytes and retained the same instructions and helper calls. The measurements support keeping the iterator patch as published.
+
+<details>
+<summary>Measurement method and reproduction</summary>
+
+Each comparison used 32 blocks of four fresh processes, alternating ABBA and BAAB order. We also alternated which expression ran first across pairs of blocks. Each process prepared its input outside the timer, warmed each expression for 20,000 calls and timed 200,000 calls. In each block we took the geometric mean of the two times per build. The time columns show medians of these block means. The percentage is the median of the within-block B/A ratios minus one. The interval uses the 10th and 23rd ordered ratios out of 32 (at least 95% nominal coverage for independent blocks).
+
+Run from the fork root with the two release executable paths. For the same-binary control, supply the baseline path twice. [Measurement script](2026-12-11-set-control/repeat.py)
+
+```sh
+python3 benchmarks/core-types/2026-12-11-set-control/repeat.py /path/to/before/python /path/to/patched/python --output comparison.json
+```
+
+</details>
+
+### List iterator input
+
+![Before-and-after timings for set(iter(src)) with fresh and partially consumed list iterators, plus direct list and tuple iterator controls.](2026-12-11-set-list-iter/set-list-iter.png)
+
+The previous list patch measured 1.00× for `set(iter(src))`. An explicit list iterator took the generic iterable path. The new loop calls the built-in list iterator’s next function directly and transfers each item reference to the set. Advancing the original iterator before hashing each item preserves its position if a callback consumes another item or an insertion raises an exception.
+
+| Input to `set(iter(src))` | Before (`04300cb`) | Patched (`96f8f06`) | Speedup |
+| --- | ---: | ---: | ---: |
+| List of 4 distinct integers | 73.62 ns | 67.85 ns | **1.09×** |
+| List of 64 distinct integers | 510.23 ns | 461.48 ns | **1.11×** |
+| List of 1,024 distinct integers | 7185.36 ns | 6448.57 ns | **1.11×** |
+
+We ran the nine-case suite twice and pooled the samples for 20 fresh processes per build. The timed expression creates a fresh iterator on every call. The list is prepared outside the timer. For 64 integers, the direct list input measured 0.98× and the tuple iterator measured 1.04×. [All nine timings](2026-12-11-set-list-iter/timings.txt) · [Raw samples](2026-12-11-set-list-iter/samples.json)
+
+### List input
+
+![set(src) and set.update(src) from lists before and after the patch, with tuple and iterator controls.](2026-12-11-set-list/set-list.png)
+
+For a built-in list, CPython now reads each item by index and transfers its reference directly to the set insertion routine. It checks the current list bounds on every read, so appends and deletions during hashing or equality follow normal list iteration. A list subclass can still supply its own iterator.
+
+| Operation on a list of 64 distinct integers | Before (`15c80d4`) | Patched (`ab37b25`) | Speedup |
+| --- | ---: | ---: | ---: |
+| Build a set with `set(src)` | 484.14 ns | 411.94 ns | **1.18×** |
+| Update a set that already contains every key | 362.39 ns | 303.80 ns | **1.19×** |
+| Create an empty set and update it with 64 new keys | 485.74 ns | 430.78 ns | **1.13×** |
+| Copy a 32-key set and update it with 32 existing and 32 new keys | 507.87 ns | 444.55 ns | **1.14×** |
+
+The source list was prepared outside the timer. The last two rows include destination creation or copying on every iteration, so they measure inserting new keys each time. The tuple and explicit list iterator controls measured 0.99× and 1.00×, respectively. [All ten timings](2026-12-11-set-list/timings.txt) · [Raw samples](2026-12-11-set-list/samples.json)
+
+### Tuple input
+
+![Before-and-after timings for set and frozenset construction and set.update with tuples, plus list, iterator and set controls.](2026-12-11-set/set.png)
+
+When the input is a built-in tuple, `set`, `frozenset` and `set.update` can read its items directly by index. This saves an iterator allocation and a call to advance it for each item. Tuple subclasses still use their iteration protocol.
+
+| Operation on a tuple of 64 distinct integers | Before (`1626b85`) | Patched (`02d61d0`) | Speedup |
+| --- | ---: | ---: | ---: |
+| Build a set | 490.20 ns | 394.76 ns | **1.24×** |
+| Build a frozenset | 586.21 ns | 490.14 ns | **1.20×** |
+| Update a set that already contains all 64 items | 354.18 ns | 259.78 ns | **1.36×** |
+
+The input was prepared outside the timer. The two builds alternated which ran first. For the same 64 integers, the list input measured 0.99×, the explicit iterator 1.00× and the set input 1.02×. [All ten timings](2026-12-11-set/timings.txt) · [Raw samples](2026-12-11-set/samples.json)
+
+## int
+
+![Original before-and-after timings for 64-bit and 4,096-bit integers modulo 256 and 251.](2026-12-11/int.png)
+
+For a power-of-two divisor such as 256, the remainder fits in the low bits. The shortcut saves the most work on large integers.
+
+| Operation | CPython 3.15.3 | Patched | Speedup |
+| --- | ---: | ---: | ---: |
+| 4,096-bit integer % 256 | 388.43 ns | 9.97 ns | **38.97×** |
+| 4,096-bit integer % 251 | 445.48 ns | 444.68 ns | 1.00× |
+
+Converting compact integers to decimal strings also benefits from a direct formatting path. Replaying the 201 integers in the Jinja2 order report took 36% less time. [Integer conversion timings](../applications/jinja2/README.md#escaping-the-order-report)
+
+## tuple
+
+![Original tuple comparison timings for shared objects, equal but distinct objects, and a mismatch at the first item.](2026-12-11/tuple.png)
+
+Tuple comparison skips leading pairs that point to the same object. When the very first items differ, the latest run shows a small slowdown.
+
+| Operation | CPython 3.15.3 | Patched | Speedup |
+| --- | ---: | ---: | ---: |
+| Compare tuples with 128 shared items | 171.29 ns | 47.10 ns | **3.64×** |
+| Compare tuples that differ at the first item | 11.88 ns | 12.89 ns | 0.92× |
+
+## str
+
+![Original str.count timings for Ukrainian text, emoji and ASCII, with a two-character control.](2026-12-11/str.png)
+
+**Space counting in seven languages**
+
+![Space-counting timings for English, Spanish, French, Ukrainian, Arabic, Hindi and Chinese.](2026-12-11-multilingual/languages.png)
+
+`str.count(" ")` reads the search character directly. The Ukrainian, Arabic, Hindi and Chinese samples use two bytes per character in CPython and gained 1.41–1.44×. The English, Spanish and French samples measured 1.00–1.01×.
+
+| Operation | CPython 3.15.3 | Patched | Speedup |
+| --- | ---: | ---: | ---: |
+| Count spaces in short Ukrainian text | 19.33 ns | 13.73 ns | **1.41×** |
+| Count spaces in short Chinese text | 19.36 ns | 13.49 ns | **1.44×** |
+| Count spaces in short English text | 15.46 ns | 15.38 ns | 1.01× |
+
+## list
+
+![Original list timings for sorting short lists and comparing aliased or distinct lists.](2026-12-11-list-dict/list.png)
+
+Equality returns immediately when both names refer to the same list. Sorting an empty or one-item list without a key function also skips sort setup.
+
+| Operation | Before list patch (`7818e18`) | Patched | Speedup |
+| --- | ---: | ---: | ---: |
+| Compare a 1,024-item list with itself | 449.28 ns | 7.36 ns | **61.04×** |
+| Sort a one-item list without a key | 11.86 ns | 9.59 ns | **1.24×** |
+| Compare two distinct, equal 64-item lists | 34.58 ns | 34.57 ns | 1.00× |
+
+## dict
+
+![Original dictionary timings showing gains for tuple pairs and a slowdown when copying a mapping.](2026-12-11-list-dict/dict.png)
+
+Dictionary construction inserts two-item tuples directly. Equality checks the live entry count, so a dictionary emptied by deletions can skip scanning its old table. The first run also caught a slowdown in `dict(src)` (37.28 → 41.33 ns). The follow-up patch lets the destination reuse a released dictionary object. [Dictionary copy investigation](2026-12-11-dict-copy/diagnosis.md)
+
+| Operation | Before dict patches (`7818e18`) | Before copy fix (`55ec8cd`) | Patched | Speedup vs. first build |
+| --- | ---: | ---: | ---: | ---: |
+| Copy a one-key dictionary with `dict(src)` | 36.76 ns | 37.25 ns | 28.68 ns | **1.28×** |
+| Build a dictionary from 64 tuple pairs | 936.25 ns | 868.91 ns | 854.30 ns | **1.10×** |
+| Compare with `{}` after deleting all 4,096 keys | 2,255.90 ns | 8.57 ns | 8.53 ns | **264.41×** |
+
+The copy fix alone improved the one-key case by **1.30×** (37.25 → 28.68 ns).
+
+## Full comparison
+
+The earlier three-build run covers 40 operations on patched revision `81aeae1`. Each screenshot includes both baselines and the control cases.
+
+**Lists and dictionaries, including the copy fix** · [Timings as text](2026-12-11-dict-copy/dict-copy.txt)
+
+![Three-build comparison of dictionary construction, list sorting and collection equality.](2026-12-11-dict-copy/dict-copy.png)
+
+**Integers, tuples and strings** · [Timings as text](2026-12-11-dict-copy/core-types.txt)
+
+![Three-build comparison of integers, tuples and character counts in seven languages.](2026-12-11-dict-copy/core-types.png)
+
+[Original core-type samples](2026-12-11) · [Seven-language samples](2026-12-11-multilingual) · [List and dictionary samples](2026-12-11-list-dict) · [Latest raw samples](2026-12-11-dict-copy)
+
+## Repeat the benchmarks
+
+Build the baseline and patched revisions with the same compiler and options. From the repository root, pass their executable paths to the runner in that order.
+
+```sh
+python3 benchmarks/core-types/compare.py --suite range /path/to/baseline/python /path/to/patched/python
+```
+
+Use `--suite bytes` for byte search and counting, `--suite set-list-iter` for list iterators, `--suite set-list` for direct list input or `--suite set` for tuple input. The runner prints median times and writes `samples.json` in the current directory. For the earlier integer, tuple, string, list and dictionary results, use the three-build procedure. [Exact inputs](compare.py) · [Three-build procedure](2026-12-11-dict-copy/diagnosis.md#repeating-the-timings) · [Upstream CPython README](../../README.rst) · [License](../../LICENSE)
