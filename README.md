@@ -10,9 +10,37 @@ An independent fork of **CPython 3.15.3** that experiments with the C implementa
 
 [set](#set) · [int](#int) · [tuple](#tuple) · [str](#str) · [list](#list) · [dict](#dict) · [Full comparison](#full-comparison)
 
-Measurements use release builds on an **Apple M4** with Clang 21, `-O3` and PGO disabled. Times are medians across fresh processes, 20 per build for the list iterator experiment, 10 for the list and tuple input experiments, and 12 for the earlier three-build comparison. A speedup above 1× means the patched build took less time for that input.
+Measurements use release builds on an **Apple M4** with Clang 21, `-O3` and PGO disabled. The paired slowdown check below uses four-process blocks. The other tables show medians across fresh processes, 20 per build for the list iterator experiment, 10 for the list and tuple input experiments, and 12 for the earlier three-build comparison. A speedup above 1× means the patched build took less time for that input.
 
 ### set
+
+#### Direct list slowdown check
+
+![Paired timings and uncertainty intervals for direct lists and list iterators, including a same-binary control.](benchmarks/core-types/2026-12-11-set-control/comparison.png)
+
+**The earlier 2% slowdown for `set(src)` did not recur.** With the same release executables and `src = list(range(64))`, the paired time change was −0.96%. Its interval includes zero and excludes a 2% slowdown. The iterator patch still reduced the time for `set(iter(src))` by 10.91% (1.12×). Both timings include building and discarding the set. The iterator case also includes creating the iterator.
+
+| Expression | Before (`04300cb`) | Iterator patch (`96f8f06`) | Paired time change | Interval for the median |
+| --- | ---: | ---: | ---: | ---: |
+| `set(src)` | 425.16 ns | 419.45 ns | −0.96% | −2.66% to +0.27% |
+| `set(iter(src))` | 491.10 ns | 437.31 ns | −10.91% | −12.63% to −10.33% |
+
+In the earlier run, the direct-list median rose from 436.83 to 444.79 ns. Pairing those original samples by run gives a wide interval (−3.51% to +5.24%). The new same-binary control gave −0.47% for direct lists, with an interval of −1.08% to +1.17%. The earlier result is consistent with timing variability on this machine. [Original samples](benchmarks/core-types/2026-12-11-set-list-iter/samples.json) · [Paired samples](benchmarks/core-types/2026-12-11-set-control/samples.json) · [Same-binary samples](benchmarks/core-types/2026-12-11-set-control/same-build.json)
+
+The direct-list branch returns before the iterator type check. In the arm64 disassembly, its loop moved 16 bytes and retained the same instructions and helper calls. The measurements support keeping the iterator patch as published.
+
+<details>
+<summary>Measurement method and reproduction</summary>
+
+Each comparison used 32 blocks of four fresh processes, alternating ABBA and BAAB order. We also alternated which expression ran first across pairs of blocks. Each process prepared its input outside the timer, warmed each expression for 20,000 calls and timed 200,000 calls. In each block we took the geometric mean of the two times per build. The time columns show medians of these block means. The percentage is the median of the within-block B/A ratios minus one. The interval uses the 10th and 23rd ordered ratios out of 32 (at least 95% nominal coverage for independent blocks).
+
+Run from the fork root with the two release executable paths. For the same-binary control, supply the baseline path twice. [Measurement script](benchmarks/core-types/2026-12-11-set-control/repeat.py)
+
+```sh
+python3 benchmarks/core-types/2026-12-11-set-control/repeat.py /path/to/before/python /path/to/patched/python --output comparison.json
+```
+
+</details>
 
 #### List iterator input
 
