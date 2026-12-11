@@ -1,6 +1,6 @@
 # Jinja2 order report
 
-The latest experiment measures faster construction of missing-attribute messages on this report. [AttributeError timings and compatibility checks](attribute-message/README.md)
+The latest comparison measures the cost of constructing 401 Markup objects and rendering the full report. [Markup construction](markup-construction/README.md) · [AttributeError timings and compatibility checks](attribute-message/README.md)
 
 ## Upstream comparison
 

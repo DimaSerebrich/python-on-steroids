@@ -10730,6 +10730,12 @@ tp_new_wrapper(PyObject *self, PyObject *const *args, Py_ssize_t nargs, PyObject
         return NULL;
     }
 
+    /* str.__new__(subtype, existing_str) needs no argument tuple or decoding. */
+    if (type == &PyUnicode_Type && subtype != type && nargs == 2 &&
+        kwnames == NULL && PyUnicode_CheckExact(args[1])) {
+        return _PyUnicode_SubtypeFromExactStr(subtype, args[1]);
+    }
+
     PyObject *args_tuple = PyTuple_FromArray(args + 1, nargs - 1);
     if (args_tuple == NULL) {
         return NULL;

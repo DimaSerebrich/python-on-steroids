@@ -170,6 +170,9 @@ extern void _PyUnicode_FastCopyCharacters(
     Py_ssize_t how_many
     );
 
+/* Construct a str subtype from an exact str passed without decoding options. */
+extern PyObject* _PyUnicode_SubtypeFromExactStr(PyTypeObject *type, PyObject *text);
+
 /* Create a new string from a buffer of ASCII characters.
    WARNING: Don't check if the string contains any non-ASCII character. */
 extern PyObject* _PyUnicode_FromASCII(

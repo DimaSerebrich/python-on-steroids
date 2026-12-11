@@ -47,8 +47,8 @@ for key in names:
     return data
 
 
-def main():
-    p = argparse.ArgumentParser(description=__doc__)
+def main(worker_fn=worker, worker_script=__file__, description=__doc__):
+    p = argparse.ArgumentParser(description=description)
     p.add_argument("--packages", required=True, type=Path)
     p.add_argument("--worker", action="store_true")
     p.add_argument("--reverse", action="store_true")
@@ -57,7 +57,7 @@ def main():
     p.add_argument("binaries", nargs="*", type=Path)
     args = p.parse_args()
     if args.worker:
-        print(json.dumps(worker(args.packages.resolve(), args.reverse, args.repeat)))
+        print(json.dumps(worker_fn(args.packages.resolve(), args.reverse, args.repeat)))
         return
     if not args.out or len(args.binaries) != 2:
         p.error("supply baseline and candidate executables and --out")
@@ -70,7 +70,7 @@ def main():
             block = []
             for mode in (*order, *reversed(order)):
                 cmd = [bins[mode], "-B", "-P", "-S", "-X", "listcomp_range",
-                       "-X", f"pycache_prefix={empty}", __file__, "--worker",
+                       "-X", f"pycache_prefix={empty}", worker_script, "--worker",
                        "--packages", args.packages]
                 if args.repeat:
                     cmd.append("--repeat")

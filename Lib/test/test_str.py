@@ -1788,6 +1788,50 @@ class StrTest(string_tests.StringLikeTest,
             'character buffers are decoded to unicode'
         )
 
+    def test_subclass_new_from_existing_string(self):
+        calls = []
+
+        class WithSlot(str):
+            __slots__ = ("tag",)
+
+            def __new__(cls, value):
+                calls.append(("new", cls))
+                obj = super().__new__(cls, value)
+                obj.tag = "new"
+                return obj
+
+            def __init__(self, value):
+                calls.append(("init", type(self)))
+                self.tag = "initialized"
+
+        class Child(WithSlot):
+            __slots__ = ()
+
+        class CustomText(str):
+            def __str__(self):
+                return "converted"
+
+        for text in ("", "a\0b", "café", "Ω", "🌍", "\ud800"):
+            with self.subTest(text=text):
+                calls.clear()
+                value = Child(text)
+                self.assertIs(type(value), Child)
+                self.assertEqual(value, text)
+                self.assertEqual(hash(value), hash(text))
+                self.assertEqual(value.tag, "initialized")
+                self.assertEqual(calls, [("new", Child), ("init", Child)])
+                direct = str.__new__(Child, text)
+                self.assertIs(type(direct), Child)
+                self.assertIsNot(direct, value)
+                self.assertEqual(direct, text)
+                self.assertFalse(hasattr(direct, "tag"))
+        self.assertEqual(Child(CustomText("original")), "converted")
+        self.assertEqual(str.__new__(Child, object=b"abc", encoding="ascii"), "abc")
+        with self.assertRaises(TypeError):
+            str.__new__(Child, "abc", encoding="ascii")
+        with self.assertRaises(TypeError):
+            str.__new__(int, "abc")
+
     def test_constructor_keyword_args(self):
         """Pass various keyword argument combinations to the constructor."""
         # The object argument can be passed as a keyword.

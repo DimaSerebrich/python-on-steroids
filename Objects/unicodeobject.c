@@ -13890,6 +13890,17 @@ static PyMappingMethods unicode_as_mapping = {
 static PyObject *
 unicode_subtype_new(PyTypeObject *type, PyObject *unicode);
 
+PyObject *
+_PyUnicode_SubtypeFromExactStr(PyTypeObject *type, PyObject *text)
+{
+    assert(type != &PyUnicode_Type && PyUnicode_CheckExact(text));
+    /* Preserve the signal check performed by PyObject_Str(). */
+    if (PyErr_CheckSignals() < 0) {
+        return NULL;
+    }
+    return unicode_subtype_new(type, text);
+}
+
 /*[clinic input]
 @classmethod
 str.__new__ as unicode_new
@@ -13910,6 +13921,9 @@ unicode_new_impl(PyTypeObject *type, PyObject *x, const char *encoding,
         unicode = _PyUnicode_GetEmpty();
     }
     else if (encoding == NULL && errors == NULL) {
+        if (type != &PyUnicode_Type && PyUnicode_CheckExact(x)) {
+            return _PyUnicode_SubtypeFromExactStr(type, x);
+        }
         unicode = PyObject_Str(x);
     }
     else {
