@@ -337,6 +337,10 @@ compute_item(rangeobject *r, PyObject *i)
      *    return r->start + (i * r->step)
      */
     if (r->step == _PyLong_GetOne()) {
+        if (r->start == _PyLong_GetZero()) {
+            assert(PyLong_CheckExact(i));
+            return Py_NewRef(i);
+        }
         result = PyNumber_Add(r->start, i);
     }
     else {
@@ -353,51 +357,31 @@ compute_item(rangeobject *r, PyObject *i)
 static PyObject *
 compute_range_item(rangeobject *r, PyObject *arg)
 {
-    PyObject *zero = _PyLong_GetZero();  // borrowed reference
-    int cmp_result;
-    PyObject *i, *result;
+    PyObject *i;
+    int out_of_bounds;
 
-    /* PyLong equivalent to:
-     *   if (arg < 0) {
-     *     i = r->length + arg
-     *   } else {
-     *     i = arg
-     *   }
-     */
-    cmp_result = PyObject_RichCompareBool(arg, zero, Py_LT);
-    if (cmp_result == -1) {
-        return NULL;
-    }
-    if (cmp_result == 1) {
+    assert(PyLong_CheckExact(arg));
+    if (_PyLong_IsNegative((PyLongObject *)arg)) {
         i = PyNumber_Add(r->length, arg);
-        if (!i) {
-          return NULL;
+        if (i == NULL) {
+            return NULL;
         }
-    } else {
+        // Adding a negative index always gives a value below length.
+        out_of_bounds = _PyLong_IsNegative((PyLongObject *)i);
+    }
+    else {
         i = Py_NewRef(arg);
+        out_of_bounds = PyObject_RichCompareBool(i, r->length, Py_GE);
     }
-
-    /* PyLong equivalent to:
-     *   if (i < 0 || i >= r->length) {
-     *     <report index out of bounds>
-     *   }
-     */
-    cmp_result = PyObject_RichCompareBool(i, zero, Py_LT);
-    if (cmp_result == 0) {
-        cmp_result = PyObject_RichCompareBool(i, r->length, Py_GE);
-    }
-    if (cmp_result == -1) {
-       Py_DECREF(i);
-       return NULL;
-    }
-    if (cmp_result == 1) {
+    if (out_of_bounds != 0) {
         Py_DECREF(i);
-        PyErr_SetString(PyExc_IndexError,
-                        "range object index out of range");
+        if (out_of_bounds > 0) {
+            PyErr_SetString(PyExc_IndexError, "range object index out of range");
+        }
         return NULL;
     }
 
-    result = compute_item(r, i);
+    PyObject *result = compute_item(r, i);
     Py_DECREF(i);
     return result;
 }
@@ -458,45 +442,48 @@ fail:
 static int
 range_contains_long(rangeobject *r, PyObject *ob)
 {
-    PyObject *zero = _PyLong_GetZero();  // borrowed reference
-    int cmp1, cmp2, cmp3;
-    PyObject *tmp1 = NULL;
-    PyObject *tmp2 = NULL;
-    int result = -1;
+    PyLongObject *start = (PyLongObject *)r->start;
+    PyLongObject *stop = (PyLongObject *)r->stop;
+    PyLongObject *step = (PyLongObject *)r->step;
+    PyLongObject *value = (PyLongObject *)ob;
 
-    /* Check if the value can possibly be in the range. */
-
-    cmp1 = PyObject_RichCompareBool(r->step, zero, Py_GT);
-    if (cmp1 == -1)
-        goto end;
-    if (cmp1 == 1) { /* positive steps: start <= ob < stop */
-        cmp2 = PyObject_RichCompareBool(r->start, ob, Py_LE);
-        cmp3 = PyObject_RichCompareBool(ob, r->stop, Py_LT);
-    }
-    else { /* negative steps: stop < ob <= start */
-        cmp2 = PyObject_RichCompareBool(ob, r->start, Py_LE);
-        cmp3 = PyObject_RichCompareBool(r->stop, ob, Py_LT);
+    if (_PyLong_BothAreCompact(start, stop) &&
+        _PyLong_BothAreCompact(step, value)) {
+        Py_ssize_t first = _PyLong_CompactValue(start);
+        Py_ssize_t limit = _PyLong_CompactValue(stop);
+        Py_ssize_t stride = _PyLong_CompactValue(step);
+        Py_ssize_t x = _PyLong_CompactValue(value);
+        if (stride > 0 ? (x < first || x >= limit) : (x > first || x <= limit)) {
+            return 0;
+        }
+        // Compact integers have a spare sign bit, so the difference fits.
+        return stride == 1 || stride == -1 || (x - first) % stride == 0;
     }
 
-    if (cmp2 == -1 || cmp3 == -1) /* TypeError */
-        goto end;
-    if (cmp2 == 0 || cmp3 == 0) { /* ob outside of range */
-        result = 0;
-        goto end;
+    int positive = _PyLong_IsPositive(step);
+    int in_bounds = PyObject_RichCompareBool(r->start, ob, positive ? Py_LE : Py_GE);
+    if (in_bounds <= 0) {
+        return in_bounds;
+    }
+    in_bounds = PyObject_RichCompareBool(ob, r->stop, positive ? Py_LT : Py_GT);
+    if (in_bounds <= 0) {
+        return in_bounds;
+    }
+    if (_PyLong_IsCompact(step) && Py_ABS(_PyLong_CompactValue(step)) == 1) {
+        return 1;
     }
 
-    /* Check that the stride does not invalidate ob's membership. */
-    tmp1 = PyNumber_Subtract(ob, r->start);
-    if (tmp1 == NULL)
-        goto end;
-    tmp2 = PyNumber_Remainder(tmp1, r->step);
-    if (tmp2 == NULL)
-        goto end;
-    /* result = ((int(ob) - start) % step) == 0 */
-    result = PyObject_RichCompareBool(tmp2, zero, Py_EQ);
-  end:
-    Py_XDECREF(tmp1);
-    Py_XDECREF(tmp2);
+    PyObject *offset = PyNumber_Subtract(ob, r->start);
+    if (offset == NULL) {
+        return -1;
+    }
+    PyObject *remainder = PyNumber_Remainder(offset, r->step);
+    Py_DECREF(offset);
+    if (remainder == NULL) {
+        return -1;
+    }
+    int result = _PyLong_IsZero((PyLongObject *)remainder);
+    Py_DECREF(remainder);
     return result;
 }
 

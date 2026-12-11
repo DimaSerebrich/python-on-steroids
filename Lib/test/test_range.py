@@ -511,6 +511,20 @@ class RangeTest(unittest.TestCase):
         self.assertIn(C3(11), range(10))
         self.assertIn(C3(11), list(range(10)))
 
+    def test_membership_at_compact_int_boundary(self):
+        # Cross from the compact representation to arbitrary precision.
+        boundary = 1 << sys.int_info.bits_per_digit
+        for limit in (boundary - 1, boundary, boundary + 1):
+            for r in (range(-limit, limit, 3), range(limit, -limit, -3)):
+                for value in (r.start, r.start + r.step, r.stop - r.step,
+                              r.stop - 1, r.stop, r.stop + 1):
+                    index, rem = divmod(value - r.start, r.step)
+                    expected = rem == 0 and 0 <= index < len(r)
+                    self.assertEqual(value in r, expected, (r, value))
+                    self.assertEqual(r.count(value), int(expected))
+                    if expected:
+                        self.assertEqual(r.index(value), index)
+
     def test_strided_limits(self):
         r = range(0, 101, 2)
         self.assertIn(0, r)

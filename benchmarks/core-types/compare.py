@@ -148,8 +148,26 @@ for size in (12, 65536):
 BYTES_CASES["find, 12 B, two-byte needle"] = ("data = b'a' * 10 + b'xy'", "data.find(b'xy')")
 BYTES_CASES["count, 12 B, two-byte needle"] = ("data = b'xy' * 6", "data.count(b'xy')")
 
+RANGE_CASES = {
+    "in, step +1, hit": ("r = range(10000); x = 5432", "x in r"),
+    "in, step -1, hit": ("r = range(10000, 0, -1); x = 5432", "x in r"),
+    "in, step +3, hit": ("r = range(-10000, 10000, 3); x = 5000", "x in r"),
+    "in, step -3, off stride": ("r = range(10000, -10000, -3); x = 5000", "x in r"),
+    "in, excluded stop": ("r = range(10000); x = 10000", "x in r"),
+    "in, 2048-bit value, step +1": ("x = 1 << 2047; r = range(2 * x)", "x in r"),
+    "in, 2048-bit value, step -3": ("x = 1 << 2047; r = range(x + 3, 0, -3)", "x in r"),
+    "count, step +3, hit": ("r = range(-10000, 10000, 3); x = 5000", "r.count(x)"),
+    "index method, step +3, hit": ("r = range(-10000, 10000, 3); x = 5000", "r.index(x)"),
+    "subscript, positive index": ("r = range(10000); i = 5432", "r[i]"),
+    "subscript, negative index": ("r = range(10000, 0, -3); i = -23", "r[i]"),
+    "slice, step +1": ("r = range(10000)", "r[100:9000:2]"),
+    "in, float equality fallback": ("r = range(8); x = 3.0", "x in r"),
+    "iteration, sum 100 integers": ("r = range(100)", "sum(r)"),
+}
+
 SUITES = {
     "bytes": BYTES_CASES,
+    "range": RANGE_CASES,
     "core-types": CASES,
     "list-dict": LIST_DICT_CASES,
     "dict-copy": DICT_COPY_CASES,
