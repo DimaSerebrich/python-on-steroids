@@ -1,5 +1,7 @@
 # Jinja2 order report
 
+The latest experiment measures faster construction of missing-attribute messages on this report. [AttributeError timings and compatibility checks](attribute-message/README.md)
+
 ## Upstream comparison
 
 Stock CPython 3.15.3 and the fork at `36ff718` rendered the same 100-order report with Jinja2 3.1.6 and MarkupSafe 3.0.4. This direct comparison includes the attribute-lookup and integer-conversion patches. Both release executables used matching build options, the same native MarkupSafe extension and the 20-block protocol described below. All workers produced the same 13,829-byte HTML output. [Paired samples and executable hashes](upstream-vs-36ff718.json)

@@ -2097,6 +2097,41 @@ class NameErrorTests(unittest.TestCase):
 
 
 class AttributeErrorTests(unittest.TestCase):
+    def test_missing_attribute_message(self):
+        class Name(str):
+            def __str__(self):
+                raise AssertionError("attribute name was stringified")
+
+        obj = {}
+        for text in ("", "id", "a'b", "a\x00b", "é", "𝄞", "\ud800", "a" * 1024):
+            name = Name(text)
+            with self.subTest(text=text):
+                try:
+                    getattr(obj, name)
+                except AttributeError as exc:
+                    expected = f"'dict' object has no attribute '{text}'"
+                    self.assertIs(type(exc), AttributeError)
+                    self.assertEqual(exc.args, (expected,))
+                    self.assertEqual(str(exc), expected)
+                    self.assertIs(exc.name, name)
+                    self.assertIs(exc.obj, obj)
+                else:
+                    self.fail("attribute lookup succeeded")
+
+    @cpython_only
+    def test_missing_attribute_message_type_name_precision(self):
+        type_freeze = import_module("_testlimitedcapi").type_freeze
+        for type_name in ("A" * 99, "A" * 100, "A" * 101, "A" * 99 + "é",
+                          "é" * 51, "字" * 34):
+            cls = type(type_name, (), {})
+            type_freeze(cls)
+            prefix = type_name.encode()[:100].decode(errors="ignore")
+            with self.subTest(type_name=type_name):
+                with self.assertRaises(AttributeError) as cm:
+                    cls().unavailable()
+                self.assertEqual(cm.exception.args,
+                                 (f"'{prefix}' object has no attribute 'unavailable'",))
+
     def test_attributes(self):
         # Setting 'attr' should not be a problem.
         exc = AttributeError('Ouch!')

@@ -1324,6 +1324,49 @@ restore:
     return 0;
 }
 
+/* Build the common ASCII message in one Unicode allocation. The general
+   formatter handles UTF-8 decoding and partial multibyte type names. */
+static void
+raise_missing_attribute(PyTypeObject *tp, PyObject *name)
+{
+    static const char middle[] = "' object has no attribute '";
+    PyThreadState *tstate = _PyThreadState_GET();
+    _PyErr_Clear(tstate);
+
+    if (PyType_HasFeature(tp, Py_TPFLAGS_IMMUTABLETYPE) && PyUnicode_IS_ASCII(name)) {
+        const char *type_name = tp->tp_name;
+        Py_ssize_t type_len = 0;
+        /* Match the 100-byte precision of %.100s. */
+        while (type_len < 100 && type_name[type_len]) {
+            if ((unsigned char)type_name[type_len] >= 128) {
+                goto general;
+            }
+            type_len++;
+        }
+        Py_ssize_t name_len = PyUnicode_GET_LENGTH(name);
+        Py_ssize_t overhead = type_len + (sizeof(middle) - 1) + 2;
+        if (name_len <= PY_SSIZE_T_MAX - overhead) {
+            PyObject *msg = PyUnicode_New(overhead + name_len, 127);
+            if (msg != NULL) {
+                Py_UCS1 *dst = PyUnicode_1BYTE_DATA(msg);
+                *dst++ = '\'';
+                memcpy(dst, type_name, type_len);
+                dst += type_len;
+                memcpy(dst, middle, sizeof(middle) - 1);
+                dst += sizeof(middle) - 1;
+                memcpy(dst, PyUnicode_1BYTE_DATA(name), name_len);
+                dst[name_len] = '\'';
+                _PyErr_SetObject(tstate, PyExc_AttributeError, msg);
+                Py_DECREF(msg);
+            }
+            return;
+        }
+    }
+general:
+    _PyErr_Format(tstate, PyExc_AttributeError,
+                  "'%.100s' object has no attribute '%U'", tp->tp_name, name);
+}
+
 PyObject *
 PyObject_GetAttr(PyObject *v, PyObject *name)
 {
@@ -1347,9 +1390,7 @@ PyObject_GetAttr(PyObject *v, PyObject *name)
         result = (*tp->tp_getattr)(v, (char *)name_str);
     }
     else {
-        PyErr_Format(PyExc_AttributeError,
-                    "'%.100s' object has no attribute '%U'",
-                    tp->tp_name, name);
+        raise_missing_attribute(tp, name);
     }
 
     if (result == NULL) {
@@ -1394,9 +1435,7 @@ _PyObject_GetAttrStackRef(PyObject *v, PyObject *name)
         result = (*tp->tp_getattr)(v, (char *)name_str);
     }
     else {
-        PyErr_Format(PyExc_AttributeError,
-                    "'%.100s' object has no attribute '%U'",
-                    tp->tp_name, name);
+        raise_missing_attribute(tp, name);
     }
 
     if (result == NULL) {
@@ -1754,9 +1793,7 @@ _PyObject_GetMethod(PyObject *obj, PyObject *name, PyObject **method)
         return 0;
     }
 
-    PyErr_Format(PyExc_AttributeError,
-                 "'%.100s' object has no attribute '%U'",
-                 tp->tp_name, name);
+    raise_missing_attribute(tp, name);
 
     _PyObject_SetAttributeErrorContext(obj, name);
     return 0;
@@ -1888,9 +1925,7 @@ _PyObject_GetMethodStackRef(PyThreadState *ts, _PyStackRef *self,
         return 0;
     }
 
-    PyErr_Format(PyExc_AttributeError,
-                 "'%.100s' object has no attribute '%U'",
-                 tp->tp_name, name);
+    raise_missing_attribute(tp, name);
 
     _PyObject_SetAttributeErrorContext(obj, name);
     assert(PyStackRef_IsNull(*method));
@@ -2012,9 +2047,7 @@ _PyObject_GenericGetAttrWithDict(PyObject *obj, PyObject *name,
     }
 
     if (!suppress) {
-        PyErr_Format(PyExc_AttributeError,
-                     "'%.100s' object has no attribute '%U'",
-                     tp->tp_name, name);
+        raise_missing_attribute(tp, name);
 
         _PyObject_SetAttributeErrorContext(obj, name);
     }
