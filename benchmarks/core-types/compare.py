@@ -111,12 +111,27 @@ SET_LIST_CASES = {
     "set, iterator over 64 list items": ("src = list(range(64))", "set(iter(src))"),
 }
 
+SET_LIST_ITER_CASES = {
+    "set, iter over empty list": ("src = []", "set(iter(src))"),
+    "set, iter over 4 integers": ("src = list(range(4))", "set(iter(src))"),
+    "set, iter over 64 integers": SET_LIST_CASES["set, iterator over 64 list items"],
+    "set, iter over 1024 integers": ("src = list(range(1024))", "set(iter(src))"),
+    "set, iter over 64 equal keys": ("src = [10000] * 64", "set(iter(src))"),
+    "set, iter over 64 strings": ("src = [str(i) for i in range(64)]", "set(iter(src))"),
+    "set, consume one then build from 63": (
+        "src = list(range(64))", "it = iter(src); next(it); set(it)"
+    ),
+    "set, direct list of 64 integers": SET_LIST_CASES["set, 64 integers in list"],
+    "set, iter over 64-item tuple": ("src = tuple(range(64))", "set(iter(src))"),
+}
+
 SUITES = {
     "core-types": CASES,
     "list-dict": LIST_DICT_CASES,
     "dict-copy": DICT_COPY_CASES,
     "set": SET_CASES,
     "set-list": SET_LIST_CASES,
+    "set-list-iter": SET_LIST_ITER_CASES,
 }
 
 

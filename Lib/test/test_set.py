@@ -93,6 +93,30 @@ class TestJointOps:
         self.assertEqual(len(result), 32)
         self.assertEqual({x for x in result if type(x) is int}, set(range(1, 32)))
 
+    def test_list_iterator_consumed_during_hash(self):
+        class ConsumeNext:
+            def __hash__(self):
+                next(it)
+                src.append(3)
+                return 100
+
+        key = ConsumeNext()
+        src = [0, key, 1, 2]
+        it = iter(src)
+        next(it)
+        result = self.thetype(it)
+        self.assertEqual(len(result), 3)
+        self.assertIn(2, result)
+        self.assertIn(3, result)
+        self.assertTrue(any(item is key for item in result))
+        self.assertEqual(list(it), [])
+
+    def test_list_iterator_position_after_error(self):
+        it = iter([0, [], 2])
+        with self.assertRaises(TypeError):
+            self.thetype(it)
+        self.assertEqual(list(it), [2])
+
     def test_len(self):
         self.assertEqual(len(self.s), len(self.d))
 

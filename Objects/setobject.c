@@ -1246,6 +1246,19 @@ set_update_iterable_lock_held(PySetObject *so, PyObject *other)
         }
     }
 
+    if (Py_IS_TYPE(other, &PyListIter_Type)) {
+        // Advance the iterator itself: a key callback may also consume it.
+        iternextfunc next = PyListIter_Type.tp_iternext;
+        PyObject *key;
+        while ((key = next(other)) != NULL) {
+            if (_PySet_AddTakeRef(so, key) < 0) {
+                return -1;
+            }
+        }
+        // A list iterator signals exhaustion without setting StopIteration.
+        return 0;
+    }
+
     PyObject *it = PyObject_GetIter(other);
     if (it == NULL) {
         return -1;
