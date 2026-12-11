@@ -81,7 +81,7 @@ def check_exception():
     assert all(ref() is None for ref in refs)
 
 
-if "listcomp_growth" in sys._xoptions:
+if "listcomp_growth" in sys._xoptions or "listcomp_range" in sys._xoptions:
     opcode = "LIST_APPEND_COMP_GROW"
 elif "listcomp_deferred" in sys._xoptions:
     opcode = "LIST_APPEND_DEFERRED"

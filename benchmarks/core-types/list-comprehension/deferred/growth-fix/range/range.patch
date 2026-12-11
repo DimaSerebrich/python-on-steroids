@@ -1,0 +1,84 @@
+--- a/Include/internal/pycore_magic_number.h
++++ b/Include/internal/pycore_magic_number.h
+@@ -311,7 +311,7 @@
+ */
+
+ /* Private to the list comprehension experiment. */
+-#define PYC_MAGIC_NUMBER 21339
++#define PYC_MAGIC_NUMBER 21340
+ /* This is equivalent to converting PYC_MAGIC_NUMBER to 2 bytes
+    (little-endian) and then appending b'\r\n'. */
+ #define PYC_MAGIC_NUMBER_TOKEN \
+--- a/Include/internal/pycore_list.h
++++ b/Include/internal/pycore_list.h
+@@ -60,7 +60,8 @@
+ _PyList_AppendWithSource(PyListObject *self, PyObject *newitem, PyObject *source);
+
+ PyAPI_FUNC(int)
+-_PyList_AppendCompGrow(PyListObject *self, PyObject *item, PyObject *source);
++_PyList_AppendCompGrow(PyListObject *self, PyObject *item, PyObject *source,
++                       int reserve_range);
+
+ static inline int
+ _PyList_AppendTakeRef(PyListObject *self, PyObject *newitem)
+--- a/Objects/listobject.c
++++ b/Objects/listobject.c
+@@ -12,6 +12,7 @@
+ #include "pycore_modsupport.h"    // _PyArg_NoKwnames()
+ #include "pycore_object.h"        // _PyObject_GC_TRACK(), _PyDebugAllocatorStats()
+ #include "pycore_pyatomic_ft_wrappers.h"
++#include "pycore_range.h"         // _PyRangeIterObject
+ #include "pycore_setobject.h"     // _PySet_NextEntry()
+ #include "pycore_stackref.h"      // _Py_TryIncrefCompareStackRef()
+ #include "pycore_tuple.h"         // _PyTuple_FromArraySteal()
+@@ -595,7 +596,8 @@
+
+ /* The caller only reaches this helper when the destination is full. */
+ int
+-_PyList_AppendCompGrow(PyListObject *self, PyObject *item, PyObject *source)
++_PyList_AppendCompGrow(PyListObject *self, PyObject *item, PyObject *source,
++                       int reserve_range)
+ {
+     Py_ssize_t len = Py_SIZE(self);
+     if (len == 0 && self->allocated == 0 && self->ob_item == NULL) {
+@@ -605,6 +607,14 @@
+         if (PyTuple_CheckExact(source)) {
+             Py_ssize_t size = PyTuple_GET_SIZE(source);
+             capacity = Py_MIN(size, 4096);
++        }
++        else if (Py_IS_TYPE(source, &PyRangeIter_Type) && reserve_range) {
++            /* The current value has already been yielded. Read the remaining
++               count after the expression, which may have advanced the iterator. */
++            Py_BEGIN_CRITICAL_SECTION(source);
++            long remaining = ((_PyRangeIterObject *)source)->len;
++            capacity = 1 + Py_MIN(remaining, 4095);
++            Py_END_CRITICAL_SECTION();
+         }
+         if (capacity > 0) {
+             ensure_shared_on_resize(self);
+--- a/Python/bytecodes.c
++++ b/Python/bytecodes.c
+@@ -1392,7 +1392,8 @@
+             PyObject *item = PyStackRef_AsPyObjectSteal(v);
+             int err = 0;
+             if (!_PyList_TryAppendTakeRef(dest, item)) {
+-                err = _PyList_AppendCompGrow(dest, item, PyStackRef_AsPyObjectBorrow(iter));
++                err = _PyList_AppendCompGrow(dest, item, PyStackRef_AsPyObjectBorrow(iter),
++                                             oparg);
+             }
+             ERROR_IF(err < 0);
+         }
+--- a/Python/codegen.c
++++ b/Python/codegen.c
+@@ -4640,8 +4640,9 @@
+                     n == 0) {
+                     const PyWideStringList *options = &_Py_GetConfig()->xoptions;
+                     assert(depth == 2);
+-                    if (_Py_get_xoption(options, L"listcomp_growth")) {
+-                        ADDOP(c, elt_loc, LIST_APPEND_COMP_GROW);
++                    int range = _Py_get_xoption(options, L"listcomp_range") != NULL;
++                    if (range || _Py_get_xoption(options, L"listcomp_growth")) {
++                        ADDOP_I(c, elt_loc, LIST_APPEND_COMP_GROW, range);
+                         break;
+                     }
+                     if (_Py_get_xoption(options, L"listcomp_deferred")) {

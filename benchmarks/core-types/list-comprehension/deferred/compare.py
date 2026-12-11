@@ -51,7 +51,8 @@ def short_worker(reverse):
 
 
 def compare(
-    binary, cache, short_only=False, modes=MODES, check=HERE / "check.py"
+    binary, cache, short_only=False, modes=MODES, check=HERE / "check.py",
+    worker_script=HERE.parent / "compare.py",
 ):
     blocks = []
     sizes = {}
@@ -67,9 +68,9 @@ def compare(
                 ]
             else:
                 cmd = command(
-                    binary, cache, modes[mode], HERE.parent / "compare.py"
+                    binary, cache, modes[mode], worker_script
                 ) + ["--worker"]
-            if (i // len(orders)) % 2:
+            if (i // 6) % 2:
                 cmd.append("--reverse")
             data = json.loads(subprocess.check_output(cmd))
             current = {name: row[2] for name, row in data.items()}
@@ -98,36 +99,42 @@ def compare(
     }
 
 
-def summarize(data, name):
-    modes = GROWTH_MODES if "revised" in data["result_bytes"] else MODES
-    ordinary, previous, candidate = modes
-    times = {m: [] for m in modes}
+def block_times(data, name):
+    times = {mode: [] for mode in data["result_bytes"]}
     for block in data["blocks"]:
-        for mode in modes:
+        for mode in times:
             times[mode].append(
                 statistics.geometric_mean(
                     row[name] for label, row in block if label == mode
                 )
             )
-    n = len(data["blocks"])
+    return times
+
+
+def paired_change(times, mode, baseline):
+    n = len(times[baseline])
     rank = max(
         k
         for k in range(1, n // 2 + 1)
         if 2 * sum(math.comb(n, j) for j in range(k)) / 2**n <= 0.05
     )
 
-    def change(mode, baseline):
-        ratios = sorted(
-            b / a - 1
-            for a, b in zip(times[baseline], times[mode], strict=True)
-        )
-        return statistics.median(ratios), ratios[rank - 1], ratios[-rank]
+    ratios = sorted(
+        b / a - 1
+        for a, b in zip(times[baseline], times[mode], strict=True)
+    )
+    return statistics.median(ratios), ratios[rank - 1], ratios[-rank]
 
+
+def summarize(data, name):
+    modes = GROWTH_MODES if "revised" in data["result_bytes"] else MODES
+    ordinary, previous, candidate = modes
+    times = block_times(data, name)
     return (
-        {m: statistics.median(t) for m, t in times.items()},
-        change(candidate, ordinary),
-        change(previous, ordinary),
-        change(candidate, previous),
+        {m: statistics.median(times[m]) for m in modes},
+        paired_change(times, candidate, ordinary),
+        paired_change(times, previous, ordinary),
+        paired_change(times, candidate, previous),
     )
 
 

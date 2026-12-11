@@ -39,6 +39,8 @@ The list cases time copying references with `[x for x in src]`. The correlation 
 
 The revised policy preserved the long-list and correlation gains. For all four rows, the interval comparing revised and previous deferred growth included zero. One control lost a previous advantage. Copying from a 64-element range took 3.60% longer than with the previous policy (+2.98% to +4.58%). Its change against ordinary growth was +0.98% (−1.02% to +3.09%).
 
+The follow-up repeats the range control on this executable and tests bounded reservation for range iterators. [Range measurements and patch](range/README.md)
+
 ## Retained memory
 
 When the callback cleared a 4,096-item source on call one, five or six, both deferred modes retained 72, 104 and 32,808 bytes respectively. Ordinary growth retained 72, 104 and 104 bytes. These are the result list’s own bytes, measured with `list.__sizeof__()`. Clearing the source after the fifth append can leave the reserved buffer attached to a short result.
