@@ -8,9 +8,36 @@ An independent fork of **CPython 3.15.3** that experiments with the C implementa
 
 ## Results
 
-[range](#range) · [bytes](#bytes) · [set](#set) · [int](#int) · [tuple](#tuple) · [str](#str) · [list](#list) · [dict](#dict) · [Full comparison](#full-comparison)
+[Jinja2 report](#jinja2-html-report) · [range](#range) · [bytes](#bytes) · [set](#set) · [int](#int) · [tuple](#tuple) · [str](#str) · [list](#list) · [dict](#dict) · [Full comparison](#full-comparison)
 
-Measurements use release builds on an **Apple M4** with Clang 21, `-O3` and PGO disabled. The paired slowdown check below uses four-process blocks. The other tables show medians across fresh processes, 20 per build for the list iterator experiment, 10 for the range, byte search, byte counting, list input and tuple input experiments, and 12 for the earlier three-build comparison. A speedup above 1× means the patched build took less time for that input.
+Measurements use release builds on an **Apple M4** with Clang 21, `-O3` and PGO disabled. The Jinja2 application comparison and the paired slowdown check use four-process blocks. The built-in type benchmarks below otherwise show medians across fresh processes, 20 per build for the list iterator experiment, 10 for the range, byte search, byte counting, list input and tuple input experiments, and 12 for the earlier three-build comparison. A speedup above 1× means the patched build took less time for that input.
+
+### Jinja2 HTML report
+
+![Upstream and fork timings for compiling and rendering a Jinja2 report and reusing its compiled template.](benchmarks/applications/jinja2/comparison.png)
+
+**This workload showed no measurable speedup.** Both paired time intervals include zero. The application renders a 100-row order table with HTML escaping, payment status and formatted amounts. Both interpreters produced the same 13,829 bytes. The upstream executable was built from CPython `v3.15.3` (`3c3c05e`). The fork includes all core patches through `6f290e4`. Both are arm64 release builds from the same configuration on Apple M4 with Clang 21, `-O3`, and PGO disabled. They shared the upstream Python standard library and the same installed Jinja2 3.1.6 and native MarkupSafe 3.0.4 wheels. [Jinja2 on PyPI](https://pypi.org/project/Jinja2/3.1.6/)
+
+| Work per page | Upstream | Fork | Paired time change | Interval for the median |
+| --- | ---: | ---: | ---: | ---: |
+| Compile and render | 1,010.77 µs | 1,011.66 µs | -0.08% | -1.14% to +2.58% |
+| Render compiled template | 276.48 µs | 277.41 µs | +0.35% | -0.22% to +0.70% |
+
+The first case creates a Jinja environment, compiles the template and renders one page on each timed call. The second renders the same page using an already compiled template. Imports, process startup, reading the template file and preparing the input data are outside both timers. [Template](benchmarks/applications/jinja2/orders.html) · [Workload and runner](benchmarks/applications/jinja2/compare.py) · [Raw samples and output digest](benchmarks/applications/jinja2/samples.json)
+
+<details>
+<summary>Repeat the Jinja2 comparison</summary>
+
+Use the two release executables for the same Python version and ABI. From the fork root, install the dependencies once with a pip-enabled environment for that ABI, then pass their common installation directory to the runner.
+
+```sh
+python3.15 -m pip install --target ./build/jinja-packages --only-binary=:all: -r benchmarks/applications/jinja2/requirements.txt
+python3 benchmarks/applications/jinja2/compare.py /path/to/upstream/python /path/to/fork/python --packages ./build/jinja-packages --output ./build/jinja-samples.json
+```
+
+Each of 20 blocks runs four fresh processes, alternating ABBA and BAAB build order. The hash seed is fixed within a block and varies across blocks. Each process warms both cases and times 40 compile-and-render calls and 200 cached-template renders. The time columns show the median block times (geometric means of each build’s two observations). The paired change uses the median fork/upstream ratio within blocks. The interval uses the 6th and 15th ordered block ratios out of 20, giving at least 95% nominal coverage for independent blocks.
+
+</details>
 
 ### range
 
