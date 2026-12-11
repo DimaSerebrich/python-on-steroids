@@ -125,7 +125,31 @@ SET_LIST_ITER_CASES = {
     "set, iter over 64-item tuple": ("src = tuple(range(64))", "set(iter(src))"),
 }
 
+BYTES_CASES = {}
+for size in (12, 65536):
+    for position, content in (
+        ("first", "b'x' + b'a' * (n - 1)"),
+        ("last", "b'a' * (n - 1) + b'x'"),
+        ("absent", "b'a' * n"),
+    ):
+        BYTES_CASES[f"find, {size} B, {position}"] = (
+            f"n = {size}; data = {content}", "data.find(b'x')"
+        )
+    for density, content in (
+        ("none", "b'a' * n"),
+        ("one", "b'a' * (n - 1) + b'x'"),
+        ("half", "b'ax' * (n // 2)"),
+        ("all", "b'x' * n"),
+    ):
+        BYTES_CASES[f"count, {size} B, {density}"] = (
+            f"n = {size}; data = {content}", "data.count(b'x')"
+        )
+
+BYTES_CASES["find, 12 B, two-byte needle"] = ("data = b'a' * 10 + b'xy'", "data.find(b'xy')")
+BYTES_CASES["count, 12 B, two-byte needle"] = ("data = b'xy' * 6", "data.count(b'xy')")
+
 SUITES = {
+    "bytes": BYTES_CASES,
     "core-types": CASES,
     "list-dict": LIST_DICT_CASES,
     "dict-copy": DICT_COPY_CASES,

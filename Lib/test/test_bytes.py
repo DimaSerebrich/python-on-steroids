@@ -689,6 +689,23 @@ class BaseBytesTest:
                 seq = make_seq(replace)
                 self.assertEqual(sep.join(seq), sep.join([b'a', b'x', b'c']))
 
+    def test_search_bytes_subclass_buffer(self):
+        class Needle(bytes):
+            def __buffer__(self, flags):
+                return memoryview(b'x')
+
+        needle = Needle(b'y')
+        data = self.type2test(b'yxx')
+        self.assertEqual(data.find(needle), 1)
+        self.assertEqual(data.count(needle), 2)
+
+    def test_count_single_byte_chunk_boundaries(self):
+        for size in (65534, 65535, 65536, 2 * 65535 + 1):
+            data = self.type2test(b'\xff' * size)
+            self.assertEqual(data.count(b'\xff'), size)
+            self.assertEqual(data.count(255, 1, -1), size - 2)
+            self.assertEqual(data.count(b'\x00'), 0)
+
     def test_count(self):
         b = self.type2test(b'mississippi')
         i = 105

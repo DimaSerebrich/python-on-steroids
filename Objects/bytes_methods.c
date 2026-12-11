@@ -387,46 +387,42 @@ _Py_bytes_maketrans(Py_buffer *frm, Py_buffer *to)
 #include "stringlib/find.h"
 #include "stringlib/find_max_char.h"
 
-/*
-Wraps stringlib_parse_args_finds() and additionally checks the first
-argument type.
-
-In case the first argument is a bytes-like object, sets it to subobj,
-and doesn't touch the byte parameter.
-In case it is an integer in range(0, 256), writes the integer value
-to byte, and sets subobj to NULL.
-
-The other parameters are similar to those of
-stringlib_parse_args_finds().
-*/
-
+/* Borrow the storage of exact bytes or use byte for an integer needle.
+   Other buffer exporters keep their view until the search completes. */
 Py_LOCAL_INLINE(int)
-parse_args_finds_byte(const char *function_name, PyObject **subobj, char *byte)
+get_search_buffer(PyObject *needle, char *byte, Py_buffer *view)
 {
-    if (PyObject_CheckBuffer(*subobj)) {
-        return 1;
+    if (PyBytes_CheckExact(needle)) {
+        view->buf = PyBytes_AS_STRING(needle);
+        view->len = PyBytes_GET_SIZE(needle);
+        view->obj = NULL;
+        return 0;
     }
-
-    if (!_PyIndex_Check(*subobj)) {
+    if (PyObject_CheckBuffer(needle)) {
+        return PyObject_GetBuffer(needle, view, PyBUF_SIMPLE);
+    }
+    if (!_PyIndex_Check(needle)) {
         PyErr_Format(PyExc_TypeError,
                      "argument should be integer or bytes-like object, "
                      "not '%.200s'",
-                     Py_TYPE(*subobj)->tp_name);
-        return 0;
+                     Py_TYPE(needle)->tp_name);
+        return -1;
     }
 
-    Py_ssize_t ival = PyNumber_AsSsize_t(*subobj, NULL);
+    Py_ssize_t ival = PyNumber_AsSsize_t(needle, NULL);
     if (ival == -1 && PyErr_Occurred()) {
-        return 0;
+        return -1;
     }
     if (ival < 0 || ival > 255) {
         PyErr_SetString(PyExc_ValueError, "byte must be in range(0, 256)");
-        return 0;
+        return -1;
     }
 
-    *subobj = NULL;
     *byte = (char)ival;
-    return 1;
+    view->buf = byte;
+    view->len = 1;
+    view->obj = NULL;
+    return 0;
 }
 
 /* helper macro to fixup start/end slice values */
@@ -451,31 +447,19 @@ parse_args_finds_byte(const char *function_name, PyObject **subobj, char *byte)
 
 Py_LOCAL_INLINE(Py_ssize_t)
 find_internal(const char *str, Py_ssize_t len,
-              const char *function_name, PyObject *subobj,
+              PyObject *subobj,
               Py_ssize_t start, Py_ssize_t end,
               int dir)
 {
     char byte;
     Py_buffer subbuf;
-    const char *sub;
-    Py_ssize_t sub_len;
     Py_ssize_t res;
 
-    if (!parse_args_finds_byte(function_name, &subobj, &byte)) {
+    if (get_search_buffer(subobj, &byte, &subbuf) < 0) {
         return -2;
     }
-
-    if (subobj) {
-        if (PyObject_GetBuffer(subobj, &subbuf, PyBUF_SIMPLE) != 0)
-            return -2;
-
-        sub = subbuf.buf;
-        sub_len = subbuf.len;
-    }
-    else {
-        sub = &byte;
-        sub_len = 1;
-    }
+    const char *sub = subbuf.buf;
+    Py_ssize_t sub_len = subbuf.len;
 
     ADJUST_INDICES(start, end, len);
     if (end - start < sub_len)
@@ -503,8 +487,9 @@ find_internal(const char *str, Py_ssize_t len,
                 sub, sub_len, start, end);
     }
 
-    if (subobj)
+    if (subbuf.obj != NULL) {
         PyBuffer_Release(&subbuf);
+    }
 
     return res;
 }
@@ -513,7 +498,7 @@ PyObject *
 _Py_bytes_find(const char *str, Py_ssize_t len, PyObject *sub,
                Py_ssize_t start, Py_ssize_t end)
 {
-    Py_ssize_t result = find_internal(str, len, "find", sub, start, end, +1);
+    Py_ssize_t result = find_internal(str, len, sub, start, end, +1);
     if (result == -2)
         return NULL;
     return PyLong_FromSsize_t(result);
@@ -523,7 +508,7 @@ PyObject *
 _Py_bytes_index(const char *str, Py_ssize_t len, PyObject *sub,
                 Py_ssize_t start, Py_ssize_t end)
 {
-    Py_ssize_t result = find_internal(str, len, "index", sub, start, end, +1);
+    Py_ssize_t result = find_internal(str, len, sub, start, end, +1);
     if (result == -2)
         return NULL;
     if (result == -1) {
@@ -538,7 +523,7 @@ PyObject *
 _Py_bytes_rfind(const char *str, Py_ssize_t len, PyObject *sub,
                 Py_ssize_t start, Py_ssize_t end)
 {
-    Py_ssize_t result = find_internal(str, len, "rfind", sub, start, end, -1);
+    Py_ssize_t result = find_internal(str, len, sub, start, end, -1);
     if (result == -2)
         return NULL;
     return PyLong_FromSsize_t(result);
@@ -548,7 +533,7 @@ PyObject *
 _Py_bytes_rindex(const char *str, Py_ssize_t len, PyObject *sub,
                  Py_ssize_t start, Py_ssize_t end)
 {
-    Py_ssize_t result = find_internal(str, len, "rindex", sub, start, end, -1);
+    Py_ssize_t result = find_internal(str, len, sub, start, end, -1);
     if (result == -2)
         return NULL;
     if (result == -1) {
@@ -559,43 +544,56 @@ _Py_bytes_rindex(const char *str, Py_ssize_t len, PyObject *sub,
     return PyLong_FromSsize_t(result);
 }
 
+static Py_ssize_t
+count_byte(const char *s, Py_ssize_t len, char byte)
+{
+    Py_ssize_t total = 0;
+    while (len > 0) {
+        // A bounded partial sum lets the compiler use narrower vector lanes.
+        Py_ssize_t chunk = Py_MIN(len, UINT16_MAX);
+        uint16_t matches = 0;
+        for (Py_ssize_t i = 0; i < chunk; i++) {
+            matches += s[i] == byte;
+        }
+        total += matches;
+        s += chunk;
+        len -= chunk;
+    }
+    return total;
+}
+
 PyObject *
 _Py_bytes_count(const char *str, Py_ssize_t len, PyObject *sub_obj,
                 Py_ssize_t start, Py_ssize_t end)
 {
-    const char *sub;
-    Py_ssize_t sub_len;
     char byte;
-
     Py_buffer vsub;
-    PyObject *count_obj;
+    Py_ssize_t count;
 
-    if (!parse_args_finds_byte("count", &sub_obj, &byte)) {
+    if (get_search_buffer(sub_obj, &byte, &vsub) < 0) {
         return NULL;
     }
-
-    if (sub_obj) {
-        if (PyObject_GetBuffer(sub_obj, &vsub, PyBUF_SIMPLE) != 0)
-            return NULL;
-
-        sub = vsub.buf;
-        sub_len = vsub.len;
-    }
-    else {
-        sub = &byte;
-        sub_len = 1;
-    }
+    const char *sub = vsub.buf;
+    Py_ssize_t sub_len = vsub.len;
 
     ADJUST_INDICES(start, end, len);
 
-    count_obj = PyLong_FromSsize_t(
-        stringlib_count(str + start, end - start, sub, sub_len, PY_SSIZE_T_MAX)
-        );
+    if (start > end) {
+        count = 0;
+    }
+    else if (sub_len == 1) {
+        count = count_byte(str + start, end - start, *sub);
+    }
+    else {
+        count = stringlib_count(str + start, end - start, sub, sub_len,
+                                PY_SSIZE_T_MAX);
+    }
 
-    if (sub_obj)
+    if (vsub.obj != NULL) {
         PyBuffer_Release(&vsub);
+    }
 
-    return count_obj;
+    return PyLong_FromSsize_t(count);
 }
 
 int
