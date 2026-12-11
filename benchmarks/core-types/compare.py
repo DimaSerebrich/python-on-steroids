@@ -71,7 +71,15 @@ LIST_DICT_CASES = {
     "dict, compare equal 64-item dicts": ("d = dict.fromkeys(range(64)); e = d.copy()", "d == e"),
 }
 
-SUITES = {"core-types": CASES, "list-dict": LIST_DICT_CASES}
+DICT_COPY_CASES = {
+    **LIST_DICT_CASES,
+    "dict, empty constructor": ("", "dict()"),
+    "dict, copy 64 string keys": ("d = {str(i): i for i in range(64)}", "dict(d)"),
+    "dict, copy and retain 32 results": ("d = {1: 2}", "[dict(d) for _ in range(32)]"),
+    "dict, copy with keyword override": ("d = {'x': 1}", "dict(d, x=2)"),
+}
+
+SUITES = {"core-types": CASES, "list-dict": LIST_DICT_CASES, "dict-copy": DICT_COPY_CASES}
 
 
 def measure(cases):

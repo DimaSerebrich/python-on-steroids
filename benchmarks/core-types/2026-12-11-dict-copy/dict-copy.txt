@@ -1,0 +1,23 @@
+Case                                            7818e18      55ec8cd      patched   base/final   prev/final
+list, sort empty                                  11.81         9.48         9.40         1.26         1.01
+list, sort one item                               11.86         9.53         9.59         1.24         0.99
+list, sort one item with key                      27.33        27.76        27.95         0.98         0.99
+list, sort 32 ordered items                       55.06        55.09        55.58         0.99         0.99
+list, compare alias of 4 items                     9.65         7.43         7.43         1.30         1.00
+list, compare alias of 1024 items                449.28         7.29         7.36        61.04         0.99
+list, compare equal 64-item lists                 34.58        34.42        34.57         1.00         1.00
+list, first item differs                          13.23        13.84        13.61         0.97         1.02
+dict, construct from 1-pair list                  59.02        58.73        48.32         1.22         1.22
+dict, update from 4-pair tuple                    80.60        76.64        74.86         1.08         1.02
+dict, construct from 64 pairs                    936.25       868.91       854.30         1.10         1.02
+dict, construct from zip of 64                  1178.94      1113.34      1099.26         1.07         1.01
+dict, construct from 64 list pairs               971.30      1009.21       993.86         0.98         1.02
+dict, construct from mapping                      36.76        37.25        28.68         1.28         1.30
+dict, compare after 16 deletions                  17.15         8.63         8.61         1.99         1.00
+dict, compare after 4096 deletions              2255.90         8.57         8.53       264.41         1.00
+dict, compare two fresh empty dicts                8.01         8.59         8.54         0.94         1.01
+dict, compare equal 64-item dicts                297.88       283.00       286.04         1.04         0.99
+dict, empty constructor                           24.69        25.47        15.63         1.58         1.63
+dict, copy 64 string keys                        133.20       133.56       123.86         1.08         1.08
+dict, copy and retain 32 results                1349.69      1396.25      1087.83         1.24         1.28
+dict, copy with keyword override                  47.64        48.03        40.41         1.18         1.19
