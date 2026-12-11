@@ -68,6 +68,13 @@ class TestJointOps:
         self.assertRaises(PassThru, self.thetype, check_pass_thru())
         self.assertRaises(TypeError, self.thetype, [[]])
 
+    def test_tuple_subclass_iteration(self):
+        class AlternateItems(tuple):
+            def __iter__(self):
+                return iter((3, 4))
+
+        self.assertEqual(self.thetype(AlternateItems((1, 2))), {3, 4})
+
     def test_len(self):
         self.assertEqual(len(self.s), len(self.d))
 

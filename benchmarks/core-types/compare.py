@@ -79,7 +79,27 @@ DICT_COPY_CASES = {
     "dict, copy with keyword override": ("d = {'x': 1}", "dict(d, x=2)"),
 }
 
-SUITES = {"core-types": CASES, "list-dict": LIST_DICT_CASES, "dict-copy": DICT_COPY_CASES}
+SET_CASES = {
+    "set, empty tuple": ("src = ()", "set(src)"),
+    "set, 4 integers in tuple": ("src = tuple(range(4))", "set(src)"),
+    "set, 64 integers in tuple": ("src = tuple(range(64))", "set(src)"),
+    "set, 1024 integers in tuple": ("src = tuple(range(1024))", "set(src)"),
+    "set, 64 duplicate entries": ("src = (7,) * 64", "set(src)"),
+    "frozenset, 64 integers in tuple": ("src = tuple(range(64))", "frozenset(src)"),
+    "set.update, 64 existing tuple keys": (
+        "src = tuple(range(64)); dest = set(src)", "dest.update(src)"
+    ),
+    "set, 64 integers in list": ("src = list(range(64))", "set(src)"),
+    "set, iterator over 64 integers": ("src = tuple(range(64))", "set(iter(src))"),
+    "set, copy 64-item set": ("src = set(range(64))", "set(src)"),
+}
+
+SUITES = {
+    "core-types": CASES,
+    "list-dict": LIST_DICT_CASES,
+    "dict-copy": DICT_COPY_CASES,
+    "set": SET_CASES,
+}
 
 
 def measure(cases):

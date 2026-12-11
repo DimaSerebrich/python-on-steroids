@@ -1223,6 +1223,15 @@ set_update_iterable_lock_held(PySetObject *so, PyObject *other)
 {
     _Py_CRITICAL_SECTION_ASSERT_OBJECT_LOCKED(so);
 
+    if (PyTuple_CheckExact(other)) {
+        for (Py_ssize_t i = 0; i < PyTuple_GET_SIZE(other); i++) {
+            if (set_add_key(so, PyTuple_GET_ITEM(other, i)) < 0) {
+                return -1;
+            }
+        }
+        return 0;
+    }
+
     PyObject *it = PyObject_GetIter(other);
     if (it == NULL) {
         return -1;
