@@ -275,6 +275,16 @@ class DictTest(unittest.TestCase):
 
         self.assertRaises(ValueError, {}.update, [(1, 2, 3)])
 
+    def test_update_mixed_pairs(self):
+        class Pair(tuple):
+            def __iter__(self):
+                return iter(('b', 2))
+
+        target = {}
+        with self.assertRaisesRegex(ValueError, 'element #3'):
+            target.update([('a', 1), Pair(('ignored', 0)), ['a', 3], ('bad',)])
+        self.assertEqual(list(target.items()), [('a', 3), ('b', 2)])
+
     def test_update_type_error(self):
         with self.assertRaises(TypeError) as cm:
             {}.update([object() for _ in range(3)])
@@ -694,6 +704,16 @@ class DictTest(unittest.TestCase):
         for i in range(support.exceeds_recursion_limit()):
             d = {1: d}
         self.assertRaises(RecursionError, repr, d)
+
+    def test_drained_dict_equality(self):
+        d = dict.fromkeys(range(32))
+        for key in range(32):
+            del d[key]
+        self.assertEqual(d, {})
+        self.assertFalse(d != {})
+        self.assertNotEqual(d, {1: None})
+        d[1] = None
+        self.assertEqual(d, {1: None})
 
     def test_eq(self):
         self.assertEqual({}, {})

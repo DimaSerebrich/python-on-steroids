@@ -4149,6 +4149,15 @@ merge_from_seq2_lock_held(PyObject *d, PyObject *seq2, int override)
             break;
         }
 
+        if (override && PyTuple_CheckExact(item) && PyTuple_GET_SIZE(item) == 2) {
+            /* The owned tuple keeps both objects alive during insertion. */
+            if (setitem_lock_held((PyDictObject *)d, PyTuple_GET_ITEM(item, 0),
+                                  PyTuple_GET_ITEM(item, 1)) < 0) {
+                goto Fail;
+            }
+            Py_DECREF(item);
+            continue;
+        }
         /* Convert item to sequence, and verify length 2. */
         fast = PySequence_Fast(item, "object is not iterable");
         if (fast == NULL) {
@@ -4698,6 +4707,10 @@ dict_equal_lock_held(PyDictObject *a, PyDictObject *b)
     ASSERT_DICT_LOCKED(a);
     ASSERT_DICT_LOCKED(b);
 
+    if (a->ma_used == 0) {
+        /* A drained dictionary can still have many deleted entries. */
+        return b->ma_used == 0;
+    }
     if (a->ma_used != b->ma_used)
         /* can't be equal if # of entries differ */
         return 0;
