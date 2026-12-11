@@ -1,0 +1,15 @@
+Case                                      Before ns   After ns    Ratio
+in, step +1, hit                              31.17       6.45    4.83x
+in, step -1, hit                              31.11       7.17    4.34x
+in, step +3, hit                              31.10       6.79    4.58x
+in, step -3, off stride                       34.16       6.64    5.14x
+in, excluded stop                             18.76       6.58    2.85x
+in, 2048-bit value, step +1                   59.88      14.20    4.22x
+in, 2048-bit value, step -3                   69.40      63.31    1.10x
+count, step +3, hit                           33.81       9.71    3.48x
+index method, step +3, hit                    48.98      24.38    2.01x
+subscript, positive index                     28.51      13.05    2.18x
+subscript, negative index                     39.92      26.74    1.49x
+slice, step +1                                53.91      44.00    1.23x
+in, float equality fallback                   62.13      62.57    0.99x
+iteration, sum 100 integers                  264.04     265.33    1.00x

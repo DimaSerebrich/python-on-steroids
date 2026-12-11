@@ -8,9 +8,30 @@ An independent fork of **CPython 3.15.3** that experiments with the C implementa
 
 ## Results
 
-[bytes](#bytes) · [set](#set) · [int](#int) · [tuple](#tuple) · [str](#str) · [list](#list) · [dict](#dict) · [Full comparison](#full-comparison)
+[range](#range) · [bytes](#bytes) · [set](#set) · [int](#int) · [tuple](#tuple) · [str](#str) · [list](#list) · [dict](#dict) · [Full comparison](#full-comparison)
 
-Measurements use release builds on an **Apple M4** with Clang 21, `-O3` and PGO disabled. The paired slowdown check below uses four-process blocks. The other tables show medians across fresh processes, 20 per build for the list iterator experiment, 10 for the byte search, byte counting, list input and tuple input experiments, and 12 for the earlier three-build comparison. A speedup above 1× means the patched build took less time for that input.
+Measurements use release builds on an **Apple M4** with Clang 21, `-O3` and PGO disabled. The paired slowdown check below uses four-process blocks. The other tables show medians across fresh processes, 20 per build for the list iterator experiment, 10 for the range, byte search, byte counting, list input and tuple input experiments, and 12 for the earlier three-build comparison. A speedup above 1× means the patched build took less time for that input.
+
+### range
+
+![Before-and-after timings for range membership, count, index lookup, subscripts and slices with iteration controls.](benchmarks/core-types/2026-12-11-range/range.png)
+
+Integer membership checks use native comparisons and arithmetic when the value, bounds and step fit CPython’s compact integer representation. For steps of +1 and −1, the bounds alone determine membership, even for arbitrarily large integers. Both `r.count(x)` and `r.index(x)` reuse that check.
+
+Indexing checks the sign directly. After normalizing a negative index, only the lower bound needs checking. In a zero-based range with step +1, the normalized index is already the result.
+
+| Operation | Before (`4d6f4b0`) | Patched (`6f290e4`) | Speedup |
+| --- | ---: | ---: | ---: |
+| `5432 in range(10000)`, ascending | 31.17 ns | 6.45 ns | **4.83×** |
+| `5432 in range(10000, 0, -1)`, descending | 31.11 ns | 7.17 ns | **4.34×** |
+| Membership with step +3, value present | 31.10 ns | 6.79 ns | **4.58×** |
+| Membership with step −3, value between two elements | 34.16 ns | 6.64 ns | **5.14×** |
+| Membership with a 2,048-bit integer, step +1 | 59.88 ns | 14.20 ns | **4.22×** |
+| Positive subscript into a zero-based range | 28.51 ns | 13.05 ns | **2.18×** |
+| Negative subscript into a descending range | 39.92 ns | 26.74 ns | **1.49×** |
+| `r[100:9000:2]` on a zero-based range | 53.91 ns | 44.00 ns | **1.23×** |
+
+Ranges and lookup values were prepared outside the timer. The iteration control (`sum(range(100))` with the range prebuilt) measured 1.00×, and membership via float equality measured 0.99×. [All 14 timings](benchmarks/core-types/2026-12-11-range/timings.txt) · [Raw samples](benchmarks/core-types/2026-12-11-range/samples.json)
 
 ### bytes
 
@@ -265,7 +286,7 @@ The first path should point inside your project’s `.venv-steroids`. The second
 Build the baseline and patched revisions with the same compiler and options. From the repository root, pass their executable paths to the runner in that order.
 
 ```sh
-python3 benchmarks/core-types/compare.py --suite bytes /path/to/baseline/python /path/to/patched/python
+python3 benchmarks/core-types/compare.py --suite range /path/to/baseline/python /path/to/patched/python
 ```
 
-Use `--suite set-list-iter` for list iterators, `--suite set-list` for direct list input or `--suite set` for tuple input. The runner prints median times and writes `samples.json` in the current directory. For the earlier integer, tuple, string, list and dictionary results, use the three-build procedure. [Exact inputs](benchmarks/core-types/compare.py) · [Three-build procedure](benchmarks/core-types/2026-12-11-dict-copy/diagnosis.md#repeating-the-timings) · [Upstream CPython README](README.rst) · [License](LICENSE)
+Use `--suite bytes` for byte search and counting, `--suite set-list-iter` for list iterators, `--suite set-list` for direct list input or `--suite set` for tuple input. The runner prints median times and writes `samples.json` in the current directory. For the earlier integer, tuple, string, list and dictionary results, use the three-build procedure. [Exact inputs](benchmarks/core-types/compare.py) · [Three-build procedure](benchmarks/core-types/2026-12-11-dict-copy/diagnosis.md#repeating-the-timings) · [Upstream CPython README](README.rst) · [License](LICENSE)
