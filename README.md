@@ -10,9 +10,26 @@ An independent fork of **CPython 3.15.3** that experiments with the C implementa
 
 [set](#set) · [int](#int) · [tuple](#tuple) · [str](#str) · [list](#list) · [dict](#dict) · [Full comparison](#full-comparison)
 
-Measurements use release builds on an **Apple M4** with Clang 21, `-O3` and PGO disabled. Times are medians across fresh processes, 10 per build for the set experiment and 12 for the earlier three-build comparison. A speedup above 1× means the patched build took less time for that input.
+Measurements use release builds on an **Apple M4** with Clang 21, `-O3` and PGO disabled. Times are medians across fresh processes, 10 per build for the set experiments and 12 for the earlier three-build comparison. A speedup above 1× means the patched build took less time for that input.
 
 ### set
+
+#### List input
+
+![set(src) and set.update(src) from lists before and after the patch, with tuple and iterator controls.](benchmarks/core-types/2026-12-11-set-list/set-list.png)
+
+For a built-in list, CPython now reads each item by index and transfers its reference directly to the set insertion routine. It checks the current list bounds on every read, so appends and deletions during hashing or equality follow normal list iteration. A list subclass can still supply its own iterator.
+
+| Operation on a list of 64 distinct integers | Before (`15c80d4`) | Patched (`ab37b25`) | Speedup |
+| --- | ---: | ---: | ---: |
+| Build a set with `set(src)` | 484.14 ns | 411.94 ns | **1.18×** |
+| Update a set that already contains every key | 362.39 ns | 303.80 ns | **1.19×** |
+| Create an empty set and update it with 64 new keys | 485.74 ns | 430.78 ns | **1.13×** |
+| Copy a 32-key set and update it with 32 existing and 32 new keys | 507.87 ns | 444.55 ns | **1.14×** |
+
+The source list was prepared outside the timer. The last two rows include destination creation or copying on every iteration, so they measure inserting new keys each time. The tuple and explicit list iterator controls measured 0.99× and 1.00×, respectively. [All ten timings](benchmarks/core-types/2026-12-11-set-list/timings.txt) · [Raw samples](benchmarks/core-types/2026-12-11-set-list/samples.json)
+
+#### Tuple input
 
 ![Before-and-after timings for set and frozenset construction and set.update with tuples, plus list, iterator and set controls.](benchmarks/core-types/2026-12-11-set/set.png)
 
@@ -186,7 +203,7 @@ The first path should point inside your project’s `.venv-steroids`. The second
 Build the baseline and patched revisions with the same compiler and options. From the repository root, pass their executable paths to the runner in that order.
 
 ```sh
-python3 benchmarks/core-types/compare.py --suite set /path/to/baseline/python /path/to/patched/python
+python3 benchmarks/core-types/compare.py --suite set-list /path/to/baseline/python /path/to/patched/python
 ```
 
-The runner prints median times and writes `samples.json` in the current directory. For the earlier integer, tuple, string, list and dictionary results, use the three-build procedure. [Exact inputs](benchmarks/core-types/compare.py) · [Three-build procedure](benchmarks/core-types/2026-12-11-dict-copy/diagnosis.md#repeating-the-timings) · [Upstream CPython README](README.rst) · [License](LICENSE)
+Use `--suite set` for the tuple input experiment. The runner prints median times and writes `samples.json` in the current directory. For the earlier integer, tuple, string, list and dictionary results, use the three-build procedure. [Exact inputs](benchmarks/core-types/compare.py) · [Three-build procedure](benchmarks/core-types/2026-12-11-dict-copy/diagnosis.md#repeating-the-timings) · [Upstream CPython README](README.rst) · [License](LICENSE)

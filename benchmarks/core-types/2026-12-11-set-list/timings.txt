@@ -1,0 +1,11 @@
+Case                                      Before ns   After ns    Ratio
+set, empty list                               37.80      28.29    1.34x
+set, 4 integers in list                       61.94      49.40    1.25x
+set, 64 integers in list                     484.14     411.94    1.18x
+set, 1024 integers in list                  6838.87    5941.39    1.15x
+set, 64 references to one key                358.05     302.91    1.18x
+set.update, 64 existing list keys            362.39     303.80    1.19x
+new set + update, 64 new list keys           485.74     430.78    1.13x
+copy + update, 32 of 64 keys new             507.87     444.55    1.14x
+set, 64 integers in tuple                    392.12     398.02    0.99x
+set, iterator over 64 list items             488.38     489.65    1.00x
