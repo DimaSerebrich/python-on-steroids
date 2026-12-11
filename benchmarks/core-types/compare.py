@@ -94,11 +94,29 @@ SET_CASES = {
     "set, copy 64-item set": ("src = set(range(64))", "set(src)"),
 }
 
+SET_LIST_CASES = {
+    "set, empty list": ("src = []", "set(src)"),
+    "set, 4 integers in list": ("src = list(range(4))", "set(src)"),
+    "set, 64 integers in list": SET_CASES["set, 64 integers in list"],
+    "set, 1024 integers in list": ("src = list(range(1024))", "set(src)"),
+    "set, 64 references to one key": ("src = [10000] * 64", "set(src)"),
+    "set.update, 64 existing list keys": (
+        "src = list(range(64)); dest = set(src)", "dest.update(src)"
+    ),
+    "new set + update, 64 new list keys": ("src = list(range(64))", "set().update(src)"),
+    "copy + update, 32 of 64 keys new": (
+        "src = list(range(64)); seed = set(range(32))", "dest = seed.copy(); dest.update(src)"
+    ),
+    "set, 64 integers in tuple": SET_CASES["set, 64 integers in tuple"],
+    "set, iterator over 64 list items": ("src = list(range(64))", "set(iter(src))"),
+}
+
 SUITES = {
     "core-types": CASES,
     "list-dict": LIST_DICT_CASES,
     "dict-copy": DICT_COPY_CASES,
     "set": SET_CASES,
+    "set-list": SET_LIST_CASES,
 }
 
 

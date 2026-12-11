@@ -35,6 +35,7 @@
 #include "pycore_ceval.h"               // _PyEval_GetBuiltin()
 #include "pycore_critical_section.h"    // Py_BEGIN_CRITICAL_SECTION, Py_END_CRITICAL_SECTION
 #include "pycore_dict.h"                // _PyDict_Contains_KnownHash()
+#include "pycore_list.h"                // _PyList_GetItemRef()
 #include "pycore_modsupport.h"          // _PyArg_NoKwnames()
 #include "pycore_object.h"              // _PyObject_GC_UNTRACK()
 #include "pycore_pyatomic_ft_wrappers.h"  // FT_ATOMIC_LOAD_SSIZE_RELAXED()
@@ -1230,6 +1231,19 @@ set_update_iterable_lock_held(PySetObject *so, PyObject *other)
             }
         }
         return 0;
+    }
+
+    if (PyList_CheckExact(other)) {
+        // Hashing or comparing a key can resize the source list.
+        for (Py_ssize_t i = 0; ; i++) {
+            PyObject *key = _PyList_GetItemRef((PyListObject *)other, i);
+            if (key == NULL) {
+                return 0;
+            }
+            if (_PySet_AddTakeRef(so, key) < 0) {
+                return -1;
+            }
+        }
     }
 
     PyObject *it = PyObject_GetIter(other);

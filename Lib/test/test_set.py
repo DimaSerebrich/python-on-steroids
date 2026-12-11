@@ -75,6 +75,24 @@ class TestJointOps:
 
         self.assertEqual(self.thetype(AlternateItems((1, 2))), {3, 4})
 
+    def test_list_subclass_iteration(self):
+        class AlternateItems(list):
+            def __iter__(self):
+                return iter((3, 4))
+
+        self.assertEqual(self.thetype(AlternateItems([1, 2])), {3, 4})
+
+    def test_list_changes_during_hash(self):
+        class ReplaceSource:
+            def __hash__(self):
+                src[:] = range(32)
+                return 100
+
+        src = [ReplaceSource(), -1]
+        result = self.thetype(src)
+        self.assertEqual(len(result), 32)
+        self.assertEqual({x for x in result if type(x) is int}, set(range(1, 32)))
+
     def test_len(self):
         self.assertEqual(len(self.s), len(self.d))
 
@@ -502,6 +520,25 @@ class TestSet(TestJointOps, unittest.TestCase):
                 s = self.thetype('abcba')
                 self.assertEqual(s.update(C(p), C(q)), None)
                 self.assertEqual(s, set(s) | set(p) | set(q))
+
+    def test_update_list_cleared_during_hash(self):
+        class ClearSource:
+            def __hash__(self):
+                src.clear()
+                return 42
+
+        src = [ClearSource(), 99]
+        dest = self.thetype([1])
+        dest.update(src)
+        self.assertEqual(len(dest), 2)
+        self.assertNotIn(99, dest)
+        self.assertTrue(any(isinstance(x, ClearSource) for x in dest))
+
+    def test_update_list_stops_at_unhashable(self):
+        dest = self.thetype()
+        with self.assertRaises(TypeError):
+            dest.update([1, [], 2])
+        self.assertEqual(dest, {1})
 
     def test_ior(self):
         self.s |= set(self.otherword)
