@@ -11532,6 +11532,16 @@ unicode_count_impl(PyObject *str, PyObject *substr, Py_ssize_t start,
     buf1 = PyUnicode_DATA(str);
     buf2 = PyUnicode_DATA(substr);
     if (kind2 != kind1) {
+        if (len2 == 1) {
+            Py_UCS4 ch = PyUnicode_READ(kind2, buf2, 0);
+            if (kind1 == PyUnicode_2BYTE_KIND) {
+                return ucs2lib_count_char_no_maxcount(
+                    PyUnicode_2BYTE_DATA(str) + start, end - start, (Py_UCS2)ch);
+            }
+            assert(kind1 == PyUnicode_4BYTE_KIND);
+            return ucs4lib_count_char_no_maxcount(
+                PyUnicode_4BYTE_DATA(str) + start, end - start, ch);
+        }
         buf2 = unicode_askind(kind2, buf2, len2, kind1);
         if (!buf2)
             goto onError;

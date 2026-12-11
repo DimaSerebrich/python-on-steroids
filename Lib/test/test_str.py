@@ -253,6 +253,8 @@ class StrTest(string_tests.StringLikeTest,
         self.checkequal(10, '\u0102' + 'a' * 10, 'count', 'a')
         self.checkequal(10, '\U00100304' + 'a' * 10, 'count', 'a')
         self.checkequal(10, '\U00100304' + '\u0102' * 10, 'count', '\u0102')
+        self.assertEqual('aЖaa'.count('a', 1, -1), 1)
+        self.assertEqual('Ж🌤ЖЖ'.count('Ж', 1, -1), 1)
         self.checkequal(0, 'a' * 10, 'count', '\u0102')
         self.checkequal(0, 'a' * 10, 'count', '\U00100304')
         self.checkequal(0, '\u0102' * 10, 'count', '\U00100304')
