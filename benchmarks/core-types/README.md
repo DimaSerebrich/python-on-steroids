@@ -158,6 +158,8 @@ Tuple comparison skips leading pairs that point to the same object. When the ver
 
 ## list
 
+[Experiment on reserving space for list comprehensions](list-comprehension/README.md)
+
 ![Original list timings for sorting short lists and comparing aliased or distinct lists.](2026-12-11-list-dict/list.png)
 
 Equality returns immediately when both names refer to the same list. Sorting an empty or one-item list without a key function also skips sort setup.

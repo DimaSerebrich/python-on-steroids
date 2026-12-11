@@ -1,0 +1,101 @@
+--- a/Include/internal/pycore_intrinsics.h
++++ b/Include/internal/pycore_intrinsics.h
+@@ -19,7 +19,9 @@
+ #define INTRINSIC_SUBSCRIPT_GENERIC             10
+ #define INTRINSIC_TYPEALIAS                     11
+
+-#define MAX_INTRINSIC_1                         11
++#define INTRINSIC_LIST_FROM_ITERABLE_SIZE       12
++
++#define MAX_INTRINSIC_1                         12
+
+
+ /* Binary Functions: */
+--- a/Include/internal/pycore_list.h
++++ b/Include/internal/pycore_list.h
+@@ -17,6 +17,7 @@
+ PyAPI_FUNC(PyObject *) _PyList_BinarySlice(PyObject *, PyObject *, PyObject *);
+ PyAPI_FUNC(PyObject *) _PyList_Concat(PyObject *, PyObject *);
+ extern void _PyList_DebugMallocStats(FILE *out);
++extern PyObject *_PyList_NewForComprehension(PyThreadState *, PyObject *);
+ // _PyList_GetItemRef should be used only when the object is known as a list
+ // because it doesn't raise TypeError when the object is not a list, whereas PyList_GetItemRef does.
+ PyAPI_FUNC(PyObject *) _PyList_GetItemRef(PyListObject *, Py_ssize_t i);
+--- a/Include/internal/pycore_magic_number.h
++++ b/Include/internal/pycore_magic_number.h
+@@ -310,7 +310,8 @@
+
+ */
+
+-#define PYC_MAGIC_NUMBER 3666
++/* Private to the list comprehension experiment. */
++#define PYC_MAGIC_NUMBER 21337
+ /* This is equivalent to converting PYC_MAGIC_NUMBER to 2 bytes
+    (little-endian) and then appending b'\r\n'. */
+ #define PYC_MAGIC_NUMBER_TOKEN \
+--- a/Objects/listobject.c
++++ b/Objects/listobject.c
+@@ -325,6 +325,20 @@
+ #endif
+     op->allocated = size;
+     return (PyObject *) op;
++}
++
++/* A single unfiltered generator normally appends once per input item.
++   Reserve only for an exact list, without consulting Python length hooks. */
++PyObject *
++_PyList_NewForComprehension(PyThreadState *tstate, PyObject *source)
++{
++    if (PyList_CheckExact(source)) {
++        Py_ssize_t size = PyList_GET_SIZE(source);
++        if (size > 0) {
++            return list_new_prealloc(Py_MIN(size, 4096));
++        }
++    }
++    return PyList_New(0);
+ }
+
+ Py_ssize_t
+--- a/Python/codegen.c
++++ b/Python/codegen.c
+@@ -23,6 +23,7 @@
+ #include "pycore_compile.h"
+ #include "pycore_instruction_sequence.h" // _PyInstructionSequence_NewLabel()
+ #include "pycore_intrinsics.h"
++#include "pycore_initconfig.h"    // _Py_get_xoption()
+ #include "pycore_long.h"          // _PyLong_GetZero()
+ #include "pycore_object.h"        // _Py_ANNOTATE_FORMAT_VALUE_WITH_FAKE_GLOBALS
+ #include "pycore_pystate.h"       // _Py_GetConfig()
+@@ -5057,7 +5058,15 @@
+     }
+     Py_CLEAR(entry);
+
+-    if (type != COMP_GENEXP) {
++    if (type == COMP_LISTCOMP && is_inlined && !outermost->is_async &&
++        asdl_seq_LEN(generators) == 1 && asdl_seq_LEN(outermost->ifs) == 0 &&
++        elt->kind != Starred_kind &&
++        _Py_get_xoption(&_Py_GetConfig()->xoptions, L"listcomp_reserve") != NULL) {
++        ADDOP_I(c, loc, COPY, 1);
++        ADDOP_I(c, loc, CALL_INTRINSIC_1, INTRINSIC_LIST_FROM_ITERABLE_SIZE);
++        ADDOP_I(c, loc, SWAP, 2);
++    }
++    else if (type != COMP_GENEXP) {
+         if (codegen_comprehension_init_container(c, loc, type, is_inlined) < 0) {
+             goto error_in_scope;
+         }
+--- a/Python/intrinsics.c
++++ b/Python/intrinsics.c
+@@ -7,6 +7,7 @@
+ #include "pycore_genobject.h"     // _PyAsyncGenValueWrapperNew
+ #include "pycore_interpframe.h"   // _PyFrame_GetLocals()
+ #include "pycore_intrinsics.h"    // INTRINSIC_PRINT
++#include "pycore_list.h"          // _PyList_NewForComprehension()
+ #include "pycore_pyerrors.h"      // _PyErr_SetString()
+ #include "pycore_runtime.h"       // _Py_ID()
+ #include "pycore_typevarobject.h" // _Py_make_typevar()
+@@ -219,4 +220,5 @@
+     INTRINSIC_FUNC_ENTRY(INTRINSIC_TYPEVARTUPLE, _Py_make_typevartuple)
+     INTRINSIC_FUNC_ENTRY(INTRINSIC_SUBSCRIPT_GENERIC, _Py_subscript_generic)
+     INTRINSIC_FUNC_ENTRY(INTRINSIC_TYPEALIAS, _Py_make_typealias)
++    INTRINSIC_FUNC_ENTRY(INTRINSIC_LIST_FROM_ITERABLE_SIZE, _PyList_NewForComprehension)
+ };
