@@ -761,7 +761,12 @@ tuple_richcompare(PyObject *v, PyObject *w, int op)
      * Note that because tuples are immutable, it's safe to reuse
      * vlen and wlen across the comparison calls.
      */
-    for (i = 0; i < vlen && i < wlen; i++) {
+    Py_ssize_t limit = Py_MIN(vlen, wlen);
+    i = 0;
+    while (i < limit && vt->ob_item[i] == wt->ob_item[i]) {
+        i++;
+    }
+    for (; i < limit; i++) {
         int k = PyObject_RichCompareBool(vt->ob_item[i],
                                          wt->ob_item[i], Py_EQ);
         if (k < 0)
@@ -770,7 +775,7 @@ tuple_richcompare(PyObject *v, PyObject *w, int op)
             break;
     }
 
-    if (i >= vlen || i >= wlen) {
+    if (i == limit) {
         /* No more items to compare -- compare sizes */
         Py_RETURN_RICHCOMPARE(vlen, wlen, op);
     }

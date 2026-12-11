@@ -452,6 +452,10 @@ class ComparisonFullTest(unittest.TestCase):
         self.assert_total_order(t1, t1, 0)
         self.assert_total_order(t1, t2, -1)
 
+        nan = float('nan')
+        self.assert_total_order((nan, []), (nan, [], 1), -1)
+        self.assert_total_order((nan, [], 1), (nan, [], 2), -1)
+
         r1 = range(1, 2)
         r2 = range(2, 2)
         self.assert_equality_only(r1, r1, True)
