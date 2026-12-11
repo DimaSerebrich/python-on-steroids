@@ -1,0 +1,19 @@
+Case                                      Before ns   After ns    Ratio
+int, 64 bits % 256                            10.82      10.23    1.06x
+int, 4096 bits % 256                         374.11       9.96   37.58x
+int, 4096 bits % 251                         413.23     417.07    0.99x
+int, 64 bits % 251                            10.70      10.66    1.00x
+tuple, 4 shared items                         13.32       8.71    1.53x
+tuple, 128 shared items                      170.00      46.80    3.63x
+tuple, 3 shared then 1 different              16.91      13.06    1.29x
+tuple, 128 equal distinct items              557.37     559.47    1.00x
+tuple, first item differs                     12.02      12.00    1.00x
+str.count, English                            15.46      15.40    1.00x
+str.count, Spanish                            15.60      15.32    1.02x
+str.count, French                             15.12      15.20    0.99x
+str.count, Ukrainian                          19.42      13.65    1.42x
+str.count, Arabic                             19.26      13.58    1.42x
+str.count, Hindi                              19.03      13.41    1.42x
+str.count, Chinese                            19.19      13.47    1.42x
+str.count, emoji control                      19.25      13.49    1.43x
+str.count, two-character control              17.28      17.17    1.01x

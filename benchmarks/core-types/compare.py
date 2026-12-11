@@ -24,13 +24,23 @@ CASES = {
         "a = tuple(range(10000, 10128)); b = tuple(range(10000, 10128))", "a == b"
     ),
     "tuple, first item differs": ("a = (0, 1, 2); b = (1, 2, 3)", "a == b"),
-    "str.count, spaces in Ukrainian": ("s = 'У Києві сонячно'; c = ' '", "s.count(c)"),
-    "str.count, spaces with emoji": ("s = 'Сонце ☀️ і хмари 🌤'; c = ' '", "s.count(c)"),
-    "str.count, spaces in ASCII": ("s = 'A sunny morning'; c = ' '", "s.count(c)"),
-    "str.count, two characters in Ukrainian": (
-        "s = 'У Києві сонячно'; c = 'но'", "s.count(c)"
-    ),
 }
+
+SPACE_SAMPLES = {
+    "English": "A sunny morning",
+    "Spanish": "Día muy soleado",
+    "French": "Le ciel dégagé",
+    "Ukrainian": "У Києві сонячно",
+    "Arabic": "الجو مشمس اليوم",
+    "Hindi": "आज मौसम सुहाना",
+    "Chinese": "Python 支持 Unicode",
+}
+
+for language, sample in SPACE_SAMPLES.items():
+    CASES[f"str.count, {language}"] = (f"s = {sample!r}; c = ' '", "s.count(c)")
+
+CASES["str.count, emoji control"] = ("s = 'Сонце ☀️ і хмари 🌤'; c = ' '", "s.count(c)")
+CASES["str.count, two-character control"] = ("s = 'У Києві сонячно'; c = 'но'", "s.count(c)")
 
 
 def measure():
