@@ -2016,6 +2016,11 @@ rem1(PyLongObject *a, digit n)
     const Py_ssize_t size = _PyLong_DigitCount(a);
 
     assert(n > 0 && n <= PyLong_MASK);
+    assert(size > 0);
+    if ((n & (n - 1)) == 0) {
+        /* Higher digits are multiples of every one-digit power of two. */
+        return (PyLongObject *)PyLong_FromLong(a->long_value.ob_digit[0] & (n - 1));
+    }
     return (PyLongObject *)PyLong_FromLong(
         (long)inplace_rem1(a->long_value.ob_digit, size, n)
     );

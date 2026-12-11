@@ -786,6 +786,15 @@ class LongTest(unittest.TestCase):
         self.assertEqual(12 % -4, 0)
         self.assertEqual(-12 % -4, 0)
 
+    def test_multidigit_mod_power_of_two(self):
+        for shift in range(SHIFT):
+            divisor = 1 << shift
+            for low in (0, 1, divisor - 1, divisor, MASK):
+                value = BASE**3 + low
+                for x in (value, -value):
+                    for d in (divisor, -divisor):
+                        self.assertEqual(x % d, divmod(x, d)[1])
+
     def test_true_division(self):
         huge = 1 << 40000
         mhuge = -huge
