@@ -1,0 +1,10 @@
+Case                                      Before ns   After ns    Ratio
+set, iter over empty list                     46.86      43.74    1.07x
+set, iter over 4 integers                     73.62      67.85    1.09x
+set, iter over 64 integers                   510.23     461.48    1.11x
+set, iter over 1024 integers                7185.36    6448.57    1.11x
+set, iter over 64 equal keys                 385.49     345.43    1.12x
+set, iter over 64 strings                    542.92     505.77    1.07x
+set, consume one then build from 63          519.22     467.21    1.11x
+set, direct list of 64 integers              436.83     444.79    0.98x
+set, iter over 64-item tuple                 524.19     503.19    1.04x

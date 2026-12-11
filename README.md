@@ -10,9 +10,23 @@ An independent fork of **CPython 3.15.3** that experiments with the C implementa
 
 [set](#set) · [int](#int) · [tuple](#tuple) · [str](#str) · [list](#list) · [dict](#dict) · [Full comparison](#full-comparison)
 
-Measurements use release builds on an **Apple M4** with Clang 21, `-O3` and PGO disabled. Times are medians across fresh processes, 10 per build for the set experiments and 12 for the earlier three-build comparison. A speedup above 1× means the patched build took less time for that input.
+Measurements use release builds on an **Apple M4** with Clang 21, `-O3` and PGO disabled. Times are medians across fresh processes, 20 per build for the list iterator experiment, 10 for the list and tuple input experiments, and 12 for the earlier three-build comparison. A speedup above 1× means the patched build took less time for that input.
 
 ### set
+
+#### List iterator input
+
+![Before-and-after timings for set(iter(src)) with fresh and partially consumed list iterators, plus direct list and tuple iterator controls.](benchmarks/core-types/2026-12-11-set-list-iter/set-list-iter.png)
+
+The previous list patch measured 1.00× for `set(iter(src))`. An explicit list iterator took the generic iterable path. The new loop calls the built-in list iterator’s next function directly and transfers each item reference to the set. Advancing the original iterator before hashing each item preserves its position if a callback consumes another item or an insertion raises an exception.
+
+| Input to `set(iter(src))` | Before (`04300cb`) | Patched (`96f8f06`) | Speedup |
+| --- | ---: | ---: | ---: |
+| List of 4 distinct integers | 73.62 ns | 67.85 ns | **1.09×** |
+| List of 64 distinct integers | 510.23 ns | 461.48 ns | **1.11×** |
+| List of 1,024 distinct integers | 7185.36 ns | 6448.57 ns | **1.11×** |
+
+We ran the nine-case suite twice and pooled the samples for 20 fresh processes per build. The timed expression creates a fresh iterator on every call. The list is prepared outside the timer. For 64 integers, the direct list input measured 0.98× and the tuple iterator measured 1.04×. [All nine timings](benchmarks/core-types/2026-12-11-set-list-iter/timings.txt) · [Raw samples](benchmarks/core-types/2026-12-11-set-list-iter/samples.json)
 
 #### List input
 
@@ -203,7 +217,7 @@ The first path should point inside your project’s `.venv-steroids`. The second
 Build the baseline and patched revisions with the same compiler and options. From the repository root, pass their executable paths to the runner in that order.
 
 ```sh
-python3 benchmarks/core-types/compare.py --suite set-list /path/to/baseline/python /path/to/patched/python
+python3 benchmarks/core-types/compare.py --suite set-list-iter /path/to/baseline/python /path/to/patched/python
 ```
 
-Use `--suite set` for the tuple input experiment. The runner prints median times and writes `samples.json` in the current directory. For the earlier integer, tuple, string, list and dictionary results, use the three-build procedure. [Exact inputs](benchmarks/core-types/compare.py) · [Three-build procedure](benchmarks/core-types/2026-12-11-dict-copy/diagnosis.md#repeating-the-timings) · [Upstream CPython README](README.rst) · [License](LICENSE)
+Use `--suite set-list` for direct list input or `--suite set` for tuple input. The runner prints median times and writes `samples.json` in the current directory. For the earlier integer, tuple, string, list and dictionary results, use the three-build procedure. [Exact inputs](benchmarks/core-types/compare.py) · [Three-build procedure](benchmarks/core-types/2026-12-11-dict-copy/diagnosis.md#repeating-the-timings) · [Upstream CPython README](README.rst) · [License](LICENSE)
