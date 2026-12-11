@@ -10,6 +10,26 @@ import unittest
 class ListTest(list_tests.CommonTest):
     type2test = list
 
+    def test_sort_short_lists_with_key(self):
+        seen = []
+        [].sort(key=seen.append)
+        self.assertEqual(seen, [])
+        values = [object()]
+        values.sort(key=seen.append, reverse=True)
+        self.assertEqual(seen, values)
+        with self.assertRaises(TypeError):
+            values.sort(key=42)
+
+    def test_compare_list_alias(self):
+        values = [float('nan')]
+        alias = values
+        self.assertTrue(values == alias)
+        self.assertFalse(values != alias)
+        self.assertTrue(values <= alias)
+        self.assertTrue(values >= alias)
+        self.assertFalse(values < alias)
+        self.assertFalse(values > alias)
+
     def test_basic(self):
         self.assertEqual(list([]), [])
         l0_3 = [0, 1, 2, 3]

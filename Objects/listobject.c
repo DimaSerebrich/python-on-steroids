@@ -2982,12 +2982,17 @@ list_sort_impl(PyListObject *self, PyObject *keyfunc, int reverse)
     if (keyfunc == Py_None)
         keyfunc = NULL;
 
+    saved_ob_size = Py_SIZE(self);
+    /* A key function must still be called for a single item. */
+    if (saved_ob_size == 0 || (saved_ob_size == 1 && keyfunc == NULL)) {
+        Py_RETURN_NONE;
+    }
+
     /* The list is temporarily made empty, so that mutations performed
      * by comparison functions can't affect the slice of memory we're
      * sorting (allowing mutations during sorting is a core-dump
      * factory, since ob_item may change).
      */
-    saved_ob_size = Py_SIZE(self);
     saved_ob_item = self->ob_item;
     saved_allocated = self->allocated;
     Py_SET_SIZE(self, 0);
@@ -3522,6 +3527,10 @@ list_richcompare_impl(PyObject *v, PyObject *w, int op)
 static PyObject *
 list_richcompare(PyObject *v, PyObject *w, int op)
 {
+    if (v == w) {
+        /* Every corresponding item is identical. */
+        Py_RETURN_RICHCOMPARE(0, 0, op);
+    }
     PyObject *ret;
     Py_BEGIN_CRITICAL_SECTION2(v, w);
     ret = list_richcompare_impl(v, w, op);
