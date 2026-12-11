@@ -1,77 +1,124 @@
+![A cobalt-blue python curves around a metal processor on a yellow background.](.github/assets/python-on-steroids.jpg)
+
 # Python on Steroids
 
-This independent fork of CPython 3.15.3 measures how changes to built-in types affect specific Python operations. Each experiment identifies the baseline, the patched code and the inputs used.
+An independent fork of **CPython 3.15.3** that experiments with the C implementations of Python’s built-in types. You can inspect each patch, repeat its benchmarks, or use the interpreter in a project virtual environment.
 
-## Revisiting the dictionary copy regression
+[Results](#results) · [Install the interpreter](#install-the-interpreter) · [Use it in your project](#use-it-in-your-project) · [Repeat the benchmarks](#repeat-the-benchmarks)
 
-On the same Apple M4, copying a one-entry dictionary with `dict(src)` took **28.68 ns** after the fix, compared with **37.25 ns** in the published fork and **36.76 ns** before the list and dictionary changes. Each median covers 12 processes per build, with all six execution orders represented twice. Copying a 64-string-key dictionary also improved, from 133.56 ns to 123.86 ns. [Constructor patch and test](https://github.com/DimaSerebrich/python-on-steroids/commit/81aeae1)
+## Results
 
-The original 4.05 ns gap shrank to 0.49 ns when we reran the archived binaries. Both older builds took the same compact-table merge path. Relinking identical object files in a different order moved the published revision's median by 1.24 ns. A separate, measurable cost came from allocating the destination through the generic allocator. Exact dictionaries now use CPython's existing dictionary freelist. Creating and retaining 32 copies consumed 32 cached objects in the patched build and zero in either historical build. [Diagnosis, control experiment and reproduction instructions](benchmarks/core-types/2026-12-11-dict-copy/diagnosis.md)
+The latest run compared 40 operations on an **Apple M4** using Clang 21 and release builds with `-O3` and PGO disabled. Each time below is the median of 12 fresh processes per build. The speedup applies to the input in its row. [Collection timings](benchmarks/core-types/2026-12-11-dict-copy/dict-copy.txt) · [Integer, tuple and string timings](benchmarks/core-types/2026-12-11-dict-copy/core-types.txt)
 
-![Three-build timings for dictionary construction, list sorting, list identity comparison and drained dictionary comparison.](benchmarks/core-types/2026-12-11-dict-copy/dict-copy.png)
+| Operation | What changed | Before | Patched | Speedup |
+| --- | --- | ---: | ---: | ---: |
+| `dict(src)`, one key | Reuse a released dictionary object for the destination | 37.25 ns | 28.68 ns | **1.30×** |
+| Build a dictionary from 64 tuple pairs | Insert exact two-item tuples directly | 936.25 ns | 854.30 ns | **1.10×** |
+| `d == {}` after deleting all 4,096 keys | Check the live entry count and skip the old table | 2,255.90 ns | 8.53 ns | **264.41×** |
+| `a == b`, two names for the same 1,024-item list | Recognize the identical list before walking its items | 449.28 ns | 7.36 ns | **61.04×** |
+| `[x].sort()`, timing the sort only | Skip sort setup for a singleton with no key function | 11.86 ns | 9.59 ns | **1.24×** |
+| 4,096-bit integer modulo 256 | Read the remainder from the low bits | 388.43 ns | 9.97 ns | **38.97×** |
+| Compare tuples with 128 shared items | Skip the leading references to identical objects | 171.29 ns | 47.10 ns | **3.64×** |
+| Count spaces in short Ukrainian text | Read the search character directly | 19.33 ns | 13.73 ns | **1.41×** |
 
-The tables include all 22 collection cases and all 18 earlier core-type cases. The collection baseline is `7818e18`. The integer, tuple and string baseline is upstream `v3.15.3`. All measurements use release builds with Clang 21, `-O3` and PGO disabled. [Collection timings](benchmarks/core-types/2026-12-11-dict-copy/dict-copy.txt) · [Core-type timings](benchmarks/core-types/2026-12-11-dict-copy/core-types.txt) · [Raw samples](benchmarks/core-types/2026-12-11-dict-copy/)
+**Baselines.** The one-key copy compares against the immediately preceding fork revision, `55ec8cd`. The other collection rows use the revision before the list and dictionary patches, `7818e18`. Integer, tuple and string rows use upstream `v3.15.3`. All patched times use `81aeae1`. [Dictionary copy investigation](benchmarks/core-types/2026-12-11-dict-copy/diagnosis.md)
 
-![Three-build timings for integer remainder, tuple comparison and counting characters in seven languages.](benchmarks/core-types/2026-12-11-dict-copy/core-types.png)
+**Controls.** Two distinct, equal 64-item lists took 34.58 ns before and 34.57 ns after. Tuples that differed at the first item took 11.88 ns before and 12.89 ns after. For space counting, the four two-byte language samples gained 1.41–1.44×. The English, Spanish and French samples measured 1.00–1.01×.
 
-Against their original baselines, the patched build retained a 61.04× gain for a 1,024-item list compared with itself, 264.41× for equality after draining a 4,096-entry dictionary, 38.97× for 4,096-bit remainder modulo 256 and 3.64× for tuples with 128 shared items. Space counts in the four two-byte language samples retained gains of 1.41–1.44×. Some controls remained slower than baseline, including tuples differing at their first item (11.88 ns at baseline, 12.60 ns before the fix and 12.89 ns after). The patched interpreter passed 19 selected test modules in release mode, ten in debug mode and six in a free-threaded debug build.
+<details>
+<summary><strong>View benchmark screenshots and experiment history</strong></summary>
 
-## Lists and dictionaries
+![Three-build comparison of dictionary construction, list sorting and collection equality.](benchmarks/core-types/2026-12-11-dict-copy/dict-copy.png)
 
-On 11 December 2026 we compared the previous fork revision (`7818e18`) with the list and dictionary changes through `d7ebe6e`. Both release builds used the same Apple M4, Clang 21.0.0 and `-O3`, with PGO disabled. The screenshots show median nanoseconds per operation over ten processes per build, alternating which build ran first. [Baseline-to-patched diff](https://github.com/DimaSerebrich/python-on-steroids/compare/7818e18...d7ebe6e)
+![Three-build comparison of integers, tuples and character counts in seven languages.](benchmarks/core-types/2026-12-11-dict-copy/core-types.png)
 
-### List sorting and comparison
+[First core-type experiments](benchmarks/core-types/2026-12-11/) · [Seven-language comparison](benchmarks/core-types/2026-12-11-multilingual/) · [List and dictionary experiments](benchmarks/core-types/2026-12-11-list-dict/) · [Latest raw samples](benchmarks/core-types/2026-12-11-dict-copy/)
 
-- `list.sort()` can return immediately for an empty list or a single item with no key function. Sorting a singleton took 9.55 ns, down from 11.91 ns. A singleton with a supplied key still calls it once and took 27.79 ns, up from 27.12 ns.
-- When both operands refer to the same list, every corresponding item is identical. The comparison now returns immediately for all six comparison operators. Equality for a 1,024-item list and its alias fell from 446.90 ns to 7.34 ns. Two distinct, equal 64-item lists took 34.43 ns, compared with 34.41 ns before. [List patch and tests](https://github.com/DimaSerebrich/python-on-steroids/commit/ec0fce0)
+</details>
 
-![Eight list timings, including empty and singleton sorts, sorts with a key, equality with an alias, and comparisons of distinct lists.](benchmarks/core-types/2026-12-11-list-dict/list.png)
+## Install the interpreter
 
-### Dictionary construction and equality
+Build the fork once, then use that installation to create an environment for each project. Start in a directory where you keep source checkouts.
 
-- When an input iterator yields an exact two-item tuple, the tuple keeps its key and value alive during insertion. The constructor and `update()` can insert the pair directly. Building a dictionary from 64 tuples went from 938.93 ns to 864.40 ns. Two controls took longer in the patched build. Construction from 64 list pairs rose from 973.53 ns to 1,009.46 ns, and copying a one-entry dictionary with `dict(src)` rose from 37.28 ns to 41.33 ns.
-- Deleting keys one by one can leave a dictionary with a large table and zero live entries. When the left operand is empty, equality now checks the right operand's live count and returns. Comparing against `{}` after 4,096 individual deletions fell from 2,246.49 ns to 8.41 ns. Deletions took place outside the timer. Two freshly created empty dictionaries took 8.35 ns, up from 7.90 ns. [Dictionary patch and tests](https://github.com/DimaSerebrich/python-on-steroids/commit/d7ebe6e)
+```sh
+git clone --depth 1 --branch codex/cpython-3.15.3 https://github.com/DimaSerebrich/python-on-steroids.git
+cd python-on-steroids
+```
 
-![Ten dictionary timings, including tuple and list pairs, zip, a dictionary input, and equality after deleting 16 or 4,096 keys.](benchmarks/core-types/2026-12-11-list-dict/dict.png)
+### macOS and Linux
 
-To repeat these 18 cases, build `7818e18` and `d7ebe6e` with the same options and run the benchmark from the current checkout. The script writes raw samples into the current directory. [Exact inputs](benchmarks/core-types/compare.py) · [Timing table](benchmarks/core-types/2026-12-11-list-dict/timings.txt) · [All 360 samples](benchmarks/core-types/2026-12-11-list-dict/samples.json)
+You need Git, a C compiler, Make and CPython’s build dependencies. On macOS, install the Xcode Command Line Tools and Homebrew’s `openssl@3`. On Linux, install the development headers for your distribution, including OpenSSL and zlib. [CPython build dependencies by platform](https://devguide.python.org/getting-started/setup-building/#build-dependencies)
+
+Choose a user-owned installation directory and run the configure command for your OS.
+
+```sh
+prefix="$HOME/.local/opt/python-on-steroids/3.15.3"
+```
+
+**macOS**
+
+```sh
+./configure --prefix="$prefix" --with-openssl="$(brew --prefix openssl@3)"
+```
+
+**Linux**
+
+```sh
+./configure --prefix="$prefix"
+```
+
+Then build and install. The versioned executable lives under the prefix you chose.
+
+```sh
+make -j4
+make altinstall COMPILEALL_OPTS=-j4
+"$prefix/bin/python3.15" -VV
+```
+
+The macOS walkthrough was tested from a clean clone through virtual environment creation, including pip, SSL and SQLite. Check the optional-module summary at the end of `make` if your project uses extensions such as `dbm.gnu`, which needs GDBM headers and libraries.
+
+<details>
+<summary><strong>Windows x64 build</strong></summary>
+
+Install the Visual Studio C++ build tools and the Windows SDK. From PowerShell in the cloned repository, build the release interpreter and save its absolute path for the project step. Keep this checkout in place while using environments created from it. [CPython Windows build guide](PCbuild/readme.txt)
+
+```powershell
+.\PCbuild\build.bat -p x64 -c Release
+$forkPython = (Resolve-Path .\PCbuild\amd64\python.exe).Path
+& $forkPython -VV
+```
+
+</details>
+
+## Use it in your project
+
+Open your project directory. Create a dedicated environment named `.venv-steroids` with the fork’s executable. On Windows, use the same PowerShell session where you set `$forkPython`.
+
+**macOS and Linux**
+
+```sh
+"$HOME/.local/opt/python-on-steroids/3.15.3/bin/python3.15" -m venv .venv-steroids
+. .venv-steroids/bin/activate
+python -c "import sys; print(sys.executable); print(sys.base_prefix)"
+python -m pip --version
+```
+
+**Windows PowerShell**
+
+```powershell
+& $forkPython -m venv .venv-steroids
+.\.venv-steroids\Scripts\python.exe -c "import sys; print(sys.executable); print(sys.base_prefix)"
+.\.venv-steroids\Scripts\python.exe -m pip --version
+```
+
+The first path should point inside your project’s `.venv-steroids`. The second identifies the fork installation that supplies the interpreter. In your IDE’s interpreter picker, choose `.venv-steroids/bin/python` on macOS or Linux, or `.venv-steroids\Scripts\python.exe` on Windows. Use that environment to install your project’s dependencies and run its tests.
+
+## Repeat the benchmarks
+
+Build the baseline and patched revisions with the same compiler and options. From the repository root, pass their executable paths to the runner in that order.
 
 ```sh
 python3 benchmarks/core-types/compare.py --suite list-dict /path/to/baseline/python /path/to/patched/python
 ```
 
-The patched interpreter passed 18 selected test modules in release mode, nine in debug mode and seven in a free-threaded debug build running with the GIL disabled. The last run included the dedicated concurrent list and dictionary tests.
-
-## Counting spaces in seven languages
-
-We timed `str.count(" ")` on seven short strings, each containing two U+0020 spaces. CPython stores the code points in a string at a fixed width determined by its widest character. When the search character has a narrower representation than the text, the patch reads its value directly and skips allocating a temporary buffer. [Unicode change and tests](https://github.com/DimaSerebrich/python-on-steroids/commit/ceb1212)
-
-![Median times for counting two spaces in seven languages. Ukrainian, Arabic, Hindi and Chinese samples each measured 1.42×. The English, Spanish and French samples measured 0.99–1.02×.](benchmarks/core-types/2026-12-11-multilingual/languages.png)
-
-The Ukrainian, Arabic, Hindi and Chinese samples each use two bytes per code point. Their median times fell from about 19 ns to 13–14 ns. The English sample uses ASCII. The accented letters in the Spanish and French samples fit in one byte. All three one-byte samples followed the existing path. The four-byte emoji control measured 1.43×. The measurements apply to the specific strings shown. [Full timing table](benchmarks/core-types/2026-12-11-multilingual/timings.txt) · [All 360 samples](benchmarks/core-types/2026-12-11-multilingual/samples.json)
-
-## Integer remainder
-
-For a power-of-two divisor that fits in one internal digit, the remainder depends only on the low bits of the dividend. The patch masks those bits and skips the scan over all digits. In the first run, `(2**4096 - 59) % 256` fell from 389.00 ns to 10.11 ns. The same operation with a 64-bit dividend fell from 10.61 ns to 10.20 ns. [Integer change and tests](https://github.com/DimaSerebrich/python-on-steroids/commit/034e1a1)
-
-![Integer remainder timings for 64-bit and 4096-bit inputs and divisors 256 and 251.](benchmarks/core-types/2026-12-11/int.png)
-
-## Tuple comparison
-
-Tuple comparison skips leading positions where both tuples refer to the same object, then resumes normal comparison at the first distinct pair. In the first run, comparing two tuples with 128 shared items fell from 172.47 ns to 46.97 ns. For 128 equal integers stored as distinct objects, time rose from 568.39 ns to 578.46 ns. [Tuple change and tests](https://github.com/DimaSerebrich/python-on-steroids/commit/3ec3b00)
-
-![Tuple equality timings for shared items, equal distinct items, and an early mismatch.](benchmarks/core-types/2026-12-11/tuple.png)
-
-## Reproducing the string, integer and tuple measurements
-
-Both runs took place on 11 December 2026 on an Apple M4 running macOS 27.2.1. Both interpreters used Clang 21.0.0 and `-O3`, with profile-guided optimization disabled. Each reported time is a median of ten fresh processes per build. The benchmark alternates which build runs first and creates inputs outside the timed statements. The patched interpreter passed 20 selected CPython test modules in the release build and eight in the debug build.
-
-Build upstream `v3.15.3` and this fork at `ceb1212` with the same compiler and configure options. With this checkout's current benchmark script, pass the baseline and patched interpreter paths in that order.
-
-```sh
-python3 benchmarks/core-types/compare.py /path/to/baseline/python /path/to/patched/python
-```
-
-The runner prints median times in nanoseconds per operation and writes `samples.json` in the current directory. The first run covered 13 cases. The expanded run covered 18, including the seven language samples and two additional string controls. [Benchmark script and exact inputs](benchmarks/core-types/compare.py) · [First run](benchmarks/core-types/2026-12-11/) · [Expanded run](benchmarks/core-types/2026-12-11-multilingual/)
-
-For CPython build instructions, licensing and upstream project resources, see the [upstream README](README.rst).
+The runner prints median times and writes `samples.json` in the current directory. Use the three-build procedure to reproduce the tables above. [Exact inputs](benchmarks/core-types/compare.py) · [Three-build procedure](benchmarks/core-types/2026-12-11-dict-copy/diagnosis.md#repeating-the-timings) · [Upstream CPython README](README.rst) · [License](LICENSE)
