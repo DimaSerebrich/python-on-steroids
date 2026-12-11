@@ -1,0 +1,14 @@
+Case                                      Before ns   After ns    Ratio
+int, 64 bits % 256                            10.61      10.20    1.04x
+int, 4096 bits % 256                         389.00      10.11   38.50x
+int, 4096 bits % 251                         445.64     448.86    0.99x
+int, 64 bits % 251                            10.88      10.70    1.02x
+tuple, 4 shared items                         13.47       8.69    1.55x
+tuple, 128 shared items                      172.47      46.97    3.67x
+tuple, 3 shared then 1 different              17.11      13.31    1.29x
+tuple, 128 equal distinct items              568.39     578.46    0.98x
+tuple, first item differs                     12.08      12.31    0.98x
+str.count, spaces in Ukrainian                19.74      13.87    1.42x
+str.count, spaces with emoji                  19.43      13.60    1.43x
+str.count, spaces in ASCII                    15.47      15.80    0.98x
+str.count, two characters in Ukrainian        17.59      17.42    1.01x
