@@ -13,21 +13,19 @@ import sys
 import time
 
 HERE = Path(__file__).resolve().parent
+ORDERS = 100
 BLOCKS = 20
 REPEATS = {"compile_and_render": 40, "render_compiled": 200}
 
 
-def worker(packages, reverse):
-    sys.path.insert(0, str(packages))
-    from importlib.metadata import version
+def make_workload():
     from jinja2 import Environment
-    from markupsafe import _speedups
 
     source = (HERE / "orders.html").read_text(encoding="utf-8")
     orders = [
         {"id": 1000 + i, "customer": f"Shop <{i}> & Co.",
          "paid": i % 3 != 0, "cents": 1250 + 37 * i}
-        for i in range(100)
+        for i in range(ORDERS)
     ]
     template = Environment(autoescape=True).from_string(source)
 
@@ -37,8 +35,17 @@ def worker(packages, reverse):
     def render_compiled():
         return template.render(orders=orders)
 
+    return compile_and_render, render_compiled
+
+
+def worker(packages, reverse):
+    sys.path.insert(0, str(packages))
+    from importlib.metadata import version
+    from markupsafe import _speedups
+
+    compile_and_render, render_compiled = make_workload()
     page = render_compiled()
-    if (page != compile_and_render() or page.count('<tr data-order=') != len(orders)
+    if (page != compile_and_render() or page.count('<tr data-order=') != ORDERS
             or "Shop &lt;0&gt; &amp; Co." not in page):
         raise ValueError("Unexpected HTML report")
     jobs = [("compile_and_render", compile_and_render), ("render_compiled", render_compiled)]
@@ -63,31 +70,31 @@ def worker(packages, reverse):
     }
 
 
-def summary(blocks, case):
-    times = {"upstream": [], "fork": []}
+def summary(blocks, case, baseline="upstream"):
+    times = {baseline: [], "fork": []}
     ratios = []
     for block in blocks:
         for label in times:
             pair = [sample["us"][case] for sample in block if sample["build"] == label]
             times[label].append(statistics.geometric_mean(pair))
-        ratios.append(times["fork"][-1] / times["upstream"][-1])
+        ratios.append(times["fork"][-1] / times[baseline][-1])
     ratios.sort()
     n = len(ratios)
     # Distribution-free interval for the median paired time ratio.
     rank = max(k for k in range(1, n // 2 + 1)
                if 2 * sum(math.comb(n, j) for j in range(k)) / 2**n <= .05)
-    return (statistics.median(times["upstream"]), statistics.median(times["fork"]),
+    return (statistics.median(times[baseline]), statistics.median(times["fork"]),
             statistics.median(ratios), ratios[rank - 1], ratios[-rank])
 
 
-def compare(binaries, packages):
+def compare(binaries, packages, baseline):
     blocks = []
     common = None
     versions = {}
     for i in range(BLOCKS):
-        order = ("upstream", "fork", "fork", "upstream")
+        order = (baseline, "fork", "fork", baseline)
         if i % 2:
-            order = ("fork", "upstream", "upstream", "fork")
+            order = ("fork", baseline, baseline, "fork")
         block = []
         env = {**os.environ, "PYTHONHASHSEED": str(i + 1), "PYTHONPATH": ""}
         for label in order:
@@ -114,17 +121,19 @@ if __name__ == "__main__":
     parser.add_argument("--worker", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--reverse", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--output", type=Path, default=Path("samples.json"))
-    parser.add_argument("upstream", nargs="?")
+    parser.add_argument("--baseline-label", choices=("upstream", "previous_fork"), default="upstream")
+    parser.add_argument("baseline", nargs="?")
     parser.add_argument("fork", nargs="?")
     args = parser.parse_args()
     if args.worker:
         print(json.dumps(worker(args.packages.resolve(), args.reverse)))
     else:
-        if not (args.upstream and args.fork):
+        if not (args.baseline and args.fork):
             parser.error("supply both interpreter paths")
-        data = compare({"upstream": args.upstream, "fork": args.fork}, args.packages.resolve())
+        label = args.baseline_label
+        data = compare({label: args.baseline, "fork": args.fork}, args.packages.resolve(), label)
         args.output.write_text(json.dumps(data, indent=2) + "\n")
         for case in REPEATS:
-            old, new, ratio, lo, hi = summary(data["blocks"], case)
+            old, new, ratio, lo, hi = summary(data["blocks"], case, label)
             print(f"{case}: {old:.2f} -> {new:.2f} us. "
                   f"Paired time change {ratio-1:+.2%} [{lo-1:+.2%}, {hi-1:+.2%}]")

@@ -14,9 +14,40 @@ Measurements use release builds on an **Apple M4** with Clang 21, `-O3` and PGO 
 
 ### Jinja2 HTML report
 
+#### Attribute lookup profile and follow-up
+
+![Jinja2 report timing after optimizing AttributeError, compared with the previous fork and upstream.](benchmarks/applications/jinja2/attribute-lookup/comparison.png)
+
+Jinja evaluates `order.id`, `order.customer`, `order.paid` and `order.cents` by trying attribute access on each dictionary before reading its key. The template reads `order.id` twice, giving 500 attribute misses per page. In a profile of 200 renders on the previous fork, MarkupSafe’s `escape` accounted for 18.4% of self time, the template body 17.5%, and built-in `getattr` 14.4%. Jinja’s lookup wrapper accounted for a further 11.1% of self time. Compiling a fresh template also brought in Python compilation and Jinja syntax-tree traversal. [Baseline profile](benchmarks/applications/jinja2/attribute-lookup/profile-before.json)
+
+The CPython patch skips keyword parsing when constructing an `AttributeError` without keywords. For the exact built-in exception, CPython can fill the empty `name` and `obj` fields directly while retaining the original exception. Subclass setters still run. Built-in `getattr` took 22.43 ms before and 17.31 ms after for the same 100,000 calls under `cProfile`. [Patched profile](benchmarks/applications/jinja2/attribute-lookup/profile-after.json)
+
+| Reference build | Work per page | Before | Patched fork | Paired time change | Interval for the median |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Previous fork | Render compiled | 280.37 µs | 258.30 µs | -7.88% | -8.53% to -6.38% |
+| Previous fork | Compile and render | 1,021.57 µs | 1,003.82 µs | -1.73% | -2.73% to -1.46% |
+| Upstream 3.15.3 | Render compiled | 277.55 µs | 256.05 µs | -7.65% | -8.27% to -7.30% |
+| Upstream 3.15.3 | Compile and render | 1,016.51 µs | 998.27 µs | -2.11% | -3.16% to -1.15% |
+
+The unprofiled comparisons used the original template, 100 orders, wheels, warmup, timed repetitions and 20 balanced four-process blocks per comparison. The previous fork (`020380f`) and the patched fork (`c061bbb`) were rebuilt together with matching release flags. The upstream comparison used the archived `v3.15.3` executable. All workers produced the original HTML digest. [Previous fork samples](benchmarks/applications/jinja2/attribute-lookup/previous-fork.json) · [Upstream samples](benchmarks/applications/jinja2/attribute-lookup/upstream.json)
+
+<details>
+<summary>Repeat the profile and patched-fork comparison</summary>
+
+Use the dependency directory from the installation instructions below. Each profile records the 20 functions with the most self time for 200 cached renders and 50 compile-and-render calls. Run the timing comparison separately with the profiler disabled.
+
+```sh
+/path/to/patched/python benchmarks/applications/jinja2/profile_report.py --packages ./build/jinja-packages --output ./build/profile.json
+python3 benchmarks/applications/jinja2/compare.py --baseline-label previous_fork /path/to/previous-fork/python /path/to/patched/python --packages ./build/jinja-packages --output ./build/jinja-follow-up.json
+```
+
+</details>
+
+#### Initial comparison
+
 ![Upstream and fork timings for compiling and rendering a Jinja2 report and reusing its compiled template.](benchmarks/applications/jinja2/comparison.png)
 
-**This workload showed no measurable speedup.** Both paired time intervals include zero. The application renders a 100-row order table with HTML escaping, payment status and formatted amounts. Both interpreters produced the same 13,829 bytes. The upstream executable was built from CPython `v3.15.3` (`3c3c05e`). The fork includes all core patches through `6f290e4`. Both are arm64 release builds from the same configuration on Apple M4 with Clang 21, `-O3`, and PGO disabled. They shared the upstream Python standard library and the same installed Jinja2 3.1.6 and native MarkupSafe 3.0.4 wheels. [Jinja2 on PyPI](https://pypi.org/project/Jinja2/3.1.6/)
+**The initial comparison showed no measurable speedup.** Both paired time intervals include zero. The application renders a 100-row order table with HTML escaping, payment status and formatted amounts. Both interpreters produced the same 13,829 bytes. The upstream executable was built from CPython `v3.15.3` (`3c3c05e`). The fork includes all core patches through `6f290e4`. Both are arm64 release builds from the same configuration on Apple M4 with Clang 21, `-O3`, and PGO disabled. They shared the upstream Python standard library and the same installed Jinja2 3.1.6 and native MarkupSafe 3.0.4 wheels. [Jinja2 on PyPI](https://pypi.org/project/Jinja2/3.1.6/)
 
 | Work per page | Upstream | Fork | Paired time change | Interval for the median |
 | --- | ---: | ---: | ---: | ---: |
