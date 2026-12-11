@@ -1,0 +1,151 @@
+--- a/Include/internal/pycore_list.h
++++ b/Include/internal/pycore_list.h
+@@ -1,5 +1,7 @@
+ #ifndef Py_INTERNAL_LIST_H
+ #define Py_INTERNAL_LIST_H
++
++#include <stdbool.h>
+ #ifdef __cplusplus
+ extern "C" {
+ #endif
+@@ -34,8 +36,8 @@
+ _PyList_AppendTakeRefListResize(PyListObject *self, PyObject *newitem);
+
+ // In free-threaded build: self should be locked by the caller, if it should be thread-safe.
+-static inline int
+-_PyList_AppendTakeRef(PyListObject *self, PyObject *newitem)
++static inline bool
++_PyList_TryAppendTakeRef(PyListObject *self, PyObject *newitem)
+ {
+     assert(self != NULL && newitem != NULL);
+     assert(PyList_Check(self));
+@@ -49,6 +51,18 @@
+         PyList_SET_ITEM(self, len, newitem);
+ #endif
+         Py_SET_SIZE(self, len + 1);
++        return true;
++    }
++    return false;
++}
++
++PyAPI_FUNC(int)
++_PyList_AppendWithSource(PyListObject *self, PyObject *newitem, PyObject *source);
++
++static inline int
++_PyList_AppendTakeRef(PyListObject *self, PyObject *newitem)
++{
++    if (_PyList_TryAppendTakeRef(self, newitem)) {
+         return 0;
+     }
+     return _PyList_AppendTakeRefListResize(self, newitem);
+--- a/Include/internal/pycore_magic_number.h
++++ b/Include/internal/pycore_magic_number.h
+@@ -311,7 +311,7 @@
+ */
+
+ /* Private to the list comprehension experiment. */
+-#define PYC_MAGIC_NUMBER 21337
++#define PYC_MAGIC_NUMBER 21338
+ /* This is equivalent to converting PYC_MAGIC_NUMBER to 2 bytes
+    (little-endian) and then appending b'\r\n'. */
+ #define PYC_MAGIC_NUMBER_TOKEN \
+--- a/Objects/listobject.c
++++ b/Objects/listobject.c
+@@ -93,7 +93,7 @@
+
+ #define LIST_SMALL_ALLOCATED 32
+
+-static int py_list_resize(PyListObject *self, Py_ssize_t newsize);
++static int py_list_resize(PyListObject *self, Py_ssize_t newsize, size_t reserve);
+
+ /* Ensure ob_item has room for at least newsize elements, and set
+  * ob_size to newsize.  If newsize > ob_size on entry, the content
+@@ -125,12 +125,12 @@
+         Py_SET_SIZE(self, newsize);
+         return 0;
+     }
+-    return py_list_resize(self, newsize);
++    return py_list_resize(self, newsize, 0);
+ }
+
+ /* Slow path of list_resize(): allocate or reallocate ob_item. */
+ static int
+-py_list_resize(PyListObject *self, Py_ssize_t newsize)
++py_list_resize(PyListObject *self, Py_ssize_t newsize, size_t reserve)
+ {
+     size_t new_allocated, target_bytes;
+     Py_ssize_t allocated = self->allocated;
+@@ -155,6 +155,7 @@
+     if (newsize == 0)
+         new_allocated = 0;
+
++    new_allocated = Py_MAX(new_allocated, reserve);
+     assert(newsize > allocated || new_allocated < (size_t)allocated);
+
+     ensure_shared_on_resize(self);
+@@ -569,6 +570,27 @@
+     }
+     FT_ATOMIC_STORE_PTR_RELEASE(self->ob_item[len], newitem);
+     return 0;
++}
++
++/* Called only on growth. The source is the live iterator stack entry;
++   the virtual iterator for an exact list keeps the list itself there. */
++int
++_PyList_AppendWithSource(PyListObject *self, PyObject *item, PyObject *source)
++{
++    Py_ssize_t len = Py_SIZE(self);
++    if (len == 4 && PyList_CheckExact(source)) {
++        Py_ssize_t source_size = PyList_GET_SIZE(source);
++        Py_ssize_t reserve = Py_MIN(source_size, 4096);
++        if (reserve > 8) {
++            if (py_list_resize(self, len + 1, (size_t)reserve) == 0) {
++                FT_ATOMIC_STORE_PTR_RELEASE(self->ob_item[len], item);
++                return 0;
++            }
++            /* A failed speculative allocation can still fit an ordinary append. */
++            PyErr_Clear();
++        }
++    }
++    return _PyList_AppendTakeRefListResize(self, item);
+ }
+
+ int
+--- a/Python/codegen.c
++++ b/Python/codegen.c
+@@ -4636,7 +4636,15 @@
+             }
+             else {
+                 VISIT(c, expr, elt);
+-                ADDOP_I(c, elt_loc, LIST_APPEND, depth + 1);
++                if (iter_pos == ITERABLE_ON_STACK && asdl_seq_LEN(generators) == 1 &&
++                    n == 0 && _Py_get_xoption(&_Py_GetConfig()->xoptions,
++                                               L"listcomp_deferred") != NULL) {
++                    assert(depth == 2);
++                    ADDOP(c, elt_loc, LIST_APPEND_DEFERRED);
++                }
++                else {
++                    ADDOP_I(c, elt_loc, LIST_APPEND, depth + 1);
++                }
+             }
+             break;
+         case COMP_SETCOMP:
+--- a/Python/bytecodes.c
++++ b/Python/bytecodes.c
+@@ -1377,6 +1377,16 @@
+             ERROR_IF(err < 0);
+         }
+
++        inst(LIST_APPEND_DEFERRED, (list, iter, unused, v -- list, iter, unused)) {
++            PyListObject *dest = (PyListObject *)PyStackRef_AsPyObjectBorrow(list);
++            PyObject *item = PyStackRef_AsPyObjectSteal(v);
++            int err = 0;
++            if (!_PyList_TryAppendTakeRef(dest, item)) {
++                err = _PyList_AppendWithSource(dest, item, PyStackRef_AsPyObjectBorrow(iter));
++            }
++            ERROR_IF(err < 0);
++        }
++
+         inst(SET_ADD, (set, unused[oparg-1], v -- set, unused[oparg-1])) {
+             PyObject *set_o = PyStackRef_AsPyObjectBorrow(set);
+             // gh-154902: user code can rebind __conditional_annotations__

@@ -20,6 +20,8 @@ The baseline grows an empty destination on demand. The prototype reads the lengt
 
 **Trade-off.** The extra setup costs time on empty inputs. If the first callback clears a 4,096-item source, iteration correctly returns a one-item result, but it retains **32,808 bytes** versus **72 bytes** at baseline. These costs motivate trying deferred reservation on a later growth step. The patch is an experiment stored alongside the data. The comprehension, list, statistics and compiler regression suites passed on the experimental build (725 tests run, 6 skipped).
 
+[Follow-up experiment on reserving at the fifth append](deferred/README.md)
+
 ## Reproduce
 
 Use a separate source checkout at `59d9d17`, starting with a clean build directory. Apply the patch from this report and build CPython using the fork’s usual release configuration. The patch adds a private bytecode magic number and the compiler switch `-X listcomp_reserve`. The runner uses an empty cache directory and disables bytecode writes so that each worker compiles its own workload and standard-library sources in the selected mode.
