@@ -15,6 +15,30 @@ class HtmlTests(unittest.TestCase):
             html.escape('\'<script>"&foo;"</script>\'', False),
             '\'&lt;script&gt;"&amp;foo;"&lt;/script&gt;\'')
 
+    def test_escape_sparse_and_dense(self):
+        for char in ('\0', 'é', 'ї', '💡', '\ud800'):
+            for size in (1, 255, 256, 4096):
+                text = char * size
+                self.assertEqual(html.escape(text), text)
+                for count in (1, 8, 9):
+                    self.assertEqual(html.escape((text + '&') * count + text),
+                                     (text + '&amp;') * count + text)
+                self.assertEqual(html.escape('<' + text + '"&\'>', False),
+                                 '&lt;' + text + '"&amp;\'&gt;')
+
+    def test_escape_subclass(self):
+        class Text(str):
+            def replace(self, old, new):
+                return 'custom'
+
+        self.assertEqual(html.escape(Text('&')), 'custom')
+
+    def test_unescape_mixed_references(self):
+        self.assertEqual(html.unescape('é&notit;&#x1f4a1;&#65;&&amp;\0&'),
+                         'é¬it;💡A&&\0&')
+        self.assertEqual(html.unescape('&gt;&#00000065;&#x80;&#xD800;&lt;'),
+                         '>A€\ufffd<')
+
     def test_unescape(self):
         numeric_formats = ['&#%d', '&#%d;', '&#x%x', '&#x%x;']
         errmsg = 'unescape(%r) should have returned %r'

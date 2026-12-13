@@ -34,7 +34,10 @@
 @MODULE_ARRAY_TRUE@array arraymodule.c
 @MODULE__BISECT_TRUE@_bisect _bisectmodule.c
 @MODULE__CSV_TRUE@_csv _csv.c
+@MODULE__DATACLASSES_TRUE@_dataclasses _dataclasses.c
 @MODULE__HEAPQ_TRUE@_heapq _heapqmodule.c
+@MODULE__HTML_TRUE@_html _html.c
+@MODULE__IPADDRESS_TRUE@_ipaddress _ipaddress.c
 @MODULE__JSON_TRUE@_json _json.c
 @MODULE__LSPROF_TRUE@_lsprof _lsprof.c rotatingtree.c
 @MODULE__MATH_INTEGER_TRUE@_math_integer mathintegermodule.c
@@ -43,6 +46,7 @@
 @MODULE__RANDOM_TRUE@_random _randommodule.c
 @MODULE__REMOTE_DEBUGGING_TRUE@_remote_debugging _remote_debugging/module.c _remote_debugging/gc_stats.c _remote_debugging/object_reading.c _remote_debugging/code_objects.c _remote_debugging/frames.c _remote_debugging/frame_cache.c _remote_debugging/threads.c _remote_debugging/asyncio.c _remote_debugging/binary_io_writer.c _remote_debugging/binary_io_reader.c _remote_debugging/subprocess.c _remote_debugging/interpreters.c
 @MODULE__STRUCT_TRUE@_struct _struct.c
+@MODULE__URLPARSE_TRUE@_urlparse _urlparse.c
 
 # build supports subinterpreters
 @MODULE__INTERPRETERS_TRUE@_interpreters _interpretersmodule.c

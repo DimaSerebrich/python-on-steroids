@@ -196,6 +196,14 @@ class CommonTestMixin_v6(CommonTestMixin):
 class AddressTestCase_v4(BaseTestCase, CommonTestMixin_v4):
     factory = ipaddress.IPv4Address
 
+    def test_custom_octets(self):
+        class Address(ipaddress.IPv4Address):
+            @classmethod
+            def _parse_octet(cls, octet):
+                return 42
+
+        self.assertEqual(Address('192.0.2.1').packed, bytes([42] * 4))
+
     def test_format(self):
         v4 = ipaddress.IPv4Address("1.2.3.42")
         v4_pairs  = [
@@ -315,6 +323,23 @@ class AddressTestCase_v4(BaseTestCase, CommonTestMixin_v4):
 
 class AddressTestCase_v6(BaseTestCase, CommonTestMixin_v6):
     factory = ipaddress.IPv6Address
+
+    def test_custom_hextets(self):
+        class Address(ipaddress.IPv6Address):
+            @classmethod
+            def _parse_hextet(cls, hextet):
+                return 42
+
+        self.assertEqual(int(Address('::1')), 42)
+
+    def test_embedded_ipv4_boundaries(self):
+        addr = self.factory('1:2:3:4:5::192.0.2.1%eth0')
+        self.assertEqual(addr.packed, bytes.fromhex('000100020003000400050000c0000201'))
+        self.assertEqual(addr.scope_id, 'eth0')
+        for text in ('1:2:3:4:5:6::192.0.2.1', '::ffff:192.0.02.1',
+                     '::ffff:192.0.2.1\0', '::ffff:192.0.2.256'):
+            with self.assertRaises(ipaddress.AddressValueError):
+                self.factory(text)
 
     def test_format(self):
 

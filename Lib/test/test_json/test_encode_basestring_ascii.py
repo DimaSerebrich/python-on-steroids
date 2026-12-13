@@ -31,6 +31,19 @@ class TestEncodeBasestringAscii:
             self.assertEqual(result, expect,
                 f'{result!r} != {expect!r} for {fname}({input_string!r})')
 
+    def test_string_boundaries(self):
+        for i in range(18):
+            for ch in ('\x00', '\x1f', ' ', '"', '\\', '~', '\x7f', 'é', '字', '🙂'):
+                value = 'a' * i + ch + 'b' * 16
+                expected = self.json.encoder.py_encode_basestring_ascii(value)
+                self.assertEqual(self.dumps(value), expected)
+                self.assertEqual(self.dumps({value: value}), '{' + expected + ': ' + expected + '}')
+
+    def test_unicode_key_separator(self):
+        self.assertEqual(self.dumps({'abc': 'é', '字': 'xy'}, ensure_ascii=False,
+                                    separators=(',', '🙂')),
+                         '{"abc"🙂"é","字"🙂"xy"}')
+
     def test_ordered_dict(self):
         # See issue 6105
         items = [('one', 1), ('two', 2), ('three', 3), ('four', 4), ('five', 5)]

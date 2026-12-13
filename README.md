@@ -1,94 +1,108 @@
-![A cobalt-blue python curves around a metal processor on a yellow background.](.github/assets/python-on-steroids.jpg)
-
 # Python on Steroids
 
-Python on Steroids brings an optimized **CPython 3.15.3** interpreter and independently installable Python library forks into one checkout. You can use the libraries on standard CPython, build the interpreter, or run both together.
+**A CPython 3.15.3 fork that speeds up common Python operations while keeping the same imports and public APIs.** Build the interpreter once, create a virtual environment with it, and run your existing code. The optimizations are written in C and Python. You need no Rust toolchain or extra runtime package.
 
-[Libraries](#libraries) · [Interpreter results](#results) · [Application example](#application-example) · [Install the interpreter](#install-the-interpreter) · [Use it in your project](#use-it-in-your-project)
+![A cobalt-blue python curves around a metal processor on a yellow background.](.github/assets/python-on-steroids.jpg)
 
-## Libraries
-
-| Library | Changes in the fork | Repository |
-| --- | --- | --- |
-| Requests 2.34.2 | Reduces work when preparing cookies, query parameters and session settings. Reads long lines from streamed responses in segments. | [requests-on-steroids](https://github.com/DimaSerebrich/requests-on-steroids) |
-| Jinja2 3.1.6 | Resolves template expressions such as `order.id` on plain dictionaries without raising an exception for each ordinary key. | [jinja2-on-steroids](https://github.com/DimaSerebrich/jinja2-on-steroids) |
-
-Clone the workspace with its pinned library revisions. If you already have this checkout, run `git submodule update --init --recursive` after pulling.
-
-```sh
-git clone --depth 1 --recurse-submodules --shallow-submodules https://github.com/DimaSerebrich/python-on-steroids.git
-cd python-on-steroids
-python3 -m venv .venv
-. .venv/bin/activate
-python -m pip install ./libraries/requests ./libraries/jinja2
-```
-
-Use Python 3.10 or newer to install both libraries together. On Windows, activate the environment with `.\.venv\Scripts\Activate.ps1`. To install just one library, pass its directory to pip. Applications keep using `import requests` and `import jinja2`. [Library benchmarks and workflow](libraries/README.md)
+[Results](#results) · [What changed](#what-changed) · [Install the interpreter](#install-the-interpreter) · [Optional libraries](#libraries) · [Reproduce the benchmarks](benchmarks/stdlib/combined/README.md)
 
 ## Results
 
-| Data type | Measured improvement |
-| --- | --- |
-| [`int`](benchmarks/core-types/README.md#int) | Taking a 4,096-bit integer modulo 256 was **38.97× faster**. Converting the 201 compact integers in the order report to decimal strings took **36% less time**. |
-| [`str`](benchmarks/core-types/README.md#str) | Counting spaces in short Ukrainian, Arabic, Hindi and Chinese strings was **1.41–1.44× faster**. |
-| [`bytes`](benchmarks/core-types/README.md#bytes) | Counting one byte in a 64 KiB buffer was **4.40–4.42× faster**. Finding one byte in a 12-byte buffer was **1.22–1.24× faster**. |
-| [`list`](benchmarks/core-types/README.md#list) | Comparing a 1,024-item list with itself was **61.04× faster**. Sorting a one-item list without a key was **1.24× faster**. |
-| [`tuple`](benchmarks/core-types/README.md#tuple) | Comparing two tuples that share the same 128 item objects was **3.64× faster**. |
-| [`dict`](benchmarks/core-types/README.md#dict) | Copying a one-key dictionary was **1.28× faster**. Comparing a dictionary with `{}` after deleting all 4,096 keys was **264.41× faster**. |
-| [`set` and `frozenset`](benchmarks/core-types/README.md#set) | For 64 distinct integers, building a set from a list was **1.18× faster**, building one from a tuple was **1.24× faster**, and building a frozenset from that tuple was **1.20× faster**. |
-| [`range`](benchmarks/core-types/README.md#range) | Checking `5432 in range(10000)` was **4.83× faster**. Looking up an item by positive index in a zero-based range was **2.18× faster**. |
+**Unmodified Requests 2.34.2 took 22.78% less time to prepare a GET request with query parameters.** Requests calls Python’s URL utilities internally, so changing the interpreter was enough to improve this workload.
 
-These figures compare each operation before and after its corresponding CPython change on an Apple M4. The benchmark reports include the reference builds, input sizes, comparison screenshots and controls. [Built-in type benchmarks](benchmarks/core-types/README.md)
+We tested all three groups of standard library changes together against [the previous fork revision](https://github.com/DimaSerebrich/python-on-steroids/commit/1fc2f1733ccc1d2779c3a6bfe88ac0ac1f31bf4a). Both builds ran on the same Apple M4 with macOS and the same dependencies. The HTTP tests run in memory and exclude network latency.
 
-## Application example
+| Workload | Before | With all three groups | Less time |
+| --- | ---: | ---: | ---: |
+| Requests prepares a GET with repeated keys, spaces and `&` | 42.40 µs | 32.77 µs | **22.78%** |
+| Requests prepares a JSON POST for one order | 37.70 µs | 34.22 µs | **8.94%** |
+| Requests parses a JSON response with 32 orders | 18.92 µs | 17.04 µs | **10.18%** |
+| `HTMLParser` extracts text from a paragraph with 96 character references | 27.33 µs | 6.29 µs | **77.45%** |
+| `csv.DictReader` reads 32 records with a header | 22.63 µs | 18.12 µs | **20.04%** |
+| `dataclasses.asdict` converts an order with a list and 16 nested tuples | 5.72 µs | 2.72 µs | **52.35%** |
 
-Jinja2 is a third-party template engine. Rendering the same 100-order HTML report from a compiled template took **8.81% less time** on this fork than on stock CPython 3.15.3. Creating the environment, compiling the template and rendering it in one call took **2.49% less time**. Both interpreters used the same Jinja2 and MarkupSafe packages and produced identical HTML. [Jinja2 benchmark](benchmarks/applications/jinja2/README.md#upstream-comparison)
+Peak allocations tracked by `tracemalloc` for the CSV workload fell from **39,775 to 23,391 bytes**. Encoding one order as JSON used 26 more bytes at peak.
+
+Times are medians from 12 pairs of fresh processes. Percentages come from the paired measurements. Your results depend on how much time your application spends in these operations. [All measurements, controls and reproduction steps](benchmarks/stdlib/combined/README.md)
+
+## What changed
+
+The first three groups cover **22 standard library operations**. The table shows examples of the work each optimization saves. The speedups measure individual calls on the inputs shown.
+
+| Area | What changed | Example | Speedup |
+| --- | --- | --- | ---: |
+| [URLs and HTTP](benchmarks/stdlib/urllib/README.md) | C helpers encode parameters, parse queries and split URLs with fewer temporary objects. | `urlencode` on four pairs with a repeated key | **9.24×** |
+| [HTML](benchmarks/stdlib/html-base64-ip/README.md) | The encoder copies runs of plain text together. The decoder looks up named references directly. | `html.escape` on a short tag containing Ukrainian text | **3.05×** |
+| [Base64](Lib/base64.py) | The C decoder reads the URL-safe alphabet directly, avoiding a translated copy. | `urlsafe_b64decode` on an encoded 32 KiB payload | **1.90×** |
+| [IP addresses](Modules/_ipaddress.c) | The parser converts valid ASCII addresses directly to integers. | `IPv6Address("2001:db8::1")` | **4.25×** |
+| [JSON](Modules/_json.c) | The scanner checks eight bytes at a time. The decoder parses common integers without a temporary byte string. | `json.loads` on 32 orders | **1.12×** |
+| [CSV](Modules/_csv.c) | The reader extracts plain fields directly. The writer copies whole fields when escaping is unnecessary. | `writer.writerow` on six plain fields | **2.56×** |
+| [Dataclasses](Modules/_dataclasses.c) | The default dictionary conversion copies common scalar values directly and preserves Python callbacks for custom types. | `asdict` on three integer fields | **1.16×** |
+
+**Input matters.** Encoding a plain 1,024-character ASCII string as JSON was 11.00× faster. Encoding a string full of quotes and newlines took about the same time as before. Cached URL splits also showed little change. [Detailed JSON, CSV and dataclass benchmarks](benchmarks/stdlib/json-csv-dataclasses/README.md)
+
+<details>
+<summary><strong>Earlier changes to built-in types and template rendering</strong></summary>
+
+These measurements compare individual earlier patches against their respective starting revisions. The [built-in type reports](benchmarks/core-types/README.md) include timings and control cases.
+
+| Operation | Speedup |
+| --- | ---: |
+| Count spaces in short Ukrainian and Chinese strings | 1.41–1.44× |
+| Count a byte in a 64 KiB buffer | 4.40–4.42× |
+| Check `5432 in range(10000)` | 4.83× |
+| Build a set from a list of 64 distinct integers | 1.18× |
+| Copy a one-key dictionary with `dict(src)` | 1.28× |
+| Compare two tuples sharing the same 128 item objects | 3.64× |
+| Sort a one-item list without a key | 1.24× |
+| Compute a 4,096-bit integer modulo 256 | 38.97× |
+
+In a separate comparison against stock CPython 3.15.3, an earlier fork revision rendered a compiled 100-order Jinja2 template in **8.81% less time**. Both interpreters used the same Jinja2 and MarkupSafe packages and produced identical HTML. [Template benchmark](benchmarks/applications/jinja2/README.md#upstream-comparison)
+
+</details>
 
 ## Install the interpreter
 
-Build the fork once, then use that installation to create an environment for each project. Start in a directory where you keep source checkouts.
+Clone the fork. The optional library submodules can be installed separately.
 
 ```sh
-git clone --depth 1 --branch codex/cpython-3.15.3 https://github.com/DimaSerebrich/python-on-steroids.git
+git clone --branch codex/cpython-3.15.3 https://github.com/DimaSerebrich/python-on-steroids.git
 cd python-on-steroids
 ```
 
 ### macOS and Linux
 
-You need Git, a C compiler, Make and CPython’s build dependencies. On macOS, install the Xcode Command Line Tools and Homebrew’s `openssl@3`. On Linux, install the development headers for your distribution, including OpenSSL and zlib. [CPython build dependencies by platform](https://devguide.python.org/getting-started/setup-building/#build-dependencies)
-
-Choose a user-owned installation directory and run the configure command for your OS.
+Install Git, a C compiler, Make and the [CPython build dependencies](https://devguide.python.org/getting-started/setup-building/#build-dependencies). On macOS, the commands below assume Xcode Command Line Tools and Homebrew’s `openssl@3`. On Linux, include the OpenSSL and zlib development headers.
 
 ```sh
 prefix="$HOME/.local/opt/python-on-steroids/3.15.3"
-```
-
-**macOS**
-
-```sh
-./configure --prefix="$prefix" --with-openssl="$(brew --prefix openssl@3)"
-```
-
-**Linux**
-
-```sh
-./configure --prefix="$prefix"
-```
-
-Then build and install. The versioned executable lives under the prefix you chose.
-
-```sh
+if [ "$(uname -s)" = Darwin ]; then
+    ./configure --prefix="$prefix" --with-openssl="$(brew --prefix openssl@3)"
+else
+    ./configure --prefix="$prefix"
+fi
 make -j4
 make altinstall COMPILEALL_OPTS=-j4
 "$prefix/bin/python3.15" -VV
 ```
 
-The macOS walkthrough was tested from a clean clone through virtual environment creation, including pip, SSL and SQLite. Check the optional-module summary at the end of `make` if your project uses extensions such as `dbm.gnu`, which needs GDBM headers and libraries.
+### Use it in your project
+
+From your project directory, create a separate environment. This leaves your system Python and existing environments in place.
+
+```sh
+"$HOME/.local/opt/python-on-steroids/3.15.3/bin/python3.15" -m venv .venv-steroids
+. .venv-steroids/bin/activate
+python -c "import _urlparse, _html, _ipaddress, _dataclasses, _json, _csv"
+python -m pip --version
+```
+
+The import check exits silently when all six C modules are available. Install your usual dependencies, select `.venv-steroids/bin/python` in your editor and run your tests.
 
 <details>
-<summary><strong>Windows x64 build</strong></summary>
+<summary><strong>Windows x64 with PowerShell</strong></summary>
 
-Install the Visual Studio C++ build tools and the Windows SDK. From PowerShell in the cloned repository, build the release interpreter and save its absolute path for the project step. Keep this checkout in place while using environments created from it. [CPython Windows build guide](PCbuild/readme.txt)
+Install the Visual Studio C++ build tools and Windows SDK. From the checkout, run the [Windows build](PCbuild/readme.txt).
 
 ```powershell
 .\PCbuild\build.bat -p x64 -c Release
@@ -96,27 +110,36 @@ $forkPython = (Resolve-Path .\PCbuild\amd64\python.exe).Path
 & $forkPython -VV
 ```
 
-</details>
-
-## Use it in your project
-
-Open your project directory. Create a dedicated environment named `.venv-steroids` with the fork’s executable. On Windows, use the same PowerShell session where you set `$forkPython`.
-
-**macOS and Linux**
-
-```sh
-"$HOME/.local/opt/python-on-steroids/3.15.3/bin/python3.15" -m venv .venv-steroids
-. .venv-steroids/bin/activate
-python -c "import sys; print(sys.executable); print(sys.base_prefix)"
-python -m pip --version
-```
-
-**Windows PowerShell**
+In the same PowerShell session, switch to your project directory and run the following commands. Keep the interpreter checkout in place while using this environment.
 
 ```powershell
 & $forkPython -m venv .venv-steroids
-.\.venv-steroids\Scripts\python.exe -c "import sys; print(sys.executable); print(sys.base_prefix)"
+.\.venv-steroids\Scripts\python.exe -c "import _urlparse, _html, _ipaddress, _dataclasses, _json, _csv"
 .\.venv-steroids\Scripts\python.exe -m pip --version
 ```
 
-The first path should point inside your project’s `.venv-steroids`. The second identifies the fork installation that supplies the interpreter. In your IDE’s interpreter picker, choose `.venv-steroids/bin/python` on macOS or Linux, or `.venv-steroids\Scripts\python.exe` on Windows. Use that environment to install your project’s dependencies and run its tests.
+</details>
+
+## Libraries
+
+This repository also pins two **optional library forks**. You can install them on standard Python 3.10+ or use them with this interpreter. Applications keep using `import requests` and `import jinja2`.
+
+| Library | What the fork changes | Time saved on stock CPython 3.12.9 |
+| --- | --- | ---: |
+| [Requests 2.34.2](https://github.com/DimaSerebrich/requests-on-steroids) | Reduces work preparing cookies, query parameters and session settings. | 19.75% for GET preparation, 24.08% for JSON POST preparation |
+| [Jinja2 3.1.6](https://github.com/DimaSerebrich/jinja2-on-steroids) | Resolves expressions like `order.id` on plain dictionaries without raising an exception for each key. | 39.70% for a compiled 100-order report |
+
+These comparisons isolate the library changes on the same stock interpreter. Their percentages cannot be added to the interpreter results. [Library benchmarks and trade-offs](libraries/README.md)
+
+With your chosen virtual environment active, run these commands from the fork checkout. To install only one library, pass just its directory to pip.
+
+```sh
+git submodule update --init --recursive
+python -m pip install ./libraries/requests ./libraries/jinja2
+```
+
+## Verification
+
+We tested both a release build and a free-threaded debug build on macOS. Each passed 12 targeted CPython test suites and 269,586 comparisons against the earlier implementation. The comparison scripts check outputs, exceptions and edge cases. Linux and Windows builds remain unverified for this set of changes.
+
+[Run the checks](benchmarks/stdlib/combined/README.md#reproduce-the-comparison) · [Upstream CPython documentation](README.rst) · [License](LICENSE)

@@ -1643,6 +1643,45 @@ class TestCase(unittest.TestCase):
         self.assertEqual(asdict(c), {'x': 42, 'y': 2})
         self.assertIs(type(asdict(c)), dict)
 
+    def test_asdict_container_callbacks(self):
+        @dataclass
+        class Record:
+            data: object
+
+        class Number(int):
+            def __deepcopy__(self, memo):
+                return 'copied'
+
+        original = [(Number(1), {'nested': Record([Number(2)])})]
+        result = asdict(Record(original))['data']
+        self.assertEqual(result, [('copied', {'nested': {'data': ['copied']}})])
+        self.assertIsNot(result[0], original[0])
+        self.assertIsNot(result[0][1], original[0][1])
+
+        class Mutate:
+            def __deepcopy__(self, memo):
+                data.clear()
+                return 42
+
+        data = {'key': Mutate()}
+        with self.assertRaisesRegex(RuntimeError, 'dictionary changed size'):
+            asdict(Record(data))
+        data = [Mutate(), 'removed']
+        self.assertEqual(asdict(Record(data)), {'data': [42]})
+
+    def test_asdict_recursive_containers(self):
+        @dataclass
+        class Record:
+            data: object
+
+        items = []
+        items.append(items)
+        mapping = {}
+        mapping['self'] = mapping
+        for data in (items, mapping):
+            with self.assertRaises(RecursionError):
+                asdict(Record(data))
+
     def test_helper_asdict_raises_on_classes(self):
         # asdict() should raise on a class object.
         @dataclass

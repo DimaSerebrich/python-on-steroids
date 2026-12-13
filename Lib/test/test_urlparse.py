@@ -1513,6 +1513,53 @@ class UrlParseTestCase(unittest.TestCase):
         self.assertEqual(urllib.parse.parse_qsl(bytearray(b'a=b')), [(b'a', b'b')])
         self.assertEqual(urllib.parse.parse_qsl(memoryview(b'a=b')), [(b'a', b'b')])
 
+    def test_query_form_decoding(self):
+        query = 'a=%2B+%26&%61=%3D&&b&=%00&b=%ff&c=x=y'
+        pairs = [('a', '+ &'), ('a', '='), ('b', ''), ('', '\x00'),
+                 ('b', '\ufffd'), ('c', 'x=y')]
+        self.assertEqual(urllib.parse.parse_qsl(query, True), pairs)
+        self.assertEqual(urllib.parse.parse_qs(query, True), {
+            'a': ['+ &', '='], 'b': ['', '\ufffd'], '': ['\x00'], 'c': ['x=y']})
+        self.assertEqual(urllib.parse.parse_qs(b'a=%ff&%61=%2b+&b='),
+                         {b'a': [b'\xff', b'+ ']})
+        for parse in (urllib.parse.parse_qs, urllib.parse.parse_qsl):
+            self.assertRaises(ValueError, parse, query, max_num_fields=3)
+            self.assertRaises(ValueError, parse, query, strict_parsing=True)
+            self.assertRaises(UnicodeDecodeError, parse, 'a=%ff', errors='strict')
+
+    def test_query_encoding_fallback(self):
+        fields = [('x', 'a+b c'), (b'x', b'\x00'), ('n', -2)]
+        self.assertEqual(urllib.parse.urlencode(fields, doseq=True),
+                         'x=a%2Bb+c&x=%00&n=-2')
+        self.assertEqual(urllib.parse.urlencode({'x': ['a+b', 'a b']}, True),
+                         'x=a%2Bb&x=a+b')
+        seen = []
+
+        class Value:
+            def __str__(self):
+                seen.append(self)
+                return 'a b'
+
+        value = Value()
+        self.assertEqual(urllib.parse.urlencode([('a', 1), ('b', value)]),
+                         'a=1&b=a+b')
+        self.assertEqual(seen, [value])
+
+    def test_split_and_join_boundaries(self):
+        split = urllib.parse.urlsplit
+        self.assertEqual(split('HTTP://e/a?#', missing_as_none=True),
+                         ('http', 'e', '/a', '', ''))
+        self.assertEqual(split('http://e#q?x', allow_fragments=False,
+                               missing_as_none=True),
+                         ('http', 'e', '#q', 'x', None))
+        self.assertRaises(ValueError, split, 'http://[invalid]/')
+        self.assertRaises(ValueError, split, 'http://a\uff0fb/')
+        self.assertEqual(split(' \tht\ntp://e/a\r').geturl(), 'http://e/a')
+        join = urllib.parse.urljoin
+        self.assertEqual(join('http://e/a//b/c', '../d//e/.'), 'http://e/a/d/e/')
+        self.assertEqual(join('http://e/a/b', '/x//y/../z'), 'http://e/x//z')
+        self.assertEqual(join(b'http://e/a/b', b'../../..'), b'http://e/')
+
     def test_parse_qsl_false_value(self):
         kwargs = dict(keep_blank_values=True, strict_parsing=True)
         for x in '', b'', None, memoryview(b''):
@@ -1576,7 +1623,57 @@ class UrlParseTestCase(unittest.TestCase):
         result = urllib.parse.quote_from_bytes(b'z\x01/ '*253_183)
         self.assertEqual(result, 'z%01/%20'*253_183)
 
+    def test_short_form_fields(self):
+        for n in (63, 64, 65):
+            data = b'\xff' * n
+            self.assertEqual(urllib.parse.quote_from_bytes(data), '%FF' * n)
+            self.assertEqual(urllib.parse.quote_plus(data), '%FF' * n)
+            self.assertEqual(urllib.parse.quote_plus(' ' * n), '+' * n)
+            self.assertEqual(urllib.parse.quote_plus('+' * n), '%2B' * n)
+
+    def test_quote_from_bytes_safe(self):
+        data = bytes(range(256))
+        quote = urllib.parse.quote_from_bytes
+        for safe in ('', '/', b'/+%', b'\x00\x7f\x80\xff', ' /é', '?#ї', '🚀=',
+                     bytes(range(256))):
+            with self.subTest(safe=safe):
+                with support.swap_attr(urllib.parse, '_quote_from_bytes', None):
+                    expected = quote(data, safe)
+                self.assertEqual(quote(data, safe), expected)
+                buf = bytearray(data)
+                self.assertEqual(quote(buf, safe), expected)
+                self.assertEqual(buf, data)
+        self.assertEqual(quote(b'\x00\x7f\x80\xff', bytes(range(256))),
+                         '\x00\x7f%80%FF')
+
+    def test_quote_from_bytes_fallback(self):
+        class CustomBytes(bytes):
+            def decode(self):
+                return 'custom'
+
+        class CustomSafe(str):
+            def encode(self, encoding, errors):
+                return b'!'
+
+        quote = urllib.parse.quote_from_bytes
+        self.assertEqual(quote(CustomBytes(b'abc')), 'custom')
+        self.assertEqual(quote(b'!/', CustomSafe('/')), '!%2F')
+        self.assertEqual(quote(b'!/+', iter(b'!+')), '!%2F+')
+        self.assertEqual(quote(b'', None), '')
+        self.assertRaises(TypeError, quote, b'x', None)
+        self.assertRaises(TypeError, quote, memoryview(b'x'))
+        self.assertRaises(ValueError, quote, b'x', [-1])
+
     def test_unquote_to_bytes(self):
+        self.assertEqual(urllib.parse.unquote_to_bytes(b'%%41%2%00%ff%+'),
+                         b'%A%2\x00\xff%+')
+        self.assertEqual(urllib.parse.unquote_to_bytes('ї%2B+'), 'ї++'.encode())
+        self.assertEqual(urllib.parse.unquote_plus('%2B+%FF%'), '+ \ufffd%')
+        self.assertEqual(urllib.parse.unquote_plus('%FF+', encoding='latin-1'),
+                         'ÿ ')
+        self.assertEqual(urllib.parse.unquote_to_bytes(bytearray(b'abc')), b'abc')
+        self.assertRaises(TypeError, urllib.parse.unquote_to_bytes,
+                          bytearray(b'%41'))
         result = urllib.parse.unquote_to_bytes('abc%20def')
         self.assertEqual(result, b'abc def')
         result = urllib.parse.unquote_to_bytes('')

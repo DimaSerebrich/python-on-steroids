@@ -10,6 +10,11 @@ and networks.
 
 import functools
 
+try:
+    from _ipaddress import ipv4 as _parse_ipv4, ipv6 as _parse_ipv6
+except ImportError:
+    _parse_ipv4 = _parse_ipv6 = None
+
 IPV4LENGTH = 32
 IPV6LENGTH = 128
 
@@ -1190,6 +1195,10 @@ class _BaseV4:
             AddressValueError: if ip_str isn't a valid IPv4 Address.
 
         """
+        if _parse_ipv4 is not None and cls is IPv4Address:
+            value = _parse_ipv4(ip_str)
+            if value is not NotImplemented:
+                return value
         if not ip_str:
             raise AddressValueError('Address cannot be empty')
 
@@ -1659,6 +1668,10 @@ class _BaseV6:
             AddressValueError: if ip_str isn't a valid IPv6 Address.
 
         """
+        if _parse_ipv6 is not None and cls is IPv6Address:
+            value = _parse_ipv6(ip_str)
+            if value is not NotImplemented:
+                return value
         if not ip_str:
             raise AddressValueError('Address cannot be empty')
         if len(ip_str) > 45:

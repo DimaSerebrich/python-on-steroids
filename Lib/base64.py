@@ -178,6 +178,11 @@ def urlsafe_b64decode(s, *, padded=False):
     The alphabet uses '-' instead of '+' and '_' instead of '/'.
     """
     s = _bytes_from_decode_data(s)
+    # Decode the URL-safe alphabet directly in binascii. Mixed alphabets
+    # still need translation and a warning after successful decoding.
+    if type(s) is bytes and 43 not in s and 47 not in s:  # '+' and '/'
+        return binascii.a2b_base64(s, strict_mode=False, padded=padded,
+                                   alphabet=binascii.URLSAFE_BASE64_ALPHABET)
     badchar = None
     for b in b'+/':
         if b in s:

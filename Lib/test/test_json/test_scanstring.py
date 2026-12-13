@@ -3,6 +3,18 @@ from test.test_json import PyTest, CTest
 
 
 class TestScanstring:
+    def test_scan_boundaries(self):
+        scan = self.json.decoder.scanstring
+        for size in range(24):
+            prefix = 'é' * size
+            source = '"' + prefix + '\x1fend"'
+            with self.assertRaises(self.json.JSONDecodeError) as cm:
+                scan(source, 1, True)
+            self.assertEqual(cm.exception.pos, size + 1)
+            self.assertEqual(scan(source, 1, False), (prefix + '\x1fend', len(source)))
+            source = '"' + prefix + r'\"tail"'
+            self.assertEqual(scan(source, 1), (prefix + '"tail', len(source)))
+
     def test_scanstring(self):
         scanstring = self.json.decoder.scanstring
         self.assertEqual(

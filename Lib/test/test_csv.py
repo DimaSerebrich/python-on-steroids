@@ -190,6 +190,33 @@ class Test_Csv(unittest.TestCase):
             fileobj.seek(0)
             self.assertEqual(fileobj.read(), '')
 
+    def test_plain_prefix_and_quoted_fields(self):
+        rows = ['é,🙂,,"a,\n', 'b",x\r\n', 'a",b,', '\n', 'a,,\r\n']
+        reader = csv.reader(rows)
+        self.assertEqual(next(reader), ['é', '🙂', '', 'a,\nb', 'x'])
+        self.assertEqual(reader.line_num, 2)
+        self.assertEqual(list(reader), [['a"', 'b', ''], [], ['a', '', '']])
+        self.assertEqual(list(csv.reader(['x,"a,b"'], quoting=csv.QUOTE_NONE)),
+                         [['x', '"a', 'b"']])
+
+    def test_plain_field_limit_and_recovery(self):
+        old_limit = csv.field_size_limit(3)
+        try:
+            reader = csv.reader(['abc,abcd', 'abc,def', 'xy,,"123"'])
+            with self.assertRaisesRegex(csv.Error, 'field larger than field limit'):
+                next(reader)
+            self.assertEqual(list(reader), [['abc', 'def'], ['xy', '', '123']])
+        finally:
+            csv.field_size_limit(old_limit)
+
+    def test_writer_plain_and_escaped_fields(self):
+        self._write_test(['é', 'ab', 'a"b', '字', '🙂'], 'é,"ab","a""b",字,🙂',
+                         lineterminator='b\n')
+        self._write_test(['é', 'a"b', '🙂'], '"é","a""b","🙂"',
+                         quoting=csv.QUOTE_ALL)
+        self._write_test(['ab', 'x,y', 'z'], r'ab,x\,y,z',
+                         quoting=csv.QUOTE_NONE, escapechar='\\')
+
     def test_write_arg_valid(self):
         self._write_error_test(csv.Error, None)
         # Check that exceptions are passed up the chain

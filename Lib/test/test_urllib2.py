@@ -75,6 +75,11 @@ class TrivialTests(unittest.TestCase):
 
     def test_parse_http_list(self):
         tests = [
+            ('', []),
+            (',,a,', ['', '', 'a']),
+            ('\u2003a,\t"Київ, UA", 🚀 ', ['a', '"Київ, UA"', '🚀']),
+            ('one, "two\\', ['one', '"two']),
+            ('a, "b\\",c", d', ['a', '"b",c"', 'd']),
             ('a,b,c', ['a', 'b', 'c']),
             ('path"o,l"og"i"cal, example', ['path"o,l"og"i"cal', 'example']),
             ('a, b, "c", "d", "e,f", g, h',

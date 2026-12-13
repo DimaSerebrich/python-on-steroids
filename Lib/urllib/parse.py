@@ -39,6 +39,22 @@ import types
 import warnings
 import ipaddress
 
+try:
+    from _urlparse import quote_from_bytes as _quote_from_bytes
+except ImportError:
+    _quote_from_bytes = None
+
+try:
+    from _urlparse import (
+        join_path as _join_path, parse_query as _parse_query,
+        quote_plus as _quote_plus, split as _split_ascii,
+        unquote_plus as _unquote_plus, unquote_to_bytes as _unquote_to_bytes,
+        urlencode as _urlencode,
+    )
+except ImportError:
+    _join_path = _split_ascii = None
+    _parse_query = _quote_plus = _unquote_plus = _unquote_to_bytes = _urlencode = None
+
 __all__ = ["urlparse", "urlunparse", "urljoin", "urldefrag",
            "urlsplit", "urlunsplit", "urlencode", "parse_qs",
            "parse_qsl", "quote", "quote_plus", "quote_from_bytes",
@@ -591,6 +607,10 @@ def urlsplit(url, scheme=None, allow_fragments=True, *, missing_as_none=_MISSING
     return result
 
 def _urlsplit(url, scheme=None, allow_fragments=True):
+    if _split_ascii is not None:
+        result = _split_ascii(url, scheme, allow_fragments)
+        if result is not NotImplemented:
+            return result
     # Only lstrip url as some applications rely on preserving trailing space.
     # (https://url.spec.whatwg.org/#concept-basic-url-parser would strip both)
     url = url.lstrip(_WHATWG_C0_CONTROL_OR_SPACE)
@@ -727,6 +747,12 @@ def urljoin(base, url, allow_fragments=True):
         return _coerce_result(_urlunsplit(scheme, netloc, path,
                                           query, fragment))
 
+    if _join_path is not None:
+        resolved = _join_path(bpath, path)
+        if resolved is not NotImplemented:
+            return _coerce_result(_urlunsplit(scheme, netloc, resolved,
+                                              query, fragment))
+
     base_parts = bpath.split('/')
     if base_parts[-1] != '':
         # the last item is not a directory, so will not be taken into account
@@ -790,6 +816,10 @@ _hextobyte = None
 
 def unquote_to_bytes(string):
     """unquote_to_bytes('abc%20def') -> b'abc def'."""
+    if _unquote_to_bytes is not None:
+        result = _unquote_to_bytes(string)
+        if result is not NotImplemented:
+            return result
     return bytes(_unquote_impl(string))
 
 def _unquote_impl(string: bytes | bytearray | str) -> bytes | bytearray:
@@ -886,6 +916,10 @@ def parse_qs(qs, keep_blank_values=False, strict_parsing=False,
 
         Returns a dictionary.
     """
+    if _parse_query is not None and strict_parsing is False and max_num_fields is None:
+        result = _parse_query(qs, keep_blank_values, encoding, errors, separator, True)
+        if result is not NotImplemented:
+            return result
     parsed_result = {}
     pairs = parse_qsl(qs, keep_blank_values, strict_parsing,
                       encoding=encoding, errors=errors,
@@ -928,6 +962,10 @@ def parse_qsl(qs, keep_blank_values=False, strict_parsing=False,
 
         Returns a list, as G-d intended.
     """
+    if _parse_query is not None and strict_parsing is False and max_num_fields is None:
+        result = _parse_query(qs, keep_blank_values, encoding, errors, separator, False)
+        if result is not NotImplemented:
+            return result
     if not separator or not isinstance(separator, (str, bytes)):
         raise ValueError("Separator must be of type string or bytes.")
     if isinstance(qs, str):
@@ -986,6 +1024,10 @@ def unquote_plus(string, encoding='utf-8', errors='replace'):
 
     unquote_plus('%7e/abc+def') -> '~/abc def'
     """
+    if _unquote_plus is not None:
+        result = _unquote_plus(string, encoding, errors)
+        if result is not NotImplemented:
+            return result
     string = string.replace('+', ' ')
     return unquote(string, encoding, errors)
 
@@ -1076,6 +1118,10 @@ def quote_plus(string, safe='', encoding=None, errors=None):
     HTML form values. Plus signs in the original string are escaped unless
     they are included in safe. It also does not have safe default to '/'.
     """
+    if _quote_plus is not None and encoding is None and errors is None:
+        result = _quote_plus(string, safe)
+        if result is not NotImplemented:
+            return result
     # Check if ' ' in string, where string may either be a str or bytes.  If
     # there are no spaces, the regular quote will produce the right answer.
     if ((isinstance(string, str) and ' ' not in string) or
@@ -1098,6 +1144,10 @@ def quote_from_bytes(bs, safe='/'):
     not perform string-to-bytes encoding.  It always returns an ASCII string.
     quote_from_bytes(b'abc def\x3f') -> 'abc%20def%3f'
     """
+    if _quote_from_bytes is not None:
+        result = _quote_from_bytes(bs, safe)
+        if result is not NotImplemented:
+            return result
     if not isinstance(bs, (bytes, bytearray)):
         raise TypeError("quote_from_bytes() expected bytes")
     if not bs:
@@ -1120,6 +1170,8 @@ def quote_from_bytes(bs, safe='/'):
                   for i in range(0, bs_len, chunk_size)]
         return ''.join(chunks)
 
+_default_quote_plus = quote_plus
+
 def urlencode(query, doseq=False, safe='', encoding=None, errors=None,
               quote_via=quote_plus):
     """Encode a dict or sequence of two-element tuples into a URL query string.
@@ -1137,6 +1189,12 @@ def urlencode(query, doseq=False, safe='', encoding=None, errors=None,
     specified by quote_via (encoding and errors only if a component is a str).
     """
 
+    # With scalar fields both doseq modes produce the same result.
+    if (_urlencode is not None and quote_via is _default_quote_plus
+            and type(doseq) is bool and encoding is None and errors is None):
+        result = _urlencode(query, safe)
+        if result is not NotImplemented:
+            return result
     if hasattr(query, "items"):
         query = query.items()
     else:

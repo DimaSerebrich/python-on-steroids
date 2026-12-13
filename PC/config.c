@@ -22,6 +22,7 @@ extern PyObject* PyInit__statistics(void);
 extern PyObject* PyInit__sysconfig(void);
 extern PyObject* PyInit__types(void);
 extern PyObject* PyInit__typing(void);
+extern PyObject* PyInit__urlparse(void);
 extern PyObject* PyInit_time(void);
 extern PyObject* PyInit__thread(void);
 
@@ -49,10 +50,13 @@ extern PyObject* PyInit__random(void);
 extern PyObject* PyInit_itertools(void);
 extern PyObject* PyInit__collections(void);
 extern PyObject* PyInit__heapq(void);
+extern PyObject* PyInit__html(void);
+extern PyObject* PyInit__ipaddress(void);
 extern PyObject* PyInit__bisect(void);
 extern PyObject* PyInit__symtable(void);
 extern PyObject* PyInit_mmap(void);
 extern PyObject* PyInit__csv(void);
+extern PyObject* PyInit__dataclasses(void);
 extern PyObject* PyInit__sre(void);
 #if defined(MS_WINDOWS_DESKTOP) || defined(MS_WINDOWS_SYSTEM) || defined(MS_WINDOWS_GAMES)
 extern PyObject* PyInit_winreg(void);
@@ -112,6 +116,7 @@ struct _inittab _PyImport_Inittab[] = {
     {"_tokenize", PyInit__tokenize},
     {"_types", PyInit__types},
     {"_typing", PyInit__typing},
+    {"_urlparse", PyInit__urlparse},
     {"_statistics", PyInit__statistics},
 
     /* cryptographic hash functions */
@@ -136,6 +141,8 @@ struct _inittab _PyImport_Inittab[] = {
     {"_random", PyInit__random},
     {"_bisect", PyInit__bisect},
     {"_heapq", PyInit__heapq},
+    {"_html", PyInit__html},
+    {"_ipaddress", PyInit__ipaddress},
     {"_lsprof", PyInit__lsprof},
     {"itertools", PyInit_itertools},
     {"_collections", PyInit__collections},
@@ -144,6 +151,7 @@ struct _inittab _PyImport_Inittab[] = {
     {"mmap", PyInit_mmap},
 #endif
     {"_csv", PyInit__csv},
+    {"_dataclasses", PyInit__dataclasses},
     {"_sre", PyInit__sre},
 #if defined(MS_WINDOWS_DESKTOP) || defined(MS_WINDOWS_SYSTEM) || defined(MS_WINDOWS_GAMES)
     {"winreg", PyInit_winreg},

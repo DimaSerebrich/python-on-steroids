@@ -8,6 +8,11 @@ from reprlib import recursive_repr
 lazy import copy
 lazy import re
 
+try:
+    from _dataclasses import asdict_inner as _asdict_fast
+except ImportError:
+    _asdict_fast = None
+
 
 __all__ = ['dataclass',
            'field',
@@ -1521,9 +1526,14 @@ def _asdict_inner(obj, dict_factory):
     obj_type = type(obj)
     if obj_type in _ATOMIC_TYPES:
         return obj
+    elif (_asdict_fast is not None and dict_factory is dict
+          and (obj_type is list or obj_type is dict or obj_type is tuple)):
+        return _asdict_fast(obj, None, _asdict_inner)
     elif hasattr(obj_type, _FIELDS):
         # dataclass instance: fast path for the common case
         if dict_factory is dict:
+            if _asdict_fast is not None:
+                return _asdict_fast(obj, fields(obj), _asdict_inner)
             return {
                 f.name: _asdict_inner(getattr(obj, f.name), dict)
                 for f in fields(obj)

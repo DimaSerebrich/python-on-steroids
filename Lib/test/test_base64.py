@@ -488,6 +488,20 @@ class BaseXYTestCase(unittest.TestCase):
         with self.assertRaises(binascii.Error):
             base64.b64decode(b'+/!', altchars=b'-_')
 
+    def test_urlsafe_decode_alphabets(self):
+        import warnings
+
+        decode = base64.urlsafe_b64decode
+        for value in (b'-!_8=', '-!_8=', bytearray(b'-!_8='), memoryview(b'-!_8=')):
+            self.assertEqual(decode(value, padded=True), b'\xfb\xff')
+        self.assertEqual(decode(b'-\xff_8'), b'\xfb\xff')
+        with self.assertWarnsRegex(FutureWarning, r"invalid character '\+'"):
+            self.assertEqual(decode(b'/-+_'), decode(b'_--_'))
+        with warnings.catch_warnings():
+            warnings.simplefilter('error', FutureWarning)
+            with self.assertRaises(binascii.Error):
+                decode(b'+', padded=True)
+
     def _altchars_strategy():
         """Generate 'altchars' for base64 encoding."""
         reserved_chars = (string.digits + string.ascii_letters + "=").encode()

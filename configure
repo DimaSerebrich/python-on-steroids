@@ -788,6 +788,8 @@ MODULE__INTERPCHANNELS_FALSE
 MODULE__INTERPCHANNELS_TRUE
 MODULE__INTERPRETERS_FALSE
 MODULE__INTERPRETERS_TRUE
+MODULE__URLPARSE_FALSE
+MODULE__URLPARSE_TRUE
 MODULE__TYPING_FALSE
 MODULE__TYPING_TRUE
 MODULE__TYPES_FALSE
@@ -810,8 +812,14 @@ MODULE__LSPROF_FALSE
 MODULE__LSPROF_TRUE
 MODULE__JSON_FALSE
 MODULE__JSON_TRUE
+MODULE__IPADDRESS_FALSE
+MODULE__IPADDRESS_TRUE
+MODULE__HTML_FALSE
+MODULE__HTML_TRUE
 MODULE__HEAPQ_FALSE
 MODULE__HEAPQ_TRUE
+MODULE__DATACLASSES_FALSE
+MODULE__DATACLASSES_TRUE
 MODULE__CSV_FALSE
 MODULE__CSV_TRUE
 MODULE__BISECT_FALSE
@@ -32892,6 +32900,28 @@ then :
 fi
 
 
+        if test "$py_cv_module__dataclasses" != "n/a"
+then :
+  py_cv_module__dataclasses=yes
+fi
+   if test "$py_cv_module__dataclasses" = yes; then
+  MODULE__DATACLASSES_TRUE=
+  MODULE__DATACLASSES_FALSE='#'
+else
+  MODULE__DATACLASSES_TRUE='#'
+  MODULE__DATACLASSES_FALSE=
+fi
+
+  as_fn_append MODULE_BLOCK "MODULE__DATACLASSES_STATE=$py_cv_module__dataclasses$as_nl"
+  if test "x$py_cv_module__dataclasses" = xyes
+then :
+
+
+
+
+fi
+
+
         if test "$py_cv_module__heapq" != "n/a"
 then :
   py_cv_module__heapq=yes
@@ -32906,6 +32936,50 @@ fi
 
   as_fn_append MODULE_BLOCK "MODULE__HEAPQ_STATE=$py_cv_module__heapq$as_nl"
   if test "x$py_cv_module__heapq" = xyes
+then :
+
+
+
+
+fi
+
+
+        if test "$py_cv_module__html" != "n/a"
+then :
+  py_cv_module__html=yes
+fi
+   if test "$py_cv_module__html" = yes; then
+  MODULE__HTML_TRUE=
+  MODULE__HTML_FALSE='#'
+else
+  MODULE__HTML_TRUE='#'
+  MODULE__HTML_FALSE=
+fi
+
+  as_fn_append MODULE_BLOCK "MODULE__HTML_STATE=$py_cv_module__html$as_nl"
+  if test "x$py_cv_module__html" = xyes
+then :
+
+
+
+
+fi
+
+
+        if test "$py_cv_module__ipaddress" != "n/a"
+then :
+  py_cv_module__ipaddress=yes
+fi
+   if test "$py_cv_module__ipaddress" = yes; then
+  MODULE__IPADDRESS_TRUE=
+  MODULE__IPADDRESS_FALSE='#'
+else
+  MODULE__IPADDRESS_TRUE='#'
+  MODULE__IPADDRESS_FALSE=
+fi
+
+  as_fn_append MODULE_BLOCK "MODULE__IPADDRESS_STATE=$py_cv_module__ipaddress$as_nl"
+  if test "x$py_cv_module__ipaddress" = xyes
 then :
 
 
@@ -33148,6 +33222,28 @@ fi
 
   as_fn_append MODULE_BLOCK "MODULE__TYPING_STATE=$py_cv_module__typing$as_nl"
   if test "x$py_cv_module__typing" = xyes
+then :
+
+
+
+
+fi
+
+
+        if test "$py_cv_module__urlparse" != "n/a"
+then :
+  py_cv_module__urlparse=yes
+fi
+   if test "$py_cv_module__urlparse" = yes; then
+  MODULE__URLPARSE_TRUE=
+  MODULE__URLPARSE_FALSE='#'
+else
+  MODULE__URLPARSE_TRUE='#'
+  MODULE__URLPARSE_FALSE=
+fi
+
+  as_fn_append MODULE_BLOCK "MODULE__URLPARSE_STATE=$py_cv_module__urlparse$as_nl"
+  if test "x$py_cv_module__urlparse" = xyes
 then :
 
 
@@ -36010,8 +36106,20 @@ if test -z "${MODULE__CSV_TRUE}" && test -z "${MODULE__CSV_FALSE}"; then
   as_fn_error $? "conditional \"MODULE__CSV\" was never defined.
 Usually this means the macro was only invoked conditionally." "$LINENO" 5
 fi
+if test -z "${MODULE__DATACLASSES_TRUE}" && test -z "${MODULE__DATACLASSES_FALSE}"; then
+  as_fn_error $? "conditional \"MODULE__DATACLASSES\" was never defined.
+Usually this means the macro was only invoked conditionally." "$LINENO" 5
+fi
 if test -z "${MODULE__HEAPQ_TRUE}" && test -z "${MODULE__HEAPQ_FALSE}"; then
   as_fn_error $? "conditional \"MODULE__HEAPQ\" was never defined.
+Usually this means the macro was only invoked conditionally." "$LINENO" 5
+fi
+if test -z "${MODULE__HTML_TRUE}" && test -z "${MODULE__HTML_FALSE}"; then
+  as_fn_error $? "conditional \"MODULE__HTML\" was never defined.
+Usually this means the macro was only invoked conditionally." "$LINENO" 5
+fi
+if test -z "${MODULE__IPADDRESS_TRUE}" && test -z "${MODULE__IPADDRESS_FALSE}"; then
+  as_fn_error $? "conditional \"MODULE__IPADDRESS\" was never defined.
 Usually this means the macro was only invoked conditionally." "$LINENO" 5
 fi
 if test -z "${MODULE__JSON_TRUE}" && test -z "${MODULE__JSON_FALSE}"; then
@@ -36056,6 +36164,10 @@ Usually this means the macro was only invoked conditionally." "$LINENO" 5
 fi
 if test -z "${MODULE__TYPING_TRUE}" && test -z "${MODULE__TYPING_FALSE}"; then
   as_fn_error $? "conditional \"MODULE__TYPING\" was never defined.
+Usually this means the macro was only invoked conditionally." "$LINENO" 5
+fi
+if test -z "${MODULE__URLPARSE_TRUE}" && test -z "${MODULE__URLPARSE_FALSE}"; then
+  as_fn_error $? "conditional \"MODULE__URLPARSE\" was never defined.
 Usually this means the macro was only invoked conditionally." "$LINENO" 5
 fi
 if test -z "${MODULE__INTERPRETERS_TRUE}" && test -z "${MODULE__INTERPRETERS_FALSE}"; then

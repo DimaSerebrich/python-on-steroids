@@ -111,6 +111,7 @@ typedef struct {
 
     char doublequote;           /* is " represented by ""? */
     char skipinitialspace;      /* ignore spaces following delimiter? */
+    char custom_terminator;     /* contains characters other than CR or LF */
     char strict;                /* raise exception on bad CSV */
     int quoting;                /* style of quoting to write */
     Py_UCS4 delimiter;          /* field separator */
@@ -559,6 +560,15 @@ dialect_new(PyTypeObject *type, PyObject *args, PyObject *kwargs)
         goto err;
     }
 
+    self->custom_terminator = 0;
+    for (Py_ssize_t i = 0; i < PyUnicode_GET_LENGTH(self->lineterminator); i++) {
+        Py_UCS4 c = PyUnicode_READ_CHAR(self->lineterminator, i);
+        if (c != '\n' && c != '\r') {
+            self->custom_terminator = 1;
+            break;
+        }
+    }
+
     ret = Py_NewRef(self);
 err:
     Py_CLEAR(self);
@@ -921,6 +931,62 @@ parse_reset(ReaderObj *self)
     return 0;
 }
 
+/* Consume a prefix of ordinary unquoted fields directly from the line.
+   Leave the first quoted field and record endings to the state machine. */
+static Py_ssize_t
+parse_plain_fields(ReaderObj *self, PyObject *line, _csvstate *state)
+{
+    DialectObj *dialect = self->dialect;
+    if (self->state != START_RECORD || dialect->skipinitialspace ||
+        dialect->escapechar != NOT_SET ||
+        (dialect->quoting != QUOTE_MINIMAL && dialect->quoting != QUOTE_ALL &&
+         dialect->quoting != QUOTE_NONE)) {
+        return 0;
+    }
+
+    const int kind = PyUnicode_KIND(line);
+    const void *data = PyUnicode_DATA(line);
+    const Py_ssize_t n = PyUnicode_GET_LENGTH(line);
+    Py_ssize_t pos = 0;
+    while (pos < n) {
+        Py_UCS4 c = PyUnicode_READ(kind, data, pos);
+        if (c == '\r' || c == '\n' ||
+            (c == dialect->quotechar && dialect->quoting != QUOTE_NONE)) {
+            break;
+        }
+        Py_ssize_t start = pos;
+        Py_ssize_t limit = FT_ATOMIC_LOAD_SSIZE_RELAXED(state->field_limit);
+        while (pos < n) {
+            c = PyUnicode_READ(kind, data, pos);
+            if (c == dialect->delimiter || c == '\n' || c == '\r') {
+                break;
+            }
+            if (pos - start >= limit) {
+                PyErr_Format(state->error_obj, "field larger than field limit (%zd)",
+                             limit);
+                return -1;
+            }
+            pos++;
+        }
+        PyObject *field = PyUnicode_Substring(line, start, pos);
+        if (field == NULL) {
+            return -1;
+        }
+        int rc = PyList_Append(self->fields, field);
+        Py_DECREF(field);
+        if (rc < 0) {
+            return -1;
+        }
+        if (pos == n || c != dialect->delimiter) {
+            self->state = EAT_CRNL;
+            break;
+        }
+        self->state = START_FIELD;
+        pos++;
+    }
+    return pos;
+}
+
 static PyObject *
 Reader_iternext_lock_held(PyObject *op)
 {
@@ -974,8 +1040,12 @@ Reader_iternext_lock_held(PyObject *op)
         ++self->line_num;
         kind = PyUnicode_KIND(lineobj);
         data = PyUnicode_DATA(lineobj);
-        pos = 0;
-        linelen = PyUnicode_GET_LENGTH(lineobj);
+        pos = parse_plain_fields(self, lineobj, module_state);
+        if (pos < 0) {
+            Py_DECREF(lineobj);
+            goto err;
+        }
+        linelen = PyUnicode_GET_LENGTH(lineobj) - pos;
         while (linelen--) {
             c = PyUnicode_READ(kind, data, pos);
             if (parse_process_char(self, module_state, c) < 0) {
@@ -1188,9 +1258,9 @@ join_append_data(WriterObj *self, int field_kind, const void *field_data,
             c == dialect->quotechar  ||
             c == '\n'  ||
             c == '\r'  ||
-            PyUnicode_FindChar(
-                dialect->lineterminator, c, 0,
-                PyUnicode_GET_LENGTH(dialect->lineterminator), 1) >= 0) {
+            (dialect->custom_terminator &&
+             PyUnicode_FindChar(dialect->lineterminator, c, 0,
+                                PyUnicode_GET_LENGTH(dialect->lineterminator), 1) >= 0)) {
             if (dialect->quoting == QUOTE_NONE)
                 want_escape = 1;
             else {
@@ -1292,8 +1362,28 @@ join_append(WriterObj *self, PyObject *field, int quoted)
     if (!join_check_rec_size(self, rec_len))
         return 0;
 
-    self->rec_len = join_append_data(self, field_kind, field_data, field_len,
-                                     &quoted, 1);
+    /* If counting added no escape characters, copy the entire field
+       without repeating the per-character dialect checks. */
+    if (rec_len - self->rec_len - (self->num_fields > 0) - 2 * quoted == field_len) {
+        Py_ssize_t pos = self->rec_len;
+        if (self->num_fields > 0) {
+            self->rec[pos++] = dialect->delimiter;
+        }
+        if (quoted) {
+            self->rec[pos++] = dialect->quotechar;
+        }
+        if (field_len && !PyUnicode_AsUCS4(field, self->rec + pos, field_len, 0)) {
+            return 0;
+        }
+        if (quoted) {
+            self->rec[pos + field_len] = dialect->quotechar;
+        }
+        self->rec_len = rec_len;
+    }
+    else {
+        self->rec_len = join_append_data(self, field_kind, field_data, field_len,
+                                         &quoted, 1);
+    }
     self->num_fields++;
 
     return 1;

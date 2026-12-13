@@ -7,6 +7,14 @@ from test import support
 
 
 class TestDecode:
+    def test_integer_boundaries_and_hooks(self):
+        for n in (0, 1, 10**18 - 1, 10**18, 2**63, 10**80):
+            for sign in ('', '-'):
+                token = sign + str(n)
+                source = '{"字":' + token + '}'
+                self.assertEqual(self.loads(source), {'字': int(token)})
+                self.assertEqual(self.loads(source, parse_int=str), {'字': token})
+
     def test_decimal(self):
         rval = self.loads('1.1', parse_float=decimal.Decimal)
         self.assertIsInstance(rval, decimal.Decimal)

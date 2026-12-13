@@ -1,0 +1,539 @@
+{
+  "python": "3.15.3",
+  "request_loops": 4000,
+  "requests": {
+    "get_params": {
+      "method": "GET",
+      "url": "https://api.example.test/v1/orders?status=new&status=paid&q=Kyiv+%26+Lviv&page=2",
+      "headers": [
+        [
+          "User-Agent",
+          "python-requests/2.34.2"
+        ],
+        [
+          "Accept-Encoding",
+          "gzip, deflate, zstd"
+        ],
+        [
+          "Accept",
+          "*/*"
+        ],
+        [
+          "Connection",
+          "keep-alive"
+        ]
+      ],
+      "body_hex": null
+    },
+    "post_json": {
+      "method": "POST",
+      "url": "https://api.example.test/v1/orders",
+      "headers": [
+        [
+          "User-Agent",
+          "python-requests/2.34.2"
+        ],
+        [
+          "Accept-Encoding",
+          "gzip, deflate, zstd"
+        ],
+        [
+          "Accept",
+          "*/*"
+        ],
+        [
+          "Connection",
+          "keep-alive"
+        ],
+        [
+          "Content-Length",
+          "92"
+        ],
+        [
+          "Content-Type",
+          "application/json"
+        ]
+      ],
+      "body_hex": "7b22637573746f6d6572223a20225c75303431615c75303433385c75303435375c7530343332222c20226974656d73223a205b7b22736b75223a2022412d3137222c2022717479223a20327d5d2c202270616964223a20747275657d"
+    }
+  },
+  "summary": {
+    "quote_from_bytes": {
+      "base_us": 0.4082342724723276,
+      "opt_us": 0.0497492725844495,
+      "speedup": 8.118708752487988,
+      "reduction_pct": 87.68277037042931,
+      "faster_pairs": 12
+    },
+    "unquote_to_bytes": {
+      "base_us": 0.5468770752486307,
+      "opt_us": 0.04651615090551786,
+      "speedup": 11.79967640332904,
+      "reduction_pct": 91.5251913203495,
+      "faster_pairs": 12
+    },
+    "quote_plus": {
+      "base_us": 0.5821590331227828,
+      "opt_us": 0.05837118321020777,
+      "speedup": 10.010228166002689,
+      "reduction_pct": 90.010217715154,
+      "faster_pairs": 12
+    },
+    "unquote_plus": {
+      "base_us": 0.8773874995919566,
+      "opt_us": 0.07295280035274725,
+      "speedup": 11.975723692933117,
+      "reduction_pct": 91.64977394568564,
+      "faster_pairs": 12
+    },
+    "urlencode": {
+      "base_us": 3.0540295022850232,
+      "opt_us": 0.3348402509194178,
+      "speedup": 9.166917400607424,
+      "reduction_pct": 89.09120747685871,
+      "faster_pairs": 12
+    },
+    "parse_qsl": {
+      "base_us": 2.484736086141008,
+      "opt_us": 0.30621882857910043,
+      "speedup": 8.1565323786784,
+      "reduction_pct": 87.73988806059236,
+      "faster_pairs": 12
+    },
+    "parse_qs": {
+      "base_us": 2.7660347550408915,
+      "opt_us": 0.34230208257213235,
+      "speedup": 8.061500563300902,
+      "reduction_pct": 87.5953615316683,
+      "faster_pairs": 12
+    },
+    "urlsplit_miss": {
+      "base_us": 1.2193000002298504,
+      "opt_us": 0.531523599056527,
+      "speedup": 2.302711861896596,
+      "reduction_pct": 56.572942687828764,
+      "faster_pairs": 12
+    },
+    "urlsplit_hit": {
+      "base_us": 0.04725250008050352,
+      "opt_us": 0.04854645832286527,
+      "speedup": 0.98641849087762,
+      "reduction_pct": -1.3768506215142473,
+      "faster_pairs": 5
+    },
+    "urljoin": {
+      "base_us": 2.1371276234276593,
+      "opt_us": 0.7695833119214512,
+      "speedup": 2.7856533466358915,
+      "reduction_pct": 64.1017788086355,
+      "faster_pairs": 12
+    },
+    "parse_http_list": {
+      "base_us": 1.9369874993572012,
+      "opt_us": 0.1480708015151322,
+      "speedup": 13.032909552378193,
+      "reduction_pct": 92.32711624383579,
+      "faster_pairs": 12
+    },
+    "get_params": {
+      "base_us": 43.53126550267916,
+      "opt_us": 33.3947136241477,
+      "speedup": 1.3015692769879779,
+      "reduction_pct": 23.16966774798599,
+      "faster_pairs": 12
+    },
+    "post_json": {
+      "base_us": 38.14943224278977,
+      "opt_us": 34.79345825326163,
+      "speedup": 1.0958638304270039,
+      "reduction_pct": 8.74778670171552,
+      "faster_pairs": 12
+    }
+  },
+  "pairs_us": [
+    {
+      "base": {
+        "quote_from_bytes": 0.4085424999357201,
+        "unquote_to_bytes": 0.5423833252280019,
+        "quote_plus": 0.582392366292576,
+        "unquote_plus": 0.8677028003148735,
+        "urlencode": 3.0182604144404954,
+        "parse_qsl": 2.4539791726662465,
+        "parse_qs": 2.745590163006758,
+        "urlsplit_miss": 1.1821694672107697,
+        "urlsplit_hit": 0.05054847337305546,
+        "urljoin": 2.1182083801249973,
+        "parse_http_list": 1.8457208992913365,
+        "get_params": 43.447979260236025,
+        "post_json": 38.02452074887697
+      },
+      "opt": {
+        "quote_from_bytes": 0.04805478994967416,
+        "unquote_to_bytes": 0.04567500000121072,
+        "quote_plus": 0.056977083052818976,
+        "unquote_plus": 0.07016666543980439,
+        "urlencode": 0.3369201682896043,
+        "parse_qsl": 0.3121666668448597,
+        "parse_qs": 0.34265283223552007,
+        "urlsplit_miss": 0.529916665982455,
+        "urlsplit_hit": 0.049088470016916595,
+        "urljoin": 0.7713906234130263,
+        "parse_http_list": 0.14452500035986304,
+        "get_params": 33.592916748602875,
+        "post_json": 34.858010258176364
+      }
+    },
+    {
+      "opt": {
+        "parse_http_list": 0.1435625017620623,
+        "urljoin": 0.7677760004298761,
+        "urlsplit_hit": 0.05132555321324617,
+        "urlsplit_miss": 0.5308888658570746,
+        "parse_qs": 0.34195133290874463,
+        "parse_qsl": 0.3022916692619522,
+        "urlencode": 0.3315555853381132,
+        "unquote_plus": 0.0669361324980855,
+        "quote_plus": 0.05963265042131146,
+        "unquote_to_bytes": 0.04692602378781885,
+        "quote_from_bytes": 0.05197708494961262,
+        "post_json": 34.55933324585203,
+        "get_params": 32.81214575690683
+      },
+      "base": {
+        "parse_http_list": 1.9490999984554946,
+        "urljoin": 2.1494478787644766,
+        "urlsplit_hit": 0.04664653000266602,
+        "urlsplit_miss": 1.2299750000238419,
+        "parse_qs": 2.787722167947019,
+        "parse_qsl": 2.4942638313708207,
+        "urlencode": 3.0979895818745717,
+        "unquote_plus": 0.8987971969569722,
+        "quote_plus": 0.5777465334782997,
+        "unquote_to_bytes": 0.5505635490408167,
+        "quote_from_bytes": 0.4083314599120058,
+        "post_json": 38.48796876263805,
+        "get_params": 43.539687496377155
+      }
+    },
+    {
+      "base": {
+        "parse_http_list": 1.8309124978259206,
+        "urljoin": 2.1478386261151172,
+        "urlsplit_hit": 0.047028333453151085,
+        "urlsplit_miss": 1.2115416660284002,
+        "parse_qs": 2.7359098312444985,
+        "parse_qsl": 2.5202500013013682,
+        "urlencode": 3.0541527521563694,
+        "unquote_plus": 0.8568583327966431,
+        "quote_plus": 0.5810319339313234,
+        "unquote_to_bytes": 0.5451875011203811,
+        "quote_from_bytes": 0.41616625007009134,
+        "post_json": 37.612354251905344,
+        "get_params": 43.75369798799511
+      },
+      "opt": {
+        "parse_http_list": 0.1476000004913658,
+        "urljoin": 0.7956249974085949,
+        "urlsplit_hit": 0.049548750005972884,
+        "urlsplit_miss": 0.5229527324748536,
+        "parse_qs": 0.34338183468207717,
+        "parse_qsl": 0.2994513391361882,
+        "urlencode": 0.340118000167422,
+        "unquote_plus": 0.07339726823071639,
+        "quote_plus": 0.057135416621652745,
+        "unquote_to_bytes": 0.04640625120373443,
+        "quote_from_bytes": 0.052224374958314,
+        "post_json": 35.042604242335074,
+        "get_params": 33.3030522451736
+      }
+    },
+    {
+      "opt": {
+        "quote_from_bytes": 0.04883354005869478,
+        "unquote_to_bytes": 0.04696355026680976,
+        "quote_plus": 0.05996945061876128,
+        "unquote_plus": 0.07405833651622136,
+        "urlencode": 0.3272499986148129,
+        "parse_qsl": 0.31380549383660156,
+        "parse_qs": 0.3405833364619563,
+        "urlsplit_miss": 0.5374500023511549,
+        "urlsplit_hit": 0.04877277669341614,
+        "urljoin": 0.8018541266210377,
+        "parse_http_list": 0.15091249952092767,
+        "get_params": 33.49993748997804,
+        "post_json": 35.22554173832759
+      },
+      "base": {
+        "quote_from_bytes": 0.40359417005674914,
+        "unquote_to_bytes": 0.5511041745194234,
+        "quote_plus": 0.5855284834979102,
+        "unquote_plus": 0.8938916687232753,
+        "urlencode": 3.0365416653997577,
+        "parse_qsl": 2.6611388311721385,
+        "parse_qs": 3.32511099986732,
+        "urlsplit_miss": 1.3966833318894107,
+        "urlsplit_hit": 0.06243486326032629,
+        "urljoin": 2.270760371175129,
+        "parse_http_list": 1.9219041976612061,
+        "get_params": 43.707177246687934,
+        "post_json": 38.590406242292374
+      }
+    },
+    {
+      "base": {
+        "quote_from_bytes": 0.41098166489973664,
+        "unquote_to_bytes": 0.5553218739805743,
+        "quote_plus": 0.5990673671476543,
+        "unquote_plus": 0.8957194668861727,
+        "urlencode": 3.0496075827007494,
+        "parse_qsl": 2.580090338597074,
+        "parse_qs": 2.823375000540788,
+        "urlsplit_miss": 1.2295361336631079,
+        "urlsplit_hit": 0.048588609982592366,
+        "urljoin": 2.1826249940204434,
+        "parse_http_list": 1.9509500009007752,
+        "get_params": 44.876552259665914,
+        "post_json": 38.273041747743264
+      },
+      "opt": {
+        "quote_from_bytes": 0.04917521000606939,
+        "unquote_to_bytes": 0.046626050607301295,
+        "quote_plus": 0.061061116866767406,
+        "unquote_plus": 0.07246113382279873,
+        "urlencode": 0.3255208333333333,
+        "parse_qsl": 0.3018054994754493,
+        "parse_qs": 0.333569497646143,
+        "urlsplit_miss": 0.5247666655729214,
+        "urlsplit_hit": 0.04664360991834352,
+        "urljoin": 0.7722812515567057,
+        "parse_http_list": 0.1463416963815689,
+        "get_params": 33.60255225561559,
+        "post_json": 34.91414575546514
+      }
+    },
+    {
+      "opt": {
+        "parse_http_list": 0.1504999992903322,
+        "urljoin": 0.7966666235006414,
+        "urlsplit_hit": 0.047632776744042836,
+        "urlsplit_miss": 0.5183888676886758,
+        "parse_qs": 0.33947233653937775,
+        "parse_qsl": 0.3055139968637377,
+        "urlencode": 0.32972566744623083,
+        "unquote_plus": 0.07886666959772508,
+        "quote_plus": 0.06194305024109781,
+        "unquote_to_bytes": 0.04460105119505897,
+        "quote_from_bytes": 0.04901145992334932,
+        "post_json": 36.99487500125542,
+        "get_params": 33.980812499066815
+      },
+      "base": {
+        "parse_http_list": 1.9713749992661178,
+        "urljoin": 2.1808646197314374,
+        "urlsplit_hit": 0.0468836099995921,
+        "urlsplit_miss": 1.2125778011977673,
+        "parse_qs": 2.7874999990065894,
+        "parse_qsl": 2.4636736682926617,
+        "urlencode": 3.1338471696168804,
+        "unquote_plus": 0.8687638638851544,
+        "quote_plus": 0.5894784660389026,
+        "unquote_to_bytes": 0.5485666493768804,
+        "quote_from_bytes": 0.4167802049778402,
+        "post_json": 38.158708237460814,
+        "get_params": 43.94040624902118
+      }
+    },
+    {
+      "base": {
+        "parse_http_list": 1.9248750002589077,
+        "urljoin": 2.2182708780746907,
+        "urlsplit_hit": 0.05128860997501761,
+        "urlsplit_miss": 1.3523305339428286,
+        "parse_qs": 2.7464236676072082,
+        "parse_qsl": 2.474256994901225,
+        "urlencode": 3.0539062524136775,
+        "unquote_plus": 0.8856333326548338,
+        "quote_plus": 0.5882270828199884,
+        "unquote_to_bytes": 0.5499729246366769,
+        "quote_from_bytes": 0.39971458521904424,
+        "post_json": 38.13583325245418,
+        "get_params": 43.49421875667758
+      },
+      "opt": {
+        "parse_http_list": 0.14488750020973384,
+        "urljoin": 0.7601302495459095,
+        "urlsplit_hit": 0.0483201399523144,
+        "urlsplit_miss": 0.5257750007634362,
+        "parse_qs": 0.33861099897573393,
+        "parse_qsl": 0.2963818357481311,
+        "urlencode": 0.3434791675924013,
+        "unquote_plus": 0.07107779771710436,
+        "quote_plus": 0.0586819495462502,
+        "unquote_to_bytes": 0.04575312486849725,
+        "quote_from_bytes": 0.0495375000173226,
+        "post_json": 34.6398749970831,
+        "get_params": 33.24975000577979
+      }
+    },
+    {
+      "opt": {
+        "quote_from_bytes": 0.051978540141135454,
+        "unquote_to_bytes": 0.04771980020450428,
+        "quote_plus": 0.05724583364402255,
+        "unquote_plus": 0.07878059986978769,
+        "urlencode": 0.329270832783853,
+        "parse_qsl": 0.3069236602944632,
+        "parse_qs": 0.35572917355845374,
+        "urlsplit_miss": 0.5404583333681027,
+        "urlsplit_hit": 0.047202083320977785,
+        "urljoin": 0.7475886304746382,
+        "parse_http_list": 0.1485416025388986,
+        "get_params": 33.52901049947832,
+        "post_json": 34.652271002414636
+      },
+      "base": {
+        "quote_from_bytes": 0.40149166976334527,
+        "unquote_to_bytes": 0.5402781258453615,
+        "quote_plus": 0.5745923505552734,
+        "unquote_plus": 0.8897889327878753,
+        "urlencode": 3.0345138317594924,
+        "parse_qsl": 2.4703193339519203,
+        "parse_qs": 2.737736164514596,
+        "urlsplit_miss": 1.2370333347159128,
+        "urlsplit_hit": 0.05188402661588043,
+        "urljoin": 2.116067749739159,
+        "parse_http_list": 1.9166541984304786,
+        "get_params": 43.53605200594757,
+        "post_json": 38.30166650004685
+      }
+    },
+    {
+      "base": {
+        "quote_from_bytes": 0.40339125000173226,
+        "unquote_to_bytes": 0.5753656252636574,
+        "quote_plus": 0.5933430501803135,
+        "unquote_plus": 0.8691416665290793,
+        "urlencode": 3.0556701676687226,
+        "parse_qsl": 2.4890000058803707,
+        "parse_qs": 2.738458337262273,
+        "urlsplit_miss": 1.18425553276514,
+        "urlsplit_hit": 0.046818333212286234,
+        "urljoin": 2.1264166207402013,
+        "parse_http_list": 1.973891700617969,
+        "get_params": 43.526478999410756,
+        "post_json": 37.49223949853331
+      },
+      "opt": {
+        "quote_from_bytes": 0.047728545032441616,
+        "unquote_to_bytes": 0.04870729899266735,
+        "quote_plus": 0.0578597168593357,
+        "unquote_plus": 0.0858027992459635,
+        "urlencode": 0.34485766567134607,
+        "parse_qsl": 0.3242223271323989,
+        "parse_qs": 0.3601943317335099,
+        "urlsplit_miss": 0.5388444638811052,
+        "urlsplit_hit": 0.047359446568104126,
+        "urljoin": 0.7666197489015758,
+        "parse_http_list": 0.15221670037135482,
+        "get_params": 33.2065207476262,
+        "post_json": 34.7289062483469
+      }
+    },
+    {
+      "opt": {
+        "parse_http_list": 0.1467042020522058,
+        "urljoin": 0.7902031284174882,
+        "urlsplit_hit": 0.04946222334789733,
+        "urlsplit_miss": 0.5469111337636908,
+        "parse_qs": 0.3562568357059111,
+        "parse_qsl": 0.31316666475807625,
+        "urlencode": 0.333951335051097,
+        "unquote_plus": 0.07110273387903969,
+        "quote_plus": 0.05771944997832179,
+        "unquote_to_bytes": 0.046190625289455056,
+        "quote_from_bytes": 0.0499610451515764,
+        "post_json": 34.4070417486364,
+        "get_params": 33.48637500312179
+      },
+      "base": {
+        "parse_http_list": 1.9651666982099414,
+        "urljoin": 2.114609371346887,
+        "urlsplit_hit": 0.04646471992600709,
+        "urlsplit_miss": 1.194524997845292,
+        "parse_qs": 2.7809096694303057,
+        "parse_qsl": 2.4804721664016447,
+        "urlencode": 3.0868575850035995,
+        "unquote_plus": 0.8873583360885581,
+        "quote_plus": 0.5819256999529898,
+        "unquote_to_bytes": 0.5444333248306066,
+        "quote_from_bytes": 0.40813708503264934,
+        "post_json": 38.14015624811873,
+        "get_params": 43.15273951215204
+      }
+    },
+    {
+      "base": {
+        "parse_http_list": 1.9893958000466228,
+        "urljoin": 2.12386975181289,
+        "urlsplit_hit": 0.045942500000819564,
+        "urlsplit_miss": 1.1898000026121736,
+        "parse_qs": 2.785500003180156,
+        "parse_qsl": 2.522374998079613,
+        "urlencode": 3.061343750838811,
+        "unquote_plus": 0.8616027344639102,
+        "quote_plus": 0.5804013829523077,
+        "unquote_to_bytes": 0.5428677002782933,
+        "quote_from_bytes": 0.4101358348270878,
+        "post_json": 38.18253125064075,
+        "get_params": 42.7534479968017
+      },
+      "opt": {
+        "parse_http_list": 0.1487292000092566,
+        "urljoin": 0.7591613757540472,
+        "urlsplit_hit": 0.047529583292392395,
+        "urlsplit_miss": 0.5321583322559794,
+        "parse_qs": 0.330729167520379,
+        "parse_qsl": 0.30000000454795855,
+        "urlencode": 0.3357291667877386,
+        "unquote_plus": 0.0725083324747781,
+        "quote_plus": 0.058060416874165334,
+        "unquote_to_bytes": 0.045347925333771855,
+        "quote_from_bytes": 0.051306249806657434,
+        "post_json": 36.101833247812465,
+        "get_params": 33.11051049968228
+      }
+    },
+    {
+      "opt": {
+        "quote_from_bytes": 0.05001583485864103,
+        "unquote_to_bytes": 0.04937292542308569,
+        "quote_plus": 0.059613899793475866,
+        "unquote_plus": 0.07628886960446835,
+        "urlencode": 0.3364895819686353,
+        "parse_qsl": 0.31395833745288354,
+        "parse_qs": 0.34547215909697115,
+        "urlsplit_miss": 0.5439916664424042,
+        "urlsplit_hit": 0.04912472330033779,
+        "urljoin": 0.7627238737768494,
+        "parse_http_list": 0.15421670395880938,
+        "get_params": 33.27264575636946,
+        "post_json": 34.371020752587356
+      },
+      "base": {
+        "quote_from_bytes": 0.4025789600564167,
+        "unquote_to_bytes": 0.5309020998538472,
+        "quote_plus": 0.5776465162246799,
+        "unquote_plus": 0.867033334604154,
+        "urlencode": 3.0236597473655515,
+        "parse_qsl": 2.4650208360981196,
+        "parse_qs": 2.7511598406514772,
+        "urlsplit_miss": 1.2260221992619336,
+        "urlsplit_hit": 0.04747666670785596,
+        "urljoin": 2.070703121717088,
+        "parse_http_list": 1.8081041984260082,
+        "get_params": 43.19491675414611,
+        "post_json": 37.691906254622154
+      }
+    }
+  ]
+}

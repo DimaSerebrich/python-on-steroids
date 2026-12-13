@@ -61,7 +61,7 @@ typedef struct _PyEncoderObject {
     char sort_keys;
     char skipkeys;
     int allow_nan;
-    int (*fast_encode)(PyUnicodeWriter *, PyObject *);
+    int (*fast_encode)(PyUnicodeWriter *, PyObject *, PyObject *);
 } PyEncoderObject;
 
 #define PyEncoderObject_CAST(op)    ((PyEncoderObject *)(op))
@@ -158,6 +158,36 @@ ascii_escape_unichar(Py_UCS4 c, unsigned char *output, Py_ssize_t chars)
     return chars;
 }
 
+/* Skip groups of eight ordinary bytes. Subtracting 0x20 detects
+   controls, and subtracting one after XOR detects quotes and backslashes.
+   A borrow between bytes can only make us stop early. The scalar loop
+   handles the first exceptional group and the tail. */
+static inline Py_ssize_t
+plain_blocks(const Py_UCS1 *p, Py_ssize_t n, bool ascii_only)
+{
+    const uint64_t ones = UINT64_C(0x0101010101010101);
+    const uint64_t high = ones * 0x80;
+    Py_ssize_t i = 0;
+    while (n - i >= 8) {
+        uint64_t word;
+        memcpy(&word, p + i, sizeof(word));
+        uint64_t quote = word ^ (ones * '"');
+        uint64_t slash = word ^ (ones * '\\');
+        uint64_t special = ((word - ones * 0x20) & ~word) |
+                           ((quote - ones) & ~quote) |
+                           ((slash - ones) & ~slash);
+        if (ascii_only) {
+            /* ensure_ascii also escapes DEL and all non-ASCII bytes. */
+            special |= word | (word + ones);
+        }
+        if (special & high) {
+            break;
+        }
+        i += 8;
+    }
+    return i;
+}
+
 static Py_ssize_t
 ascii_escape_size(const void *input, int kind, Py_ssize_t input_chars)
 {
@@ -165,7 +195,8 @@ ascii_escape_size(const void *input, int kind, Py_ssize_t input_chars)
     Py_ssize_t output_size;
 
     /* Compute the output size */
-    for (i = 0, output_size = 2; i < input_chars; i++) {
+    i = kind == PyUnicode_1BYTE_KIND ? plain_blocks(input, input_chars, true) : 0;
+    for (output_size = 2 + i; i < input_chars; i++) {
         Py_UCS4 c = PyUnicode_READ(kind, input, i);
         Py_ssize_t d;
         if (S_CHAR(c)) {
@@ -203,6 +234,13 @@ ascii_escape_unicode_and_size(const void *input, int kind, Py_ssize_t input_char
         return NULL;
     }
     output = PyUnicode_1BYTE_DATA(rval);
+    if (output_size == input_chars + 2) {
+        assert(kind == PyUnicode_1BYTE_KIND);
+        output[0] = '"';
+        memcpy(output + 1, input, input_chars);
+        output[input_chars + 1] = '"';
+        return rval;
+    }
     chars = 0;
     output[chars++] = '"';
     for (i = 0; i < input_chars; i++) {
@@ -237,8 +275,49 @@ ascii_escape_unicode(PyObject *pystr)
     return ascii_escape_unicode_and_size(input, kind, input_chars, output_size);
 }
 
+/* Reserve space for both quotes and the optional key separator together.
+   Read the original string data even for subclasses overriding __str__. */
 static int
-write_escaped_ascii(PyUnicodeWriter *writer, PyObject *pystr)
+write_plain_string(PyUnicodeWriter *writer, PyObject *str, PyObject *suffix)
+{
+    _PyUnicodeWriter *w = (_PyUnicodeWriter *)writer;
+    Py_ssize_t len = PyUnicode_GET_LENGTH(str);
+    Py_ssize_t extra = suffix ? PyUnicode_GET_LENGTH(suffix) : 0;
+    if (extra > PY_SSIZE_T_MAX - len - 2) {
+        PyErr_NoMemory();
+        return -1;
+    }
+    Py_UCS4 maxchar = PyUnicode_MAX_CHAR_VALUE(str);
+    if (suffix) {
+        maxchar = Py_MAX(maxchar, PyUnicode_MAX_CHAR_VALUE(suffix));
+    }
+    if (_PyUnicodeWriter_Prepare(w, len + extra + 2, maxchar) < 0) {
+        return -1;
+    }
+    PyUnicode_WRITE(w->kind, w->data, w->pos, '"');
+    w->pos++;
+    PyObject *parts[] = {str, suffix};
+    for (int i = 0; i < (suffix ? 2 : 1); i++) {
+        PyObject *part = parts[i];
+        Py_ssize_t n = PyUnicode_GET_LENGTH(part);
+        if (w->kind == PyUnicode_KIND(part)) {
+            memcpy((char *)w->data + w->pos * w->kind, PyUnicode_DATA(part),
+                   n * w->kind);
+            w->pos += n;
+        }
+        else if (_PyUnicodeWriter_WriteStr(w, part) < 0) {
+            return -1;
+        }
+        if (i == 0) {
+            PyUnicode_WRITE(w->kind, w->data, w->pos, '"');
+            w->pos++;
+        }
+    }
+    return 0;
+}
+
+static int
+write_escaped_ascii(PyUnicodeWriter *writer, PyObject *pystr, PyObject *suffix)
 {
     Py_ssize_t input_chars;
     const void *input;
@@ -254,17 +333,7 @@ write_escaped_ascii(PyUnicodeWriter *writer, PyObject *pystr)
     }
 
     if (output_size == input_chars + 2) {
-        /* No need to escape anything */
-        if (PyUnicodeWriter_WriteChar(writer, '"') < 0) {
-            return -1;
-        }
-        // gh-148241: Avoid PyUnicodeWriter_WriteStr() which calls str(obj)
-        // on str subclasses
-        assert(PyUnicode_IS_ASCII(pystr));
-        if (PyUnicodeWriter_WriteASCII(writer, input, input_chars) < 0) {
-            return -1;
-        }
-        return PyUnicodeWriter_WriteChar(writer, '"');
+        return write_plain_string(writer, pystr, suffix);
     }
 
     PyObject *rval = ascii_escape_unicode_and_size(input, kind, input_chars, output_size);
@@ -272,7 +341,10 @@ write_escaped_ascii(PyUnicodeWriter *writer, PyObject *pystr)
         return -1;
     }
 
-    return _steal_accumulate(writer, rval);
+    if (_steal_accumulate(writer, rval) < 0) {
+        return -1;
+    }
+    return suffix ? _PyUnicodeWriter_WriteStr((_PyUnicodeWriter *)writer, suffix) : 0;
 }
 
 static Py_ssize_t
@@ -282,7 +354,8 @@ escape_size(const void *input, int kind, Py_ssize_t input_chars)
     Py_ssize_t output_size;
 
     /* Compute the output size */
-    for (i = 0, output_size = 2; i < input_chars; i++) {
+    i = kind == PyUnicode_1BYTE_KIND ? plain_blocks(input, input_chars, false) : 0;
+    for (output_size = 2 + i; i < input_chars; i++) {
         Py_UCS4 c = PyUnicode_READ(kind, input, i);
         Py_ssize_t d;
         switch (c) {
@@ -318,6 +391,13 @@ escape_unicode_and_size(const void *input, int kind, Py_UCS4 maxchar, Py_ssize_t
         return NULL;
 
     kind = PyUnicode_KIND(rval);
+    if (output_size == input_chars + 2) {
+        void *data = PyUnicode_DATA(rval);
+        PyUnicode_WRITE(kind, data, 0, '"');
+        memcpy((char *)data + kind, input, input_chars * kind);
+        PyUnicode_WRITE(kind, data, input_chars + 1, '"');
+        return rval;
+    }
 
 #define ENCODE_OUTPUT do { \
         chars = 0; \
@@ -385,7 +465,7 @@ escape_unicode(PyObject *pystr)
 }
 
 static int
-write_escaped_unicode(PyUnicodeWriter *writer, PyObject *pystr)
+write_escaped_unicode(PyUnicodeWriter *writer, PyObject *pystr, PyObject *suffix)
 {
     Py_ssize_t input_chars = PyUnicode_GET_LENGTH(pystr);
     const void *input = PyUnicode_DATA(pystr);
@@ -398,16 +478,7 @@ write_escaped_unicode(PyUnicodeWriter *writer, PyObject *pystr)
     }
 
     if (output_size == input_chars + 2) {
-        /* No need to escape anything */
-        if (PyUnicodeWriter_WriteChar(writer, '"') < 0) {
-            return -1;
-        }
-        // gh-148241: Avoid PyUnicodeWriter_WriteStr() which calls str(obj)
-        // on str subclasses
-        if (_PyUnicodeWriter_WriteStr((_PyUnicodeWriter*)writer, pystr) < 0) {
-            return -1;
-        }
-        return PyUnicodeWriter_WriteChar(writer, '"');
+        return write_plain_string(writer, pystr, suffix);
     }
 
     PyObject *rval = escape_unicode_and_size(input, kind, maxchar, input_chars, output_size);
@@ -415,7 +486,10 @@ write_escaped_unicode(PyUnicodeWriter *writer, PyObject *pystr)
         return -1;
     }
 
-    return _steal_accumulate(writer, rval);
+    if (_steal_accumulate(writer, rval) < 0) {
+        return -1;
+    }
+    return suffix ? _PyUnicodeWriter_WriteStr((_PyUnicodeWriter *)writer, suffix) : 0;
 }
 
 static void
@@ -501,7 +575,11 @@ scanstring_unicode(PyObject *pystr, Py_ssize_t end, int strict, Py_ssize_t *next
         {
             // Use tight scope variable to help register allocation.
             Py_UCS4 d = 0;
-            for (next = end; next < len; next++) {
+            next = end;
+            if (kind == PyUnicode_1BYTE_KIND) {
+                next += plain_blocks((const Py_UCS1 *)buf + end, len - end, false);
+            }
+            for (; next < len; next++) {
                 d = PyUnicode_READ(kind, buf, next);
                 if (d == '"' || d == '\\') {
                     break;
@@ -521,7 +599,7 @@ scanstring_unicode(PyObject *pystr, Py_ssize_t end, int strict, Py_ssize_t *next
                 if (ret == NULL) {
                     goto bail;
                 }
-                *next_end_ptr = next + 1;;
+                *next_end_ptr = next + 1;
                 return ret;
             }
         }
@@ -1063,6 +1141,21 @@ _match_number_unicode(PyScannerObject *s, PyObject *pystr, Py_ssize_t start, Py_
     else
         custom_func = NULL;
 
+    /* At most 18 digits always fit in a signed 64-bit integer. The
+       scanner has already validated the sign and all decimal digits. */
+    if (!custom_func && !is_float) {
+        int negative = PyUnicode_READ(kind, str, start) == '-';
+        Py_ssize_t digits = start + negative;
+        if (idx - digits <= 18) {
+            int64_t value = 0;
+            for (Py_ssize_t i = digits; i < idx; i++) {
+                value = value * 10 + (PyUnicode_READ(kind, str, i) - '0');
+            }
+            *next_idx_ptr = idx;
+            return PyLong_FromLongLong(negative ? -value : value);
+        }
+    }
+
     if (custom_func) {
         /* copy the section we determined to be a number */
         numstr = PyUnicode_FromKindAndData(kind,
@@ -1540,7 +1633,7 @@ encoder_write_string(PyEncoderObject *s, PyUnicodeWriter *writer, PyObject *obj)
     PyObject *encoded;
 
     if (s->fast_encode) {
-        return s->fast_encode(writer, obj);
+        return s->fast_encode(writer, obj, NULL);
     }
     encoded = PyObject_CallOneArg(s->encoder, obj);
     if (encoded == NULL) {
@@ -1723,14 +1816,18 @@ encoder_encode_key_value(PyEncoderObject *s, PyUnicodeWriter *writer, bool *firs
         }
     }
 
-    rv = encoder_write_string(s, writer, keystr);
-    Py_DECREF(keystr);
-
-    if (rv < 0) {
-        return -1;
+    if (s->fast_encode) {
+        rv = s->fast_encode(writer, keystr, s->key_separator);
     }
-    if (_PyUnicodeWriter_WriteStr((_PyUnicodeWriter*)writer,
-                                  s->key_separator) < 0) {
+    else {
+        rv = encoder_write_string(s, writer, keystr);
+        if (rv == 0) {
+            rv = _PyUnicodeWriter_WriteStr((_PyUnicodeWriter *)writer,
+                                            s->key_separator);
+        }
+    }
+    Py_DECREF(keystr);
+    if (rv < 0) {
         return -1;
     }
     if (encoder_listencode_obj(s, writer, value, indent_level, indent_cache) < 0) {

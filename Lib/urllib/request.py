@@ -105,6 +105,11 @@ from urllib.parse import (
     unquote_to_bytes, urlunparse)
 from urllib.response import addinfourl, addclosehook
 
+try:
+    from _urlparse import parse_http_list as _parse_http_list
+except ImportError:
+    _parse_http_list = None
+
 # check for SSL
 try:
     import ssl  # noqa: F401
@@ -1507,6 +1512,10 @@ def parse_http_list(s):
     middle.  Neither commas nor quotes count if they are escaped.
     Only double-quotes count, not single-quotes.
     """
+    if _parse_http_list is not None:
+        result = _parse_http_list(s)
+        if result is not NotImplemented:
+            return result
     res = []
     part = ''
 
