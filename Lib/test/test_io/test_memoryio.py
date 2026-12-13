@@ -1004,6 +1004,54 @@ class CStringIOTest(PyStringIOTest):
     ioclass = io.StringIO
     UnsupportedOperation = io.UnsupportedOperation
 
+    def test_shared_input_and_partial_reads(self):
+        for unit in ('abc', 'é', 'ї', '🙂', '\udfff'):
+            original = (unit + '\0\n') * 50
+            for initial in (True, False):
+                f = self.ioclass(original if initial else '')
+                if not initial:
+                    f.write(original)
+                    f.seek(0)
+                self.assertEqual(f.read(0), '')
+                self.assertEqual(f.readline(1), original[:1])
+                self.assertEqual(f.read(2), original[1:3])
+                f.seek(0)
+                self.assertEqual(''.join(f), original)
+                snapshot = f.getvalue()
+                f.write('tail')
+                f.seek(1)
+                f.write('X')
+                self.assertEqual(f.getvalue(), original[:1] + 'X' + original[2:] + 'tail')
+                self.assertEqual(snapshot, original)
+                f.__init__(original)
+                f.seek(7)
+                f.truncate(3)
+                self.assertEqual(f.tell(), 7)
+                f.write('!')
+                self.assertEqual(f.getvalue(), original[:3] + '\0' * 4 + '!')
+
+    def test_readline_then_append(self):
+        for value in ('abc', '字', '🙂', 'abc\n'):
+            f = self.ioclass()
+            f.write(value)
+            f.seek(0)
+            line = f.readline()
+            f.write('tail')
+            self.assertEqual(line, value)
+            self.assertEqual(f.getvalue(), value + 'tail')
+
+    def test_restore_translated_input(self):
+        for newline in (None, '', '\n', '\r', '\r\n'):
+            text = 'a\r\nb\nc\r🙂'
+            f = self.ioclass('old')
+            f.__setstate__((text, newline, 2, None))
+            self.assertEqual(f.getvalue(), text)
+            self.assertEqual(f.read(2), text[2:4])
+            f.truncate(0)
+            f.seek(0)
+            f.write('ok')
+            self.assertEqual(f.getvalue(), 'ok')
+
     def test_truncate_size_closes_stream(self):
         stream = self.ioclass()
         stream.write("abc")

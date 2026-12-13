@@ -92,7 +92,11 @@ def b64decode(s, altchars=None, validate=_NOT_SPECIFIED,
 
     https://docs.python.org/3.11/library/binascii.html#binascii.a2b_base64
     """
-    s = _bytes_from_decode_data(s)
+    # binascii accepts exact ASCII strings directly. Other inputs still
+    # need normalization, including subclass hooks and non-ASCII errors.
+    ascii_text = type(s) is str and s.isascii()
+    if type(s) is not bytes and not ascii_text:
+        s = _bytes_from_decode_data(s)
     if validate is _NOT_SPECIFIED:
         validate = ignorechars is not _NOT_SPECIFIED
     badchar = None
@@ -101,6 +105,12 @@ def b64decode(s, altchars=None, validate=_NOT_SPECIFIED,
         if len(altchars) != 2:
             raise ValueError(f'invalid altchars: {altchars!r}')
         if ignorechars is _NOT_SPECIFIED:
+            if type(altchars) is bytes and altchars == b'-_' and _urlsafe_input(s, ascii_text):
+                return binascii.a2b_base64(s, strict_mode=validate, padded=padded,
+                                           alphabet=binascii.URLSAFE_BASE64_ALPHABET,
+                                           canonical=canonical)
+            if ascii_text:
+                s = s.encode('ascii')
             for b in b'+/':
                 if b not in altchars and b in s:
                     badchar = b
@@ -152,6 +162,13 @@ def standard_b64decode(s):
 
 _urlsafe_decode_translation = bytes.maketrans(b'-_', b'+/')
 
+def _urlsafe_input(s, ascii_text):
+    # Mixed alphabets need translation and a warning after decoding.
+    if type(s) is bytes:
+        return 43 not in s and 47 not in s  # '+' and '/'
+    return ascii_text and '+' not in s and '/' not in s
+
+
 def urlsafe_b64encode(s, *, padded=True):
     """Encode bytes using the URL- and filesystem-safe Base64 alphabet.
 
@@ -177,12 +194,14 @@ def urlsafe_b64decode(s, *, padded=False):
 
     The alphabet uses '-' instead of '+' and '_' instead of '/'.
     """
-    s = _bytes_from_decode_data(s)
-    # Decode the URL-safe alphabet directly in binascii. Mixed alphabets
-    # still need translation and a warning after successful decoding.
-    if type(s) is bytes and 43 not in s and 47 not in s:  # '+' and '/'
+    ascii_text = type(s) is str and s.isascii()
+    if type(s) is not bytes and not ascii_text:
+        s = _bytes_from_decode_data(s)
+    if _urlsafe_input(s, ascii_text):
         return binascii.a2b_base64(s, strict_mode=False, padded=padded,
                                    alphabet=binascii.URLSAFE_BASE64_ALPHABET)
+    if ascii_text:
+        s = s.encode('ascii')
     badchar = None
     for b in b'+/':
         if b in s:

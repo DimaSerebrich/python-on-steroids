@@ -154,9 +154,36 @@ shrink_writer(stringio *self)
     return 0;
 }
 
+/* Share an exact string until the next write. Disabling overallocation
+   on an empty writer makes the first write use copy-on-write. */
+static PyUnicodeWriter *
+writer_from_string(PyObject *text)
+{
+    PyUnicodeWriter *writer = PyUnicodeWriter_Create(0);
+    if (writer == NULL) {
+        return NULL;
+    }
+    if (text != NULL) {
+        assert(PyUnicode_CheckExact(text));
+        ((_PyUnicodeWriter *)writer)->overallocate = 0;
+        int rc = PyUnicodeWriter_WriteStr(writer, text);
+        ((_PyUnicodeWriter *)writer)->overallocate = 1;
+        if (rc < 0) {
+            PyUnicodeWriter_Discard(writer);
+            return NULL;
+        }
+    }
+    return writer;
+}
+
 static PyObject *
 make_intermediate(stringio *self)
 {
+    _PyUnicodeWriter *current = (_PyUnicodeWriter *)self->writer;
+    if (current->readonly) {
+        return Py_NewRef(current->buffer);
+    }
+
     /* Create the new writer and shrink the old one first: if this fails,
        the object keeps its contents. */
     PyUnicodeWriter *writer = PyUnicodeWriter_Create(0);
@@ -384,6 +411,10 @@ _io_StringIO_read_impl(stringio *self, Py_ssize_t size)
             size = 0;
     }
 
+    if (size == 0) {
+        return Py_GetConstant(Py_CONSTANT_EMPTY_STR);
+    }
+
     /* Optimization for seek(0); read() */
     if (self->state == STATE_ACCUMULATING && self->pos == 0 && size == n) {
         PyObject *result = make_intermediate(self);
@@ -393,7 +424,16 @@ _io_StringIO_read_impl(stringio *self, Py_ssize_t size)
         return result;
     }
 
-    ENSURE_REALIZED(self);
+    if (self->state == STATE_ACCUMULATING) {
+        _PyUnicodeWriter *writer = (_PyUnicodeWriter *)self->writer;
+        /* A partial slice cannot expose the writer's mutable buffer. */
+        PyObject *result = PyUnicode_Substring(writer->buffer, self->pos,
+                                               self->pos + size);
+        if (result != NULL) {
+            self->pos += size;
+        }
+        return result;
+    }
     output = self->buf + self->pos;
     self->pos += size;
     return PyUnicode_FromKindAndData(PyUnicode_4BYTE_KIND, output, size);
@@ -410,10 +450,46 @@ _stringio_readline(stringio *self, Py_ssize_t limit)
     if (self->pos >= self->string_size)
         return Py_GetConstant(Py_CONSTANT_EMPTY_STR);
 
-    start = self->buf + self->pos;
     if (limit < 0 || limit > self->string_size - self->pos)
         limit = self->string_size - self->pos;
 
+    if (self->state == STATE_ACCUMULATING &&
+        (self->readtranslate || (!self->readuniversal && !self->writenl))) {
+        /* The newline is a single LF. Search within the written part
+           only, since the Unicode writer may have spare capacity. */
+        _PyUnicodeWriter *writer = (_PyUnicodeWriter *)self->writer;
+        PyObject *text = writer->buffer;
+        if (PyUnicode_IS_ASCII(text)) {
+            const char *data = (const char *)PyUnicode_1BYTE_DATA(text) + self->pos;
+            const char *end = memchr(data, '\n', limit);
+            Py_ssize_t size = end ? end - data + 1 : limit;
+            PyObject *line = _PyUnicode_FromASCII(data, size);
+            if (line != NULL) {
+                self->pos += size;
+            }
+            return line;
+        }
+        Py_ssize_t stop = self->pos + limit;
+        Py_ssize_t nl = PyUnicode_FindChar(text, '\n', self->pos, stop, 1);
+        if (nl >= 0) {
+            stop = nl + 1;
+        }
+        /* Never expose the mutable writer buffer, even for a whole line. */
+        PyObject *line;
+        if (!writer->readonly && self->pos == 0 && stop == self->string_size) {
+            line = make_intermediate(self);
+        }
+        else {
+            line = PyUnicode_Substring(text, self->pos, stop);
+        }
+        if (line != NULL) {
+            self->pos = stop;
+        }
+        return line;
+    }
+
+    ENSURE_REALIZED(self);
+    start = self->buf + self->pos;
     end = start + limit;
     old_char = *end;
     *end = '\0';
@@ -446,20 +522,18 @@ _io_StringIO_readline_impl(stringio *self, Py_ssize_t size)
 {
     CHECK_INITIALIZED(self);
     CHECK_CLOSED(self);
-    ENSURE_REALIZED(self);
 
     return _stringio_readline(self, size);
 }
 
 static PyObject *
-stringio_iternext(PyObject *op)
+stringio_iternext_lock_held(PyObject *op)
 {
     PyObject *line;
     stringio *self = stringio_CAST(op);
 
     CHECK_INITIALIZED(self);
     CHECK_CLOSED(self);
-    ENSURE_REALIZED(self);
 
     if (Py_IS_TYPE(self, self->module_state->PyStringIO_Type)) {
         /* Skip method call overhead for speed */
@@ -486,6 +560,16 @@ stringio_iternext(PyObject *op)
         return NULL;
     }
 
+    return line;
+}
+
+static PyObject *
+stringio_iternext(PyObject *op)
+{
+    PyObject *line;
+    Py_BEGIN_CRITICAL_SECTION(op);
+    line = stringio_iternext_lock_held(op);
+    Py_END_CRITICAL_SECTION();
     return line;
 }
 
@@ -529,9 +613,24 @@ _io_StringIO_truncate_impl(stringio *self, PyObject *pos)
     }
 
     if (size < self->string_size) {
-        ENSURE_REALIZED(self);
-        if (resize_buffer(self, size) < 0)
+        if (self->state == STATE_ACCUMULATING) {
+            /* Keep only the prefix, without expanding the original to UCS4. */
+            PyObject *text = ((_PyUnicodeWriter *)self->writer)->buffer;
+            PyObject *prefix = PyUnicode_Substring(text, 0, size);
+            if (prefix == NULL) {
+                return NULL;
+            }
+            PyUnicodeWriter *writer = writer_from_string(prefix);
+            Py_DECREF(prefix);
+            if (writer == NULL) {
+                return NULL;
+            }
+            PyUnicodeWriter_Discard(self->writer);
+            self->writer = writer;
+        }
+        else if (resize_buffer(self, size) < 0) {
             return NULL;
+        }
         self->string_size = size;
     }
 
@@ -718,6 +817,7 @@ stringio_new(PyTypeObject *type, PyObject *args, PyObject *kwds)
 }
 
 /*[clinic input]
+@critical_section
 _io.StringIO.__init__
     initial_value as value: object(c_default="NULL") = ''
     newline as newline_obj: object(c_default="NULL") = '\n'
@@ -731,7 +831,7 @@ argument is like the one of TextIOWrapper's constructor.
 static int
 _io_StringIO___init___impl(stringio *self, PyObject *value,
                            PyObject *newline_obj)
-/*[clinic end generated code: output=a421ea023b22ef4e input=cee2d9181b2577a3]*/
+/*[clinic end generated code: output=a421ea023b22ef4e input=c0801756fb3afd7c]*/
 {
     const char *newline = "\n";
     Py_ssize_t value_len;
@@ -805,32 +905,28 @@ _io_StringIO___init___impl(stringio *self, PyObject *value,
             return -1;
     }
 
-    /* Now everything is set up, resize buffer to size of initial value,
-       and copy it */
     self->string_size = 0;
-    if (value && value != Py_None)
-        value_len = PyUnicode_GetLength(value);
-    else
-        value_len = 0;
-    if (value_len > 0) {
-        /* This is a heuristic, for newline translation might change
-           the string length. */
-        if (resize_buffer(self, 0) < 0)
-            return -1;
+    value_len = value && value != Py_None ? PyUnicode_GET_LENGTH(value) : 0;
+    if (resize_buffer(self, 0) < 0) {
+        return -1;
+    }
+    /* A tiny UCS4 buffer costs less than a writer. Keep newline
+       translation and subclass handling in write_str as well. */
+    if (value_len > 0 &&
+        ((size_t)value_len < sizeof(_PyUnicodeWriter) / sizeof(Py_UCS4) ||
+         self->readuniversal || self->writenl || !PyUnicode_CheckExact(value))) {
         self->state = STATE_REALIZED;
         self->pos = 0;
         if (write_str(self, value) < 0)
             return -1;
     }
     else {
-        /* Empty stringio object, we can start by accumulating */
-        if (resize_buffer(self, 0) < 0)
-            return -1;
-        self->writer = PyUnicodeWriter_Create(0);
+        self->writer = writer_from_string(value_len ? value : NULL);
         if (self->writer == NULL) {
             return -1;
         }
         self->state = STATE_ACCUMULATING;
+        self->string_size = value_len;
     }
     self->pos = 0;
     self->module_state = module_state;
@@ -975,32 +1071,18 @@ _io_StringIO___setstate___impl(stringio *self, PyObject *state)
     }
     Py_DECREF(initarg);
 
-    /* Restore the buffer state. Even if __init__ did initialize the buffer,
-       we have to initialize it again since __init__ may translate the
-       newlines in the initial_value string. We clearly do not want that
-       because the string value in the state tuple has already been translated
-       once by __init__. So we do not take any chance and replace object's
-       buffer completely. */
-    {
+    /* Restore the exact contents if __init__ could have translated
+       newlines. A shared initial string already has the original data. */
+    if (self->state == STATE_REALIZED) {
         PyObject *item = PyTuple_GET_ITEM(state, 0);
-        if (PyUnicode_Check(item)) {
-            Py_UCS4 *buf = PyUnicode_AsUCS4Copy(item);
-            if (buf == NULL)
-                return NULL;
-            Py_ssize_t bufsize = PyUnicode_GET_LENGTH(item);
-
-            if (resize_buffer(self, bufsize) < 0) {
-                PyMem_Free(buf);
-                return NULL;
-            }
-            memcpy(self->buf, buf, bufsize * sizeof(Py_UCS4));
-            PyMem_Free(buf);
-            self->string_size = bufsize;
+        Py_ssize_t size = PyUnicode_GET_LENGTH(item);
+        if (resize_buffer(self, size) < 0) {
+            return NULL;
         }
-        else {
-            assert(item == Py_None);
-            self->string_size = 0;
+        if (!PyUnicode_AsUCS4(item, self->buf, size, 0)) {
+            return NULL;
         }
+        self->string_size = size;
     }
 
     /* Set carefully the position value. Alternatively, we could use the seek

@@ -1,0 +1,410 @@
+{
+  "identity": null,
+  "scale": 1,
+  "summary": {
+    "csv": {
+      "before": {
+        "base": 23855104,
+        "opt": 23904256
+      },
+      "held": {
+        "base": 30769152,
+        "opt": 24150016
+      },
+      "after_gc": {
+        "base": 30769152,
+        "opt": 24150016
+      },
+      "peak": {
+        "base": 30720000,
+        "opt": 24215552,
+        "change_pct": -21.04700854700855
+      },
+      "peak_before": {
+        "base": 24166400,
+        "opt": 24215552
+      }
+    },
+    "json": {
+      "before": {
+        "base": 32276480,
+        "opt": 32620544
+      },
+      "held": {
+        "base": 51216384,
+        "opt": 42090496
+      },
+      "after_gc": {
+        "base": 51216384,
+        "opt": 42090496
+      },
+      "peak": {
+        "base": 51232768,
+        "opt": 42106880,
+        "change_pct": -18.164496665608134
+      },
+      "peak_before": {
+        "base": 32276480,
+        "opt": 32620544
+      }
+    },
+    "stringio": {
+      "before": {
+        "base": 32276480,
+        "opt": 32260096
+      },
+      "held": {
+        "base": 65847296,
+        "opt": 32260096
+      },
+      "after_gc": {
+        "base": 65847296,
+        "opt": 32260096
+      },
+      "peak": {
+        "base": 65847296,
+        "opt": 32260096,
+        "change_pct": -51.007713361532716
+      },
+      "peak_before": {
+        "base": 32276480,
+        "opt": 32260096
+      }
+    },
+    "base64": {
+      "before": {
+        "base": 32260096,
+        "opt": 32325632
+      },
+      "held": {
+        "base": 47005696,
+        "opt": 38649856
+      },
+      "after_gc": {
+        "base": 47005696,
+        "opt": 38649856
+      },
+      "peak": {
+        "base": 47005696,
+        "opt": 38649856,
+        "change_pct": -17.718869898848965
+      },
+      "peak_before": {
+        "base": 32260096,
+        "opt": 32325632
+      }
+    }
+  },
+  "pairs": [
+    {
+      "base": {
+        "csv": {
+          "before": 23855104,
+          "held": 30769152,
+          "after_gc": 30769152,
+          "peak": 30720000,
+          "peak_before": 24166400
+        },
+        "json": {
+          "before": 32276480,
+          "held": 51216384,
+          "after_gc": 51216384,
+          "peak": 51232768,
+          "peak_before": 32276480
+        },
+        "stringio": {
+          "before": 32292864,
+          "held": 65863680,
+          "after_gc": 65863680,
+          "peak": 65863680,
+          "peak_before": 32292864
+        },
+        "base64": {
+          "before": 32309248,
+          "held": 47054848,
+          "after_gc": 47054848,
+          "peak": 47054848,
+          "peak_before": 32309248
+        }
+      },
+      "opt": {
+        "csv": {
+          "before": 23887872,
+          "held": 24133632,
+          "after_gc": 24133632,
+          "peak": 24199168,
+          "peak_before": 24199168
+        },
+        "json": {
+          "before": 32686080,
+          "held": 42156032,
+          "after_gc": 42172416,
+          "peak": 42172416,
+          "peak_before": 32686080
+        },
+        "stringio": {
+          "before": 32669696,
+          "held": 32669696,
+          "after_gc": 32669696,
+          "peak": 32669696,
+          "peak_before": 32669696
+        },
+        "base64": {
+          "before": 32686080,
+          "held": 39075840,
+          "after_gc": 39075840,
+          "peak": 39026688,
+          "peak_before": 32702464
+        }
+      }
+    },
+    {
+      "opt": {
+        "csv": {
+          "before": 24231936,
+          "held": 24477696,
+          "after_gc": 24477696,
+          "peak": 24543232,
+          "peak_before": 24543232
+        },
+        "json": {
+          "before": 32227328,
+          "held": 41697280,
+          "after_gc": 41697280,
+          "peak": 41713664,
+          "peak_before": 32227328
+        },
+        "stringio": {
+          "before": 32243712,
+          "held": 32243712,
+          "after_gc": 32243712,
+          "peak": 32243712,
+          "peak_before": 32243712
+        },
+        "base64": {
+          "before": 32669696,
+          "held": 38993920,
+          "after_gc": 39010304,
+          "peak": 38993920,
+          "peak_before": 32669696
+        }
+      },
+      "base": {
+        "csv": {
+          "before": 23805952,
+          "held": 30720000,
+          "after_gc": 30720000,
+          "peak": 30670848,
+          "peak_before": 24117248
+        },
+        "json": {
+          "before": 32227328,
+          "held": 51167232,
+          "after_gc": 51167232,
+          "peak": 51183616,
+          "peak_before": 32227328
+        },
+        "stringio": {
+          "before": 32227328,
+          "held": 65798144,
+          "after_gc": 65798144,
+          "peak": 65798144,
+          "peak_before": 32227328
+        },
+        "base64": {
+          "before": 32636928,
+          "held": 47382528,
+          "after_gc": 47382528,
+          "peak": 47382528,
+          "peak_before": 32636928
+        }
+      }
+    },
+    {
+      "base": {
+        "csv": {
+          "before": 23805952,
+          "held": 30720000,
+          "after_gc": 30720000,
+          "peak": 30670848,
+          "peak_before": 24117248
+        },
+        "json": {
+          "before": 32653312,
+          "held": 51593216,
+          "after_gc": 51593216,
+          "peak": 51609600,
+          "peak_before": 32653312
+        },
+        "stringio": {
+          "before": 32227328,
+          "held": 65798144,
+          "after_gc": 65798144,
+          "peak": 65798144,
+          "peak_before": 32227328
+        },
+        "base64": {
+          "before": 32227328,
+          "held": 46972928,
+          "after_gc": 46972928,
+          "peak": 46972928,
+          "peak_before": 32227328
+        }
+      },
+      "opt": {
+        "csv": {
+          "before": 23904256,
+          "held": 24150016,
+          "after_gc": 24150016,
+          "peak": 24215552,
+          "peak_before": 24215552
+        },
+        "json": {
+          "before": 32604160,
+          "held": 42074112,
+          "after_gc": 42074112,
+          "peak": 42090496,
+          "peak_before": 32604160
+        },
+        "stringio": {
+          "before": 32161792,
+          "held": 32161792,
+          "after_gc": 32161792,
+          "peak": 32161792,
+          "peak_before": 32161792
+        },
+        "base64": {
+          "before": 32325632,
+          "held": 38649856,
+          "after_gc": 38649856,
+          "peak": 38649856,
+          "peak_before": 32325632
+        }
+      }
+    },
+    {
+      "opt": {
+        "csv": {
+          "before": 23855104,
+          "held": 24100864,
+          "after_gc": 24100864,
+          "peak": 24166400,
+          "peak_before": 24166400
+        },
+        "json": {
+          "before": 32620544,
+          "held": 42090496,
+          "after_gc": 42090496,
+          "peak": 42106880,
+          "peak_before": 32620544
+        },
+        "stringio": {
+          "before": 32292864,
+          "held": 32292864,
+          "after_gc": 32292864,
+          "peak": 32292864,
+          "peak_before": 32292864
+        },
+        "base64": {
+          "before": 32276480,
+          "held": 38617088,
+          "after_gc": 38617088,
+          "peak": 38617088,
+          "peak_before": 32292864
+        }
+      },
+      "base": {
+        "csv": {
+          "before": 23855104,
+          "held": 30769152,
+          "after_gc": 30769152,
+          "peak": 30720000,
+          "peak_before": 24166400
+        },
+        "json": {
+          "before": 32227328,
+          "held": 51167232,
+          "after_gc": 51167232,
+          "peak": 51183616,
+          "peak_before": 32227328
+        },
+        "stringio": {
+          "before": 32636928,
+          "held": 66207744,
+          "after_gc": 66207744,
+          "peak": 66207744,
+          "peak_before": 32636928
+        },
+        "base64": {
+          "before": 32260096,
+          "held": 47005696,
+          "after_gc": 47005696,
+          "peak": 47005696,
+          "peak_before": 32260096
+        }
+      }
+    },
+    {
+      "base": {
+        "csv": {
+          "before": 23855104,
+          "held": 30769152,
+          "after_gc": 30769152,
+          "peak": 30720000,
+          "peak_before": 24166400
+        },
+        "json": {
+          "before": 32636928,
+          "held": 51576832,
+          "after_gc": 51576832,
+          "peak": 51593216,
+          "peak_before": 32636928
+        },
+        "stringio": {
+          "before": 32276480,
+          "held": 65847296,
+          "after_gc": 65847296,
+          "peak": 65847296,
+          "peak_before": 32276480
+        },
+        "base64": {
+          "before": 32260096,
+          "held": 47005696,
+          "after_gc": 47005696,
+          "peak": 47005696,
+          "peak_before": 32260096
+        }
+      },
+      "opt": {
+        "csv": {
+          "before": 24231936,
+          "held": 24477696,
+          "after_gc": 24477696,
+          "peak": 24543232,
+          "peak_before": 24543232
+        },
+        "json": {
+          "before": 32735232,
+          "held": 42205184,
+          "after_gc": 42205184,
+          "peak": 42221568,
+          "peak_before": 32735232
+        },
+        "stringio": {
+          "before": 32260096,
+          "held": 32260096,
+          "after_gc": 32260096,
+          "peak": 32260096,
+          "peak_before": 32260096
+        },
+        "base64": {
+          "before": 32243712,
+          "held": 38567936,
+          "after_gc": 38567936,
+          "peak": 38567936,
+          "peak_before": 32243712
+        }
+      }
+    }
+  ]
+}

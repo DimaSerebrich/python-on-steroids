@@ -4,13 +4,13 @@
 
 ![A cobalt-blue python curves around a metal processor on a yellow background.](.github/assets/python-on-steroids.jpg)
 
-[Results](#results) · [What changed](#what-changed) · [Install the interpreter](#install-the-interpreter) · [Optional libraries](#libraries) · [Reproduce the benchmarks](benchmarks/stdlib/combined/README.md)
+[Results](#results) · [Memory use](#memory-use) · [What changed](#what-changed) · [Install the interpreter](#install-the-interpreter) · [Optional libraries](#libraries) · [Reproduce the benchmarks](benchmarks/stdlib/combined/README.md)
 
 ## Results
 
 **Unmodified Requests 2.34.2 took 22.78% less time to prepare a GET request with query parameters.** Requests calls Python’s URL utilities internally, so changing the interpreter was enough to improve this workload.
 
-We tested all three groups of standard library changes together against [the previous fork revision](https://github.com/DimaSerebrich/python-on-steroids/commit/1fc2f1733ccc1d2779c3a6bfe88ac0ac1f31bf4a). Both builds ran on the same Apple M4 with macOS and the same dependencies. The HTTP tests run in memory and exclude network latency.
+We compared the three standard library groups at [4ef6ebb](https://github.com/DimaSerebrich/python-on-steroids/commit/4ef6ebbea985c50d8b39ba2a9a1bf97d7ef26c02) with [1fc2f17](https://github.com/DimaSerebrich/python-on-steroids/commit/1fc2f1733ccc1d2779c3a6bfe88ac0ac1f31bf4a). Both builds ran on the same Apple M4 with macOS and the same dependencies. The HTTP tests run in memory and exclude network latency.
 
 | Workload | Before | With all three groups | Less time |
 | --- | ---: | ---: | ---: |
@@ -24,6 +24,21 @@ We tested all three groups of standard library changes together against [the pre
 Peak allocations tracked by `tracemalloc` for the CSV workload fell from **39,775 to 23,391 bytes**. Encoding one order as JSON used 26 more bytes at peak.
 
 Times are medians from 12 pairs of fresh processes. Percentages come from the paired measurements. Your results depend on how much time your application spends in these operations. [All measurements, controls and reproduction steps](benchmarks/stdlib/combined/README.md)
+
+## Memory use
+
+### M01 · Smaller buffers
+
+M01 reduces temporary copies and the space reserved for small CSV records. The table shows **peak additional bytes** tracked by `tracemalloc` after preparing the inputs, compared with `4ef6ebb`.
+
+| Workload | Before | M01 | Reduction |
+| --- | ---: | ---: | ---: |
+| Keep 100 CSV writers open after one short row each | 13,134,266 | 52,666 | 99.60% |
+| Encode a JSON array containing 256 KiB of ASCII text with newlines | 664,631 | 369,676 | 44.38% |
+| Read 128 characters from `StringIO` initialized with 256 KiB of ASCII text | 1,048,945 | 425 | 99.96% |
+| Decode 256 KiB of Base64 text into 192 KiB of data | 459,098 | 196,921 | 57.11% |
+
+Whole-process savings depend on the workload. In a separate test, reading a prefix from an existing 8 MiB string reduced peak process memory from 62.8 to 30.8 MiB. Overwriting the start of the string still requires a full edit buffer. [M01 measurements, trade-offs and reproduction steps](benchmarks/memory/m01/README.md)
 
 ## What changed
 

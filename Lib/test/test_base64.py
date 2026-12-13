@@ -488,6 +488,38 @@ class BaseXYTestCase(unittest.TestCase):
         with self.assertRaises(binascii.Error):
             base64.b64decode(b'+/!', altchars=b'-_')
 
+    def test_decode_ascii_input(self):
+        for text in ('-_8=', '-_8=\n', '-_8', '-_9=', '-!_8=', '-', ''):
+            for padded in (False, True):
+                for canonical in (False, True):
+                    for validate in (False, True):
+                        options = dict(altchars=b'-_', validate=validate,
+                                       padded=padded, canonical=canonical)
+                        try:
+                            expected = base64.b64decode(text.encode(), altchars=bytearray(b'-_'),
+                                                        validate=validate, padded=padded,
+                                                        canonical=canonical)
+                        except binascii.Error as exc:
+                            with self.assertRaises(binascii.Error) as cm:
+                                base64.b64decode(text, **options)
+                            self.assertEqual(cm.exception.args, exc.args)
+                        else:
+                            self.assertEqual(base64.b64decode(text, **options), expected)
+                            self.assertEqual(base64.b64decode(text.encode(), **options), expected)
+
+        class Text(str):
+            def encode(self, encoding):
+                return b'YWJj'
+
+        for decode in (base64.b64decode, base64.urlsafe_b64decode):
+            self.assertEqual(decode(Text('other')), b'abc')
+            with self.assertRaises(ValueError):
+                decode('Ø')
+        with self.assertWarns(FutureWarning):
+            self.assertEqual(base64.urlsafe_b64decode('+/8='), b'\xfb\xff')
+        with self.assertWarns(DeprecationWarning):
+            self.assertEqual(base64.b64decode('+/8=', b'-_', True), b'\xfb\xff')
+
     def test_urlsafe_decode_alphabets(self):
         import warnings
 

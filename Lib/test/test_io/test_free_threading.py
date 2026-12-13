@@ -152,6 +152,24 @@ class PyBytesIOTest(ThreadSafetyMixin, TestCase):
      ioclass = pyio.BytesIO
 
 
+class CStringIOTest(TestCase):
+    def test_concurrent_iteration(self):
+        lines = [f'{i}字\n' for i in range(4096)]
+        text = ''.join(lines)
+        for initial in (True, False):
+            shared = io.StringIO(text if initial else '')
+            if not initial:
+                shared.write(text)
+                shared.seek(0)
+            batches = []
+
+            def worker():
+                batches.append(list(shared))
+
+            run_concurrently(worker_func=worker, nthreads=4)
+            self.assertCountEqual((line for batch in batches for line in batch), lines)
+
+
 class IncrementalNewlineDecoderTest(TestCase):
     def make_decoder(self):
         utf8_decoder = codecs.getincrementaldecoder('utf-8')()

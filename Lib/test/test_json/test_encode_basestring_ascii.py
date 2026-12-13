@@ -31,6 +31,20 @@ class TestEncodeBasestringAscii:
             self.assertEqual(result, expect,
                 f'{result!r} != {expect!r} for {fname}({input_string!r})')
 
+    def test_nested_escapes_and_writer_width(self):
+        for ascii_only in (True, False):
+            encode = (self.json.encoder.py_encode_basestring_ascii if ascii_only
+                      else self.json.encoder.py_encode_basestring)
+            for prefix in ('abc', 'é', '字', '🙂'):
+                for sep in (':', '字', '🙂'):
+                    for text in (''.join(map(chr, range(256))),
+                                 '字\n\\\0' * 128, '🙂"\udfff\t' * 128):
+                        value = {prefix: '', text: text}
+                        expected = ('{' + encode(prefix) + sep + '"",' +
+                                    encode(text) + sep + encode(text) + '}')
+                        self.assertEqual(self.dumps(value, ensure_ascii=ascii_only,
+                                                    separators=(',', sep)), expected)
+
     def test_string_boundaries(self):
         for i in range(18):
             for ch in ('\x00', '\x1f', ' ', '"', '\\', '~', '\x7f', 'é', '字', '🙂'):

@@ -190,6 +190,25 @@ class Test_Csv(unittest.TestCase):
             fileobj.seek(0)
             self.assertEqual(fileobj.read(), '')
 
+    def test_reuse_after_buffer_growth(self):
+        stream = StringIO(newline='')
+        writer = csv.writer(stream)
+        expected = []
+        for size in (0, 1, 61, 62, 63, 64, 65, 127, 128, 129, 255, 256,
+                     4095, 4096, 32767, 32768, 32769, 1):
+            for row in (['a' * size], ['🙂', 'x' * size + ',"', '字']):
+                writer.writerow(row)
+                expected.append(row)
+        stream.seek(0)
+        self.assertEqual(list(csv.reader(stream)), expected)
+
+    def test_quoted_field_grows_across_lines(self):
+        for n in (127, 128, 129, 4096):
+            with self.subTest(n=n):
+                value = 'é' * n
+                reader = csv.reader(['"' + value + '\n', 'a""b"\n', '"z"'])
+                self.assertEqual(list(reader), [[value + '\na"b'], ['z']])
+
     def test_plain_prefix_and_quoted_fields(self):
         rows = ['é,🙂,,"a,\n', 'b",x\r\n', 'a",b,', '\n', 'a,,\r\n']
         reader = csv.reader(rows)

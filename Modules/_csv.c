@@ -703,12 +703,15 @@ parse_save_field(ReaderObj *self)
     return 0;
 }
 
+/* A small quoted field needs at most 512 bytes before the first growth. */
+#define INITIAL_FIELD_SIZE 128
+
 static int
 parse_grow_buff(ReaderObj *self)
 {
     assert((size_t)self->field_size <= PY_SSIZE_T_MAX / sizeof(Py_UCS4));
 
-    Py_ssize_t field_size_new = self->field_size ? 2 * self->field_size : 4096;
+    Py_ssize_t field_size_new = self->field_size ? 2 * self->field_size : INITIAL_FIELD_SIZE;
     Py_UCS4 *field_new = self->field;
     PyMem_Resize(field_new, Py_UCS4, field_size_new);
     if (field_new == NULL) {
@@ -1313,7 +1316,17 @@ join_check_rec_size(WriterObj *self, Py_ssize_t rec_len)
     assert(rec_len >= 0);
 
     if (rec_len > self->rec_size) {
-        size_t rec_size_new = (size_t)(rec_len / MEM_INCR + 1) * MEM_INCR;
+        /* Allow modest growth for short records. Keep the fixed
+           increment for large records to bound unused space. */
+        size_t rec_size_new;
+        if (rec_len < MEM_INCR) {
+            /* Leave room for subsequent fields and the line terminator. */
+            size_t target = (size_t)rec_len + (rec_len >> 3) + 8;
+            rec_size_new = Py_MIN((size_t)MEM_INCR, Py_MAX((size_t)64, target));
+        }
+        else {
+            rec_size_new = (size_t)(rec_len / MEM_INCR + 1) * MEM_INCR;
+        }
         Py_UCS4 *rec_new = self->rec;
         PyMem_Resize(rec_new, Py_UCS4, rec_size_new);
         if (rec_new == NULL) {
