@@ -1,0 +1,3197 @@
+{
+  "scale": 1,
+  "summary": {
+    "orders": {
+      "us": {
+        "base": 1007.6718717755284,
+        "opt": 561.041622859193,
+        "change_pct": -44.70709358251237
+      },
+      "requests": {
+        "base": 31798.0,
+        "opt": 11320.0,
+        "change_pct": -64.40027674696522
+      },
+      "live": {
+        "base": 1200953.0,
+        "opt": 885422.0,
+        "change_pct": -26.27338455376689
+      },
+      "peak": {
+        "base": 1202135.0,
+        "opt": 886604.0,
+        "change_pct": -26.24755123176682
+      },
+      "live_blocks": {
+        "base": 19467.5,
+        "opt": 11274.5,
+        "change_pct": -42.085527188414474
+      },
+      "after_gc": {
+        "base": 96.0,
+        "opt": 96.0,
+        "change_pct": 0.0
+      }
+    },
+    "events": {
+      "us": {
+        "base": 1483.658816141542,
+        "opt": 1264.2500005313195,
+        "change_pct": -14.233626389291999
+      },
+      "requests": {
+        "base": 41015.0,
+        "opt": 25389.0,
+        "change_pct": -38.098256735340726
+      },
+      "live": {
+        "base": 1609265.0,
+        "opt": 1183934.0,
+        "change_pct": -26.430140467853334
+      },
+      "peak": {
+        "base": 1610447.0,
+        "opt": 1185116.0,
+        "change_pct": -26.410741862352506
+      },
+      "live_blocks": {
+        "base": 24589.0,
+        "opt": 17153.0,
+        "change_pct": -30.241164748464765
+      },
+      "after_gc": {
+        "base": 96.0,
+        "opt": 96.0,
+        "change_pct": 0.0
+      }
+    },
+    "strings": {
+      "us": {
+        "base": 106.01760004647076,
+        "opt": 73.74260005437665,
+        "change_pct": -29.4660541165929
+      },
+      "requests": {
+        "base": 4148.0,
+        "opt": 52.0,
+        "change_pct": -98.74638379942141
+      },
+      "live": {
+        "base": 217688.0,
+        "opt": 33349.0,
+        "change_pct": -84.680368233435
+      },
+      "peak": {
+        "base": 218870.0,
+        "opt": 34531.0,
+        "change_pct": -84.22305478137707
+      },
+      "live_blocks": {
+        "base": 4104.0,
+        "opt": 8.0,
+        "change_pct": -99.80506822612085
+      },
+      "after_gc": {
+        "base": 96.0,
+        "opt": 64.0,
+        "change_pct": -33.333333333333336
+      }
+    },
+    "escaped": {
+      "us": {
+        "base": 316.32853698773454,
+        "opt": 52.86061563170873,
+        "change_pct": -83.30203531493284
+      },
+      "requests": {
+        "base": 20533.0,
+        "opt": 57.0,
+        "change_pct": -99.7223980908781
+      },
+      "live": {
+        "base": 303760.0,
+        "opt": 33426.0,
+        "change_pct": -88.99591782986569
+      },
+      "peak": {
+        "base": 304942.0,
+        "opt": 34608.0,
+        "change_pct": -88.65095657534876
+      },
+      "live_blocks": {
+        "base": 4105.0,
+        "opt": 9.0,
+        "change_pct": -99.7807551766139
+      },
+      "after_gc": {
+        "base": 96.0,
+        "opt": 64.0,
+        "change_pct": -33.333333333333336
+      }
+    },
+    "numbers": {
+      "us": {
+        "base": 101.31625458598137,
+        "opt": 72.90061425845154,
+        "change_pct": -28.101191866320676
+      },
+      "requests": {
+        "base": 4148.0,
+        "opt": 52.0,
+        "change_pct": -98.74638379942141
+      },
+      "live": {
+        "base": 164440.0,
+        "opt": 33336.0,
+        "change_pct": -79.72756020432985
+      },
+      "peak": {
+        "base": 165622.0,
+        "opt": 34518.0,
+        "change_pct": -79.15856589100481
+      },
+      "live_blocks": {
+        "base": 4104.0,
+        "opt": 8.0,
+        "change_pct": -99.80506822612085
+      },
+      "after_gc": {
+        "base": 96.0,
+        "opt": 64.0,
+        "change_pct": -33.333333333333336
+      }
+    },
+    "unique_strings": {
+      "us": {
+        "base": 111.61509402362364,
+        "opt": 113.11011898907879,
+        "change_pct": 1.2909188680515271
+      },
+      "requests": {
+        "base": 4148.0,
+        "opt": 4147.0,
+        "change_pct": -0.024108003857281624
+      },
+      "live": {
+        "base": 254552.0,
+        "opt": 254488.0,
+        "change_pct": -0.02514221062887012
+      },
+      "peak": {
+        "base": 255734.0,
+        "opt": 255670.0,
+        "change_pct": -0.025026003581851697
+      },
+      "live_blocks": {
+        "base": 4104.0,
+        "opt": 4103.0,
+        "change_pct": -0.02436647173489348
+      },
+      "after_gc": {
+        "base": 96.0,
+        "opt": 96.0,
+        "change_pct": 0.0
+      }
+    },
+    "unique_numbers": {
+      "us": {
+        "base": 101.77424582118383,
+        "opt": 101.45355787006069,
+        "change_pct": 0.18932312248767236
+      },
+      "requests": {
+        "base": 4148.0,
+        "opt": 4147.0,
+        "change_pct": -0.024108003857281624
+      },
+      "live": {
+        "base": 164440.0,
+        "opt": 164376.0,
+        "change_pct": -0.038919970810025184
+      },
+      "peak": {
+        "base": 165622.0,
+        "opt": 165558.0,
+        "change_pct": -0.03864220936832252
+      },
+      "live_blocks": {
+        "base": 4104.0,
+        "opt": 4103.0,
+        "change_pct": -0.02436647173489348
+      },
+      "after_gc": {
+        "base": 96.0,
+        "opt": 96.0,
+        "change_pct": 0.0
+      }
+    },
+    "small_numbers": {
+      "us": {
+        "base": 58.788306427799085,
+        "opt": 59.85819891105176,
+        "change_pct": 1.5921761541418
+      },
+      "requests": {
+        "base": 52.0,
+        "opt": 51.0,
+        "change_pct": -1.9230769230769273
+      },
+      "live": {
+        "base": 33368.0,
+        "opt": 33304.0,
+        "change_pct": -0.1918005274514467
+      },
+      "peak": {
+        "base": 34550.0,
+        "opt": 34486.0,
+        "change_pct": -0.18523878437047836
+      },
+      "live_blocks": {
+        "base": 8.0,
+        "opt": 7.0,
+        "change_pct": -12.5
+      },
+      "after_gc": {
+        "base": 64.0,
+        "opt": 64.0,
+        "change_pct": 0.0
+      }
+    },
+    "small_doc": {
+      "us": {
+        "base": 0.6518791749840602,
+        "opt": 0.642915623029694,
+        "change_pct": -1.4700970066274577
+      },
+      "requests": {
+        "base": 18.0,
+        "opt": 16.0,
+        "change_pct": -11.111111111111116
+      },
+      "live": {
+        "base": 774.0,
+        "opt": 590.0,
+        "change_pct": -23.77260981912145
+      },
+      "peak": {
+        "base": 1988.0,
+        "opt": 1804.0,
+        "change_pct": -9.255533199195176
+      },
+      "live_blocks": {
+        "base": 13.0,
+        "opt": 11.0,
+        "change_pct": -15.384615384615385
+      },
+      "after_gc": {
+        "base": 32.0,
+        "opt": 32.0,
+        "change_pct": 0.0
+      }
+    },
+    "keys": {
+      "us": {
+        "base": 609.4583222875372,
+        "opt": 388.77232041808645,
+        "change_pct": -35.75992489120565
+      },
+      "requests": {
+        "base": 19510.0,
+        "opt": 11318.0,
+        "change_pct": -41.98872373141979
+      },
+      "live": {
+        "base": 885510.0,
+        "opt": 885326.0,
+        "change_pct": -0.020778986120995047
+      },
+      "peak": {
+        "base": 886692.0,
+        "opt": 886508.0,
+        "change_pct": -0.020751286805342772
+      },
+      "live_blocks": {
+        "base": 11274.0,
+        "opt": 11272.0,
+        "change_pct": -0.01773993258825657
+      },
+      "after_gc": {
+        "base": 96.0,
+        "opt": 96.0,
+        "change_pct": 0.0
+      }
+    },
+    "key_collisions": {
+      "us": {
+        "base": 627.4326923840608,
+        "opt": 632.384615108514,
+        "change_pct": 0.9380010551782281
+      },
+      "requests": {
+        "base": 19510.0,
+        "opt": 19510.0,
+        "change_pct": 0.0
+      },
+      "live": {
+        "base": 885512.0,
+        "opt": 885512.0,
+        "change_pct": 0.0
+      },
+      "peak": {
+        "base": 886694.0,
+        "opt": 886694.0,
+        "change_pct": 0.0
+      },
+      "live_blocks": {
+        "base": 11274.5,
+        "opt": 11274.5,
+        "change_pct": 0.0
+      },
+      "after_gc": {
+        "base": 96.0,
+        "opt": 96.0,
+        "change_pct": 0.0
+      }
+    },
+    "rss": {
+      "before": {
+        "base": 32333824.0,
+        "opt": 32661504.0,
+        "change_pct": 0.5324543610547572
+      },
+      "held": {
+        "base": 63643648.0,
+        "opt": 55943168.0,
+        "change_pct": -12.309940998152967
+      },
+      "after_gc": {
+        "base": 35332096.0,
+        "opt": 34971648.0,
+        "change_pct": -1.4509838161995692
+      },
+      "peak": {
+        "base": 63627264.0,
+        "opt": 55926784.0,
+        "change_pct": -12.313102103449614
+      }
+    },
+    "orders_100k": {
+      "us": {
+        "base": 25871.881827091176,
+        "opt": 14928.222158535693,
+        "change_pct": -41.913892441050606
+      },
+      "requests": {
+        "base": 799057.0,
+        "opt": 299059.0,
+        "change_pct": -62.5735085231717
+      },
+      "live": {
+        "base": 30068761.0,
+        "opt": 22368622.0,
+        "change_pct": -25.608434614249653
+      },
+      "peak": {
+        "base": 30069943.0,
+        "opt": 22369804.0,
+        "change_pct": -25.607427988805963
+      },
+      "statuses": {
+        "base": 100000.0,
+        "opt": 1.0,
+        "change_pct": -99.99900000000001
+      },
+      "amounts": {
+        "base": 100000.0,
+        "opt": 1.0,
+        "change_pct": -99.99900000000001
+      }
+    }
+  },
+  "pairs": [
+    {
+      "base": {
+        "orders": {
+          "us": 1433.723999070935,
+          "requests": 31798,
+          "live": 1200953,
+          "peak": 1202135,
+          "live_blocks": 19468,
+          "after_gc": 96,
+          "digest": "1a80002045e1ea39bb4830d234c1a0ad5e94a936a8df378fcbe14139dc1ae889"
+        },
+        "events": {
+          "us": 1550.020751892589,
+          "requests": 41015,
+          "live": 1609265,
+          "peak": 1610447,
+          "live_blocks": 24589,
+          "after_gc": 96,
+          "digest": "a74af77e4be91f67d7c321ae95f8ea4d821c63b78a8f09a19e8879227b1e93cc"
+        },
+        "strings": {
+          "us": 105.47871028797493,
+          "requests": 4148,
+          "live": 217688,
+          "peak": 218870,
+          "live_blocks": 4104,
+          "after_gc": 96,
+          "digest": "ad457b3c92a426dbcc965b904564e275cac2806879dd5ff02c3f9ad284c6be51"
+        },
+        "escaped": {
+          "us": 310.9743836550758,
+          "requests": 20533,
+          "live": 303760,
+          "peak": 304942,
+          "live_blocks": 4105,
+          "after_gc": 96,
+          "digest": "1528640cc1276d8be9e9c6716b6afda88c14fc371ceb6a022a7a79227791ccc1"
+        },
+        "numbers": {
+          "us": 97.58334480928349,
+          "requests": 4148,
+          "live": 164440,
+          "peak": 165622,
+          "live_blocks": 4104,
+          "after_gc": 96,
+          "digest": "736981fbf58a682c9e2003b64e29616cfc10e7d20c6e21d26c5688936dffff08"
+        },
+        "unique_strings": {
+          "us": 109.10519077220843,
+          "requests": 4148,
+          "live": 254552,
+          "peak": 255734,
+          "live_blocks": 4104,
+          "after_gc": 96,
+          "digest": "8dc1c786abd69500a318477aa760eaa058547fe6501e1ccc51d5b2d1bc9e223c"
+        },
+        "unique_numbers": {
+          "us": 98.46106480776531,
+          "requests": 4148,
+          "live": 164440,
+          "peak": 165622,
+          "live_blocks": 4104,
+          "after_gc": 96,
+          "digest": "b97c2573acc6788b369ce31511b03f2736d6cc512c79f2ae641699ceef516943"
+        },
+        "small_numbers": {
+          "us": 57.830204260886035,
+          "requests": 52,
+          "live": 33368,
+          "peak": 34550,
+          "live_blocks": 8,
+          "after_gc": 64,
+          "digest": "ffee59fb16c9d73b43838991e975fbd888decc4fe92fd6ce4017f9d786724f19"
+        },
+        "small_doc": {
+          "us": 0.6348291994072497,
+          "requests": 18,
+          "live": 774,
+          "peak": 1988,
+          "live_blocks": 13,
+          "after_gc": 32,
+          "digest": "66f3425f3794aa77dfcc6ef31fce3993756b2f6aa83ccac10a5f0378c83dc3a4"
+        },
+        "keys": {
+          "us": 599.074426905385,
+          "requests": 19510,
+          "live": 885510,
+          "peak": 886692,
+          "live_blocks": 11274,
+          "after_gc": 96,
+          "digest": "40901b645836b9d6653effa4a8b40d6f59fb18321f8dd75451c9eccfd9edb959"
+        },
+        "key_collisions": {
+          "us": 610.9423075730984,
+          "requests": 19510,
+          "live": 885512,
+          "peak": 886694,
+          "live_blocks": 11274,
+          "after_gc": 96,
+          "digest": "9af41363544866f12b11c878f5e780b0118b264a3ad48e452add6b473642184e"
+        },
+        "rss": {
+          "before": 32702464,
+          "held": 64012288,
+          "after_gc": 35700736,
+          "peak": 63995904
+        },
+        "orders_100k": {
+          "us": 25881.95832989489,
+          "requests": 799057,
+          "live": 30068761,
+          "peak": 30069943,
+          "statuses": 100000,
+          "amounts": 100000
+        }
+      },
+      "opt": {
+        "orders": {
+          "us": 560.7238708762452,
+          "requests": 11320,
+          "live": 885422,
+          "peak": 886604,
+          "live_blocks": 11275,
+          "after_gc": 96,
+          "digest": "1a80002045e1ea39bb4830d234c1a0ad5e94a936a8df378fcbe14139dc1ae889"
+        },
+        "events": {
+          "us": 1284.515623410698,
+          "requests": 25389,
+          "live": 1183934,
+          "peak": 1185116,
+          "live_blocks": 17153,
+          "after_gc": 96,
+          "digest": "a74af77e4be91f67d7c321ae95f8ea4d821c63b78a8f09a19e8879227b1e93cc"
+        },
+        "strings": {
+          "us": 76.94535500680406,
+          "requests": 52,
+          "live": 33349,
+          "peak": 34531,
+          "live_blocks": 8,
+          "after_gc": 64,
+          "digest": "ad457b3c92a426dbcc965b904564e275cac2806879dd5ff02c3f9ad284c6be51"
+        },
+        "escaped": {
+          "us": 52.83976833407696,
+          "requests": 57,
+          "live": 33426,
+          "peak": 34608,
+          "live_blocks": 9,
+          "after_gc": 64,
+          "digest": "1528640cc1276d8be9e9c6716b6afda88c14fc371ceb6a022a7a79227791ccc1"
+        },
+        "numbers": {
+          "us": 73.97062374187297,
+          "requests": 52,
+          "live": 33336,
+          "peak": 34518,
+          "live_blocks": 8,
+          "after_gc": 64,
+          "digest": "736981fbf58a682c9e2003b64e29616cfc10e7d20c6e21d26c5688936dffff08"
+        },
+        "unique_strings": {
+          "us": 111.23214027888719,
+          "requests": 4147,
+          "live": 254488,
+          "peak": 255670,
+          "live_blocks": 4103,
+          "after_gc": 96,
+          "digest": "8dc1c786abd69500a318477aa760eaa058547fe6501e1ccc51d5b2d1bc9e223c"
+        },
+        "unique_numbers": {
+          "us": 102.25750776923826,
+          "requests": 4147,
+          "live": 164376,
+          "peak": 165558,
+          "live_blocks": 4103,
+          "after_gc": 96,
+          "digest": "b97c2573acc6788b369ce31511b03f2736d6cc512c79f2ae641699ceef516943"
+        },
+        "small_numbers": {
+          "us": 60.11200027279956,
+          "requests": 51,
+          "live": 33304,
+          "peak": 34486,
+          "live_blocks": 7,
+          "after_gc": 64,
+          "digest": "ffee59fb16c9d73b43838991e975fbd888decc4fe92fd6ce4017f9d786724f19"
+        },
+        "small_doc": {
+          "us": 0.6216208508703858,
+          "requests": 16,
+          "live": 590,
+          "peak": 1804,
+          "live_blocks": 11,
+          "after_gc": 32,
+          "digest": "66f3425f3794aa77dfcc6ef31fce3993756b2f6aa83ccac10a5f0378c83dc3a4"
+        },
+        "keys": {
+          "us": 389.565497503749,
+          "requests": 11318,
+          "live": 885326,
+          "peak": 886508,
+          "live_blocks": 11272,
+          "after_gc": 96,
+          "digest": "40901b645836b9d6653effa4a8b40d6f59fb18321f8dd75451c9eccfd9edb959"
+        },
+        "key_collisions": {
+          "us": 642.7692312102479,
+          "requests": 19510,
+          "live": 885512,
+          "peak": 886694,
+          "live_blocks": 11274,
+          "after_gc": 96,
+          "digest": "9af41363544866f12b11c878f5e780b0118b264a3ad48e452add6b473642184e"
+        },
+        "rss": {
+          "before": 32702464,
+          "held": 55984128,
+          "after_gc": 35012608,
+          "peak": 55967744
+        },
+        "orders_100k": {
+          "us": 15504.514003017297,
+          "requests": 299059,
+          "live": 22368622,
+          "peak": 22369804,
+          "statuses": 1,
+          "amounts": 1
+        }
+      }
+    },
+    {
+      "opt": {
+        "key_collisions": {
+          "us": 654.0641546822511,
+          "requests": 19510,
+          "live": 885512,
+          "peak": 886694,
+          "live_blocks": 11275,
+          "after_gc": 96,
+          "digest": "9af41363544866f12b11c878f5e780b0118b264a3ad48e452add6b473642184e"
+        },
+        "keys": {
+          "us": 391.0267842002213,
+          "requests": 11318,
+          "live": 885326,
+          "peak": 886508,
+          "live_blocks": 11272,
+          "after_gc": 96,
+          "digest": "40901b645836b9d6653effa4a8b40d6f59fb18321f8dd75451c9eccfd9edb959"
+        },
+        "small_doc": {
+          "us": 0.6832646002294496,
+          "requests": 16,
+          "live": 590,
+          "peak": 1804,
+          "live_blocks": 11,
+          "after_gc": 32,
+          "digest": "66f3425f3794aa77dfcc6ef31fce3993756b2f6aa83ccac10a5f0378c83dc3a4"
+        },
+        "small_numbers": {
+          "us": 60.296150535264964,
+          "requests": 51,
+          "live": 33304,
+          "peak": 34486,
+          "live_blocks": 7,
+          "after_gc": 64,
+          "digest": "ffee59fb16c9d73b43838991e975fbd888decc4fe92fd6ce4017f9d786724f19"
+        },
+        "unique_numbers": {
+          "us": 102.17281943950496,
+          "requests": 4147,
+          "live": 164376,
+          "peak": 165558,
+          "live_blocks": 4103,
+          "after_gc": 96,
+          "digest": "b97c2573acc6788b369ce31511b03f2736d6cc512c79f2ae641699ceef516943"
+        },
+        "unique_strings": {
+          "us": 113.71428401963342,
+          "requests": 4147,
+          "live": 254488,
+          "peak": 255670,
+          "live_blocks": 4103,
+          "after_gc": 96,
+          "digest": "8dc1c786abd69500a318477aa760eaa058547fe6501e1ccc51d5b2d1bc9e223c"
+        },
+        "numbers": {
+          "us": 73.56829525231093,
+          "requests": 52,
+          "live": 33336,
+          "peak": 34518,
+          "live_blocks": 8,
+          "after_gc": 64,
+          "digest": "736981fbf58a682c9e2003b64e29616cfc10e7d20c6e21d26c5688936dffff08"
+        },
+        "escaped": {
+          "us": 54.18269518906107,
+          "requests": 57,
+          "live": 33426,
+          "peak": 34608,
+          "live_blocks": 9,
+          "after_gc": 64,
+          "digest": "1528640cc1276d8be9e9c6716b6afda88c14fc371ceb6a022a7a79227791ccc1"
+        },
+        "strings": {
+          "us": 73.9138883848985,
+          "requests": 52,
+          "live": 33349,
+          "peak": 34531,
+          "live_blocks": 8,
+          "after_gc": 64,
+          "digest": "ad457b3c92a426dbcc965b904564e275cac2806879dd5ff02c3f9ad284c6be51"
+        },
+        "events": {
+          "us": 1287.291626795195,
+          "requests": 25389,
+          "live": 1183934,
+          "peak": 1185116,
+          "live_blocks": 17153,
+          "after_gc": 96,
+          "digest": "a74af77e4be91f67d7c321ae95f8ea4d821c63b78a8f09a19e8879227b1e93cc"
+        },
+        "orders": {
+          "us": 559.8437564913183,
+          "requests": 11320,
+          "live": 885422,
+          "peak": 886604,
+          "live_blocks": 11274,
+          "after_gc": 96,
+          "digest": "1a80002045e1ea39bb4830d234c1a0ad5e94a936a8df378fcbe14139dc1ae889"
+        },
+        "rss": {
+          "before": 32702464,
+          "held": 55984128,
+          "after_gc": 35012608,
+          "peak": 55967744
+        },
+        "orders_100k": {
+          "us": 15616.277659622332,
+          "requests": 299059,
+          "live": 22368622,
+          "peak": 22369804,
+          "statuses": 1,
+          "amounts": 1
+        }
+      },
+      "base": {
+        "key_collisions": {
+          "us": 616.8333840413162,
+          "requests": 19510,
+          "live": 885512,
+          "peak": 886694,
+          "live_blocks": 11275,
+          "after_gc": 96,
+          "digest": "9af41363544866f12b11c878f5e780b0118b264a3ad48e452add6b473642184e"
+        },
+        "keys": {
+          "us": 590.8898601774126,
+          "requests": 19510,
+          "live": 885510,
+          "peak": 886692,
+          "live_blocks": 11274,
+          "after_gc": 96,
+          "digest": "40901b645836b9d6653effa4a8b40d6f59fb18321f8dd75451c9eccfd9edb959"
+        },
+        "small_doc": {
+          "us": 0.6777187518309802,
+          "requests": 18,
+          "live": 774,
+          "peak": 1988,
+          "live_blocks": 13,
+          "after_gc": 32,
+          "digest": "66f3425f3794aa77dfcc6ef31fce3993756b2f6aa83ccac10a5f0378c83dc3a4"
+        },
+        "small_numbers": {
+          "us": 58.82884994129179,
+          "requests": 52,
+          "live": 33368,
+          "peak": 34550,
+          "live_blocks": 8,
+          "after_gc": 64,
+          "digest": "ffee59fb16c9d73b43838991e975fbd888decc4fe92fd6ce4017f9d786724f19"
+        },
+        "unique_numbers": {
+          "us": 98.47335998335335,
+          "requests": 4148,
+          "live": 164440,
+          "peak": 165622,
+          "live_blocks": 4104,
+          "after_gc": 96,
+          "digest": "b97c2573acc6788b369ce31511b03f2736d6cc512c79f2ae641699ceef516943"
+        },
+        "unique_strings": {
+          "us": 110.5456197235201,
+          "requests": 4148,
+          "live": 254552,
+          "peak": 255734,
+          "live_blocks": 4104,
+          "after_gc": 96,
+          "digest": "8dc1c786abd69500a318477aa760eaa058547fe6501e1ccc51d5b2d1bc9e223c"
+        },
+        "numbers": {
+          "us": 101.33742690697068,
+          "requests": 4148,
+          "live": 164440,
+          "peak": 165622,
+          "live_blocks": 4104,
+          "after_gc": 96,
+          "digest": "736981fbf58a682c9e2003b64e29616cfc10e7d20c6e21d26c5688936dffff08"
+        },
+        "escaped": {
+          "us": 316.3846155915123,
+          "requests": 20533,
+          "live": 303760,
+          "peak": 304942,
+          "live_blocks": 4105,
+          "after_gc": 96,
+          "digest": "1528640cc1276d8be9e9c6716b6afda88c14fc371ceb6a022a7a79227791ccc1"
+        },
+        "strings": {
+          "us": 108.07871197660764,
+          "requests": 4148,
+          "live": 217688,
+          "peak": 218870,
+          "live_blocks": 4104,
+          "after_gc": 96,
+          "digest": "ad457b3c92a426dbcc965b904564e275cac2806879dd5ff02c3f9ad284c6be51"
+        },
+        "events": {
+          "us": 1501.3385054771788,
+          "requests": 41015,
+          "live": 1609265,
+          "peak": 1610447,
+          "live_blocks": 24589,
+          "after_gc": 96,
+          "digest": "a74af77e4be91f67d7c321ae95f8ea4d821c63b78a8f09a19e8879227b1e93cc"
+        },
+        "orders": {
+          "us": 1011.4687465829775,
+          "requests": 31798,
+          "live": 1200953,
+          "peak": 1202135,
+          "live_blocks": 19467,
+          "after_gc": 96,
+          "digest": "1a80002045e1ea39bb4830d234c1a0ad5e94a936a8df378fcbe14139dc1ae889"
+        },
+        "rss": {
+          "before": 32260096,
+          "held": 63569920,
+          "after_gc": 35258368,
+          "peak": 63553536
+        },
+        "orders_100k": {
+          "us": 26702.52767469113,
+          "requests": 799057,
+          "live": 30068761,
+          "peak": 30069943,
+          "statuses": 100000,
+          "amounts": 100000
+        }
+      }
+    },
+    {
+      "base": {
+        "key_collisions": {
+          "us": 630.1890781077628,
+          "requests": 19510,
+          "live": 885512,
+          "peak": 886694,
+          "live_blocks": 11275,
+          "after_gc": 96,
+          "digest": "9af41363544866f12b11c878f5e780b0118b264a3ad48e452add6b473642184e"
+        },
+        "keys": {
+          "us": 588.2707856861608,
+          "requests": 19510,
+          "live": 885510,
+          "peak": 886692,
+          "live_blocks": 11274,
+          "after_gc": 96,
+          "digest": "40901b645836b9d6653effa4a8b40d6f59fb18321f8dd75451c9eccfd9edb959"
+        },
+        "small_doc": {
+          "us": 0.6301479006651789,
+          "requests": 18,
+          "live": 774,
+          "peak": 1988,
+          "live_blocks": 13,
+          "after_gc": 32,
+          "digest": "66f3425f3794aa77dfcc6ef31fce3993756b2f6aa83ccac10a5f0378c83dc3a4"
+        },
+        "small_numbers": {
+          "us": 58.74776291430637,
+          "requests": 52,
+          "live": 33368,
+          "peak": 34550,
+          "live_blocks": 8,
+          "after_gc": 64,
+          "digest": "ffee59fb16c9d73b43838991e975fbd888decc4fe92fd6ce4017f9d786724f19"
+        },
+        "unique_numbers": {
+          "us": 103.2916727842244,
+          "requests": 4148,
+          "live": 164440,
+          "peak": 165622,
+          "live_blocks": 4104,
+          "after_gc": 96,
+          "digest": "b97c2573acc6788b369ce31511b03f2736d6cc512c79f2ae641699ceef516943"
+        },
+        "unique_strings": {
+          "us": 110.96428525412367,
+          "requests": 4148,
+          "live": 254552,
+          "peak": 255734,
+          "live_blocks": 4104,
+          "after_gc": 96,
+          "digest": "8dc1c786abd69500a318477aa760eaa058547fe6501e1ccc51d5b2d1bc9e223c"
+        },
+        "numbers": {
+          "us": 101.29508226499206,
+          "requests": 4148,
+          "live": 164440,
+          "peak": 165622,
+          "live_blocks": 4104,
+          "after_gc": 96,
+          "digest": "736981fbf58a682c9e2003b64e29616cfc10e7d20c6e21d26c5688936dffff08"
+        },
+        "escaped": {
+          "us": 318.7307693923895,
+          "requests": 20533,
+          "live": 303760,
+          "peak": 304942,
+          "live_blocks": 4105,
+          "after_gc": 96,
+          "digest": "1528640cc1276d8be9e9c6716b6afda88c14fc371ceb6a022a7a79227791ccc1"
+        },
+        "strings": {
+          "us": 106.55648980496659,
+          "requests": 4148,
+          "live": 217688,
+          "peak": 218870,
+          "live_blocks": 4104,
+          "after_gc": 96,
+          "digest": "ad457b3c92a426dbcc965b904564e275cac2806879dd5ff02c3f9ad284c6be51"
+        },
+        "events": {
+          "us": 1443.749999452848,
+          "requests": 41015,
+          "live": 1609265,
+          "peak": 1610447,
+          "live_blocks": 24589,
+          "after_gc": 96,
+          "digest": "a74af77e4be91f67d7c321ae95f8ea4d821c63b78a8f09a19e8879227b1e93cc"
+        },
+        "orders": {
+          "us": 1003.9583721663803,
+          "requests": 31798,
+          "live": 1200953,
+          "peak": 1202135,
+          "live_blocks": 19467,
+          "after_gc": 96,
+          "digest": "1a80002045e1ea39bb4830d234c1a0ad5e94a936a8df378fcbe14139dc1ae889"
+        },
+        "rss": {
+          "before": 32653312,
+          "held": 63963136,
+          "after_gc": 35651584,
+          "peak": 63946752
+        },
+        "orders_100k": {
+          "us": 25947.38866901025,
+          "requests": 799057,
+          "live": 30068761,
+          "peak": 30069943,
+          "statuses": 100000,
+          "amounts": 100000
+        }
+      },
+      "opt": {
+        "key_collisions": {
+          "us": 640.4263101733075,
+          "requests": 19510,
+          "live": 885512,
+          "peak": 886694,
+          "live_blocks": 11275,
+          "after_gc": 96,
+          "digest": "9af41363544866f12b11c878f5e780b0118b264a3ad48e452add6b473642184e"
+        },
+        "keys": {
+          "us": 384.6756423757012,
+          "requests": 11318,
+          "live": 885326,
+          "peak": 886508,
+          "live_blocks": 11272,
+          "after_gc": 96,
+          "digest": "40901b645836b9d6653effa4a8b40d6f59fb18321f8dd75451c9eccfd9edb959"
+        },
+        "small_doc": {
+          "us": 0.6529937498271465,
+          "requests": 16,
+          "live": 590,
+          "peak": 1804,
+          "live_blocks": 11,
+          "after_gc": 32,
+          "digest": "66f3425f3794aa77dfcc6ef31fce3993756b2f6aa83ccac10a5f0378c83dc3a4"
+        },
+        "small_numbers": {
+          "us": 59.853043151839124,
+          "requests": 51,
+          "live": 33304,
+          "peak": 34486,
+          "live_blocks": 7,
+          "after_gc": 64,
+          "digest": "ffee59fb16c9d73b43838991e975fbd888decc4fe92fd6ce4017f9d786724f19"
+        },
+        "unique_numbers": {
+          "us": 101.87978680688339,
+          "requests": 4147,
+          "live": 164376,
+          "peak": 165558,
+          "live_blocks": 4103,
+          "after_gc": 96,
+          "digest": "b97c2573acc6788b369ce31511b03f2736d6cc512c79f2ae641699ceef516943"
+        },
+        "unique_strings": {
+          "us": 113.03971543730725,
+          "requests": 4147,
+          "live": 254488,
+          "peak": 255670,
+          "live_blocks": 4103,
+          "after_gc": 96,
+          "digest": "8dc1c786abd69500a318477aa760eaa058547fe6501e1ccc51d5b2d1bc9e223c"
+        },
+        "numbers": {
+          "us": 72.68578695805103,
+          "requests": 52,
+          "live": 33336,
+          "peak": 34518,
+          "live_blocks": 8,
+          "after_gc": 64,
+          "digest": "736981fbf58a682c9e2003b64e29616cfc10e7d20c6e21d26c5688936dffff08"
+        },
+        "escaped": {
+          "us": 53.692309078402246,
+          "requests": 57,
+          "live": 33426,
+          "peak": 34608,
+          "live_blocks": 9,
+          "after_gc": 64,
+          "digest": "1528640cc1276d8be9e9c6716b6afda88c14fc371ceb6a022a7a79227791ccc1"
+        },
+        "strings": {
+          "us": 73.3824226901763,
+          "requests": 52,
+          "live": 33349,
+          "peak": 34531,
+          "live_blocks": 8,
+          "after_gc": 64,
+          "digest": "ad457b3c92a426dbcc965b904564e275cac2806879dd5ff02c3f9ad284c6be51"
+        },
+        "events": {
+          "us": 1253.9426243165508,
+          "requests": 25389,
+          "live": 1183934,
+          "peak": 1185116,
+          "live_blocks": 17153,
+          "after_gc": 96,
+          "digest": "a74af77e4be91f67d7c321ae95f8ea4d821c63b78a8f09a19e8879227b1e93cc"
+        },
+        "orders": {
+          "us": 553.4322481253184,
+          "requests": 11320,
+          "live": 885422,
+          "peak": 886604,
+          "live_blocks": 11274,
+          "after_gc": 96,
+          "digest": "1a80002045e1ea39bb4830d234c1a0ad5e94a936a8df378fcbe14139dc1ae889"
+        },
+        "rss": {
+          "before": 32260096,
+          "held": 55541760,
+          "after_gc": 34570240,
+          "peak": 55525376
+        },
+        "orders_100k": {
+          "us": 14665.014013492813,
+          "requests": 299059,
+          "live": 22368622,
+          "peak": 22369804,
+          "statuses": 1,
+          "amounts": 1
+        }
+      }
+    },
+    {
+      "opt": {
+        "orders": {
+          "us": 558.6511251749471,
+          "requests": 11320,
+          "live": 885422,
+          "peak": 886604,
+          "live_blocks": 11275,
+          "after_gc": 96,
+          "digest": "1a80002045e1ea39bb4830d234c1a0ad5e94a936a8df378fcbe14139dc1ae889"
+        },
+        "events": {
+          "us": 1287.7031258540228,
+          "requests": 25389,
+          "live": 1183934,
+          "peak": 1185116,
+          "live_blocks": 17153,
+          "after_gc": 96,
+          "digest": "a74af77e4be91f67d7c321ae95f8ea4d821c63b78a8f09a19e8879227b1e93cc"
+        },
+        "strings": {
+          "us": 73.46666728456815,
+          "requests": 52,
+          "live": 33349,
+          "peak": 34531,
+          "live_blocks": 8,
+          "after_gc": 64,
+          "digest": "ad457b3c92a426dbcc965b904564e275cac2806879dd5ff02c3f9ad284c6be51"
+        },
+        "escaped": {
+          "us": 52.586538144029106,
+          "requests": 57,
+          "live": 33426,
+          "peak": 34608,
+          "live_blocks": 9,
+          "after_gc": 64,
+          "digest": "1528640cc1276d8be9e9c6716b6afda88c14fc371ceb6a022a7a79227791ccc1"
+        },
+        "numbers": {
+          "us": 71.66940963170568,
+          "requests": 52,
+          "live": 33336,
+          "peak": 34518,
+          "live_blocks": 8,
+          "after_gc": 64,
+          "digest": "736981fbf58a682c9e2003b64e29616cfc10e7d20c6e21d26c5688936dffff08"
+        },
+        "unique_strings": {
+          "us": 109.30557203079972,
+          "requests": 4147,
+          "live": 254488,
+          "peak": 255670,
+          "live_blocks": 4103,
+          "after_gc": 96,
+          "digest": "8dc1c786abd69500a318477aa760eaa058547fe6501e1ccc51d5b2d1bc9e223c"
+        },
+        "unique_numbers": {
+          "us": 105.89481957378935,
+          "requests": 4147,
+          "live": 164376,
+          "peak": 165558,
+          "live_blocks": 4103,
+          "after_gc": 96,
+          "digest": "b97c2573acc6788b369ce31511b03f2736d6cc512c79f2ae641699ceef516943"
+        },
+        "small_numbers": {
+          "us": 58.93682828173041,
+          "requests": 51,
+          "live": 33304,
+          "peak": 34486,
+          "live_blocks": 7,
+          "after_gc": 64,
+          "digest": "ffee59fb16c9d73b43838991e975fbd888decc4fe92fd6ce4017f9d786724f19"
+        },
+        "small_doc": {
+          "us": 0.6604958500247449,
+          "requests": 16,
+          "live": 590,
+          "peak": 1804,
+          "live_blocks": 11,
+          "after_gc": 32,
+          "digest": "66f3425f3794aa77dfcc6ef31fce3993756b2f6aa83ccac10a5f0378c83dc3a4"
+        },
+        "keys": {
+          "us": 390.50292772507026,
+          "requests": 11318,
+          "live": 885326,
+          "peak": 886508,
+          "live_blocks": 11272,
+          "after_gc": 96,
+          "digest": "40901b645836b9d6653effa4a8b40d6f59fb18321f8dd75451c9eccfd9edb959"
+        },
+        "key_collisions": {
+          "us": 619.0673089944399,
+          "requests": 19510,
+          "live": 885512,
+          "peak": 886694,
+          "live_blocks": 11274,
+          "after_gc": 96,
+          "digest": "9af41363544866f12b11c878f5e780b0118b264a3ad48e452add6b473642184e"
+        },
+        "rss": {
+          "before": 32669696,
+          "held": 55951360,
+          "after_gc": 34979840,
+          "peak": 55934976
+        },
+        "orders_100k": {
+          "us": 15419.430662101755,
+          "requests": 299059,
+          "live": 22368622,
+          "peak": 22369804,
+          "statuses": 1,
+          "amounts": 1
+        }
+      },
+      "base": {
+        "orders": {
+          "us": 1011.3853713846765,
+          "requests": 31798,
+          "live": 1200953,
+          "peak": 1202135,
+          "live_blocks": 19468,
+          "after_gc": 96,
+          "digest": "1a80002045e1ea39bb4830d234c1a0ad5e94a936a8df378fcbe14139dc1ae889"
+        },
+        "events": {
+          "us": 1542.8333717864007,
+          "requests": 41015,
+          "live": 1609265,
+          "peak": 1610447,
+          "live_blocks": 24589,
+          "after_gc": 96,
+          "digest": "a74af77e4be91f67d7c321ae95f8ea4d821c63b78a8f09a19e8879227b1e93cc"
+        },
+        "strings": {
+          "us": 106.76944447267387,
+          "requests": 4148,
+          "live": 217688,
+          "peak": 218870,
+          "live_blocks": 4104,
+          "after_gc": 96,
+          "digest": "ad457b3c92a426dbcc965b904564e275cac2806879dd5ff02c3f9ad284c6be51"
+        },
+        "escaped": {
+          "us": 315.519233341687,
+          "requests": 20533,
+          "live": 303760,
+          "peak": 304942,
+          "live_blocks": 4105,
+          "after_gc": 96,
+          "digest": "1528640cc1276d8be9e9c6716b6afda88c14fc371ceb6a022a7a79227791ccc1"
+        },
+        "numbers": {
+          "us": 102.64206574619061,
+          "requests": 4148,
+          "live": 164440,
+          "peak": 165622,
+          "live_blocks": 4104,
+          "after_gc": 96,
+          "digest": "736981fbf58a682c9e2003b64e29616cfc10e7d20c6e21d26c5688936dffff08"
+        },
+        "unique_strings": {
+          "us": 116.00595289131715,
+          "requests": 4148,
+          "live": 254552,
+          "peak": 255734,
+          "live_blocks": 4104,
+          "after_gc": 96,
+          "digest": "8dc1c786abd69500a318477aa760eaa058547fe6501e1ccc51d5b2d1bc9e223c"
+        },
+        "unique_numbers": {
+          "us": 105.40027869865298,
+          "requests": 4148,
+          "live": 164440,
+          "peak": 165622,
+          "live_blocks": 4104,
+          "after_gc": 96,
+          "digest": "b97c2573acc6788b369ce31511b03f2736d6cc512c79f2ae641699ceef516943"
+        },
+        "small_numbers": {
+          "us": 60.160838377972446,
+          "requests": 52,
+          "live": 33368,
+          "peak": 34550,
+          "live_blocks": 8,
+          "after_gc": 64,
+          "digest": "ffee59fb16c9d73b43838991e975fbd888decc4fe92fd6ce4017f9d786724f19"
+        },
+        "small_doc": {
+          "us": 0.6878416985273361,
+          "requests": 18,
+          "live": 774,
+          "peak": 1988,
+          "live_blocks": 13,
+          "after_gc": 32,
+          "digest": "66f3425f3794aa77dfcc6ef31fce3993756b2f6aa83ccac10a5f0378c83dc3a4"
+        },
+        "keys": {
+          "us": 669.6042130767767,
+          "requests": 19510,
+          "live": 885510,
+          "peak": 886692,
+          "live_blocks": 11274,
+          "after_gc": 96,
+          "digest": "40901b645836b9d6653effa4a8b40d6f59fb18321f8dd75451c9eccfd9edb959"
+        },
+        "key_collisions": {
+          "us": 623.2724587719601,
+          "requests": 19510,
+          "live": 885512,
+          "peak": 886694,
+          "live_blocks": 11274,
+          "after_gc": 96,
+          "digest": "9af41363544866f12b11c878f5e780b0118b264a3ad48e452add6b473642184e"
+        },
+        "rss": {
+          "before": 32309248,
+          "held": 63619072,
+          "after_gc": 35307520,
+          "peak": 63602688
+        },
+        "orders_100k": {
+          "us": 25927.277999774862,
+          "requests": 799057,
+          "live": 30068761,
+          "peak": 30069943,
+          "statuses": 100000,
+          "amounts": 100000
+        }
+      }
+    },
+    {
+      "base": {
+        "orders": {
+          "us": 983.6458702920936,
+          "requests": 31798,
+          "live": 1200953,
+          "peak": 1202135,
+          "live_blocks": 19468,
+          "after_gc": 96,
+          "digest": "1a80002045e1ea39bb4830d234c1a0ad5e94a936a8df378fcbe14139dc1ae889"
+        },
+        "events": {
+          "us": 1507.4843759066425,
+          "requests": 41015,
+          "live": 1609265,
+          "peak": 1610447,
+          "live_blocks": 24589,
+          "after_gc": 96,
+          "digest": "a74af77e4be91f67d7c321ae95f8ea4d821c63b78a8f09a19e8879227b1e93cc"
+        },
+        "strings": {
+          "us": 107.45184392564826,
+          "requests": 4148,
+          "live": 217688,
+          "peak": 218870,
+          "live_blocks": 4104,
+          "after_gc": 96,
+          "digest": "ad457b3c92a426dbcc965b904564e275cac2806879dd5ff02c3f9ad284c6be51"
+        },
+        "escaped": {
+          "us": 322.6025415082964,
+          "requests": 20533,
+          "live": 303760,
+          "peak": 304942,
+          "live_blocks": 4105,
+          "after_gc": 96,
+          "digest": "1528640cc1276d8be9e9c6716b6afda88c14fc371ceb6a022a7a79227791ccc1"
+        },
+        "numbers": {
+          "us": 101.76434479348484,
+          "requests": 4148,
+          "live": 164440,
+          "peak": 165622,
+          "live_blocks": 4104,
+          "after_gc": 96,
+          "digest": "736981fbf58a682c9e2003b64e29616cfc10e7d20c6e21d26c5688936dffff08"
+        },
+        "unique_strings": {
+          "us": 109.26190519794112,
+          "requests": 4148,
+          "live": 254552,
+          "peak": 255734,
+          "live_blocks": 4104,
+          "after_gc": 96,
+          "digest": "8dc1c786abd69500a318477aa760eaa058547fe6501e1ccc51d5b2d1bc9e223c"
+        },
+        "unique_numbers": {
+          "us": 98.38045864808755,
+          "requests": 4148,
+          "live": 164440,
+          "peak": 165622,
+          "live_blocks": 4104,
+          "after_gc": 96,
+          "digest": "b97c2573acc6788b369ce31511b03f2736d6cc512c79f2ae641699ceef516943"
+        },
+        "small_numbers": {
+          "us": 58.30868813259307,
+          "requests": 52,
+          "live": 33368,
+          "peak": 34550,
+          "live_blocks": 8,
+          "after_gc": 64,
+          "digest": "ffee59fb16c9d73b43838991e975fbd888decc4fe92fd6ce4017f9d786724f19"
+        },
+        "small_doc": {
+          "us": 0.6433125003241003,
+          "requests": 18,
+          "live": 774,
+          "peak": 1988,
+          "live_blocks": 13,
+          "after_gc": 32,
+          "digest": "66f3425f3794aa77dfcc6ef31fce3993756b2f6aa83ccac10a5f0378c83dc3a4"
+        },
+        "keys": {
+          "us": 625.1904997043312,
+          "requests": 19510,
+          "live": 885510,
+          "peak": 886692,
+          "live_blocks": 11274,
+          "after_gc": 96,
+          "digest": "40901b645836b9d6653effa4a8b40d6f59fb18321f8dd75451c9eccfd9edb959"
+        },
+        "key_collisions": {
+          "us": 630.7180021674587,
+          "requests": 19510,
+          "live": 885512,
+          "peak": 886694,
+          "live_blocks": 11274,
+          "after_gc": 96,
+          "digest": "9af41363544866f12b11c878f5e780b0118b264a3ad48e452add6b473642184e"
+        },
+        "rss": {
+          "before": 32325632,
+          "held": 63635456,
+          "after_gc": 35323904,
+          "peak": 63619072
+        },
+        "orders_100k": {
+          "us": 25695.61100487287,
+          "requests": 799057,
+          "live": 30068761,
+          "peak": 30069943,
+          "statuses": 100000,
+          "amounts": 100000
+        }
+      },
+      "opt": {
+        "orders": {
+          "us": 550.1666237250902,
+          "requests": 11320,
+          "live": 885422,
+          "peak": 886604,
+          "live_blocks": 11275,
+          "after_gc": 96,
+          "digest": "1a80002045e1ea39bb4830d234c1a0ad5e94a936a8df378fcbe14139dc1ae889"
+        },
+        "events": {
+          "us": 1241.906255017966,
+          "requests": 25389,
+          "live": 1183934,
+          "peak": 1185116,
+          "live_blocks": 17153,
+          "after_gc": 96,
+          "digest": "a74af77e4be91f67d7c321ae95f8ea4d821c63b78a8f09a19e8879227b1e93cc"
+        },
+        "strings": {
+          "us": 73.22962240626414,
+          "requests": 52,
+          "live": 33349,
+          "peak": 34531,
+          "live_blocks": 8,
+          "after_gc": 64,
+          "digest": "ad457b3c92a426dbcc965b904564e275cac2806879dd5ff02c3f9ad284c6be51"
+        },
+        "escaped": {
+          "us": 53.26277236095988,
+          "requests": 57,
+          "live": 33426,
+          "peak": 34608,
+          "live_blocks": 9,
+          "after_gc": 64,
+          "digest": "1528640cc1276d8be9e9c6716b6afda88c14fc371ceb6a022a7a79227791ccc1"
+        },
+        "numbers": {
+          "us": 72.90299981832504,
+          "requests": 52,
+          "live": 33336,
+          "peak": 34518,
+          "live_blocks": 8,
+          "after_gc": 64,
+          "digest": "736981fbf58a682c9e2003b64e29616cfc10e7d20c6e21d26c5688936dffff08"
+        },
+        "unique_strings": {
+          "us": 113.1805225408503,
+          "requests": 4147,
+          "live": 254488,
+          "peak": 255670,
+          "live_blocks": 4103,
+          "after_gc": 96,
+          "digest": "8dc1c786abd69500a318477aa760eaa058547fe6501e1ccc51d5b2d1bc9e223c"
+        },
+        "unique_numbers": {
+          "us": 99.86954134293511,
+          "requests": 4147,
+          "live": 164376,
+          "peak": 165558,
+          "live_blocks": 4103,
+          "after_gc": 96,
+          "digest": "b97c2573acc6788b369ce31511b03f2736d6cc512c79f2ae641699ceef516943"
+        },
+        "small_numbers": {
+          "us": 59.770161701586616,
+          "requests": 51,
+          "live": 33304,
+          "peak": 34486,
+          "live_blocks": 7,
+          "after_gc": 64,
+          "digest": "ffee59fb16c9d73b43838991e975fbd888decc4fe92fd6ce4017f9d786724f19"
+        },
+        "small_doc": {
+          "us": 0.6010749988490716,
+          "requests": 16,
+          "live": 590,
+          "peak": 1804,
+          "live_blocks": 11,
+          "after_gc": 32,
+          "digest": "66f3425f3794aa77dfcc6ef31fce3993756b2f6aa83ccac10a5f0378c83dc3a4"
+        },
+        "keys": {
+          "us": 390.6160709448159,
+          "requests": 11318,
+          "live": 885326,
+          "peak": 886508,
+          "live_blocks": 11272,
+          "after_gc": 96,
+          "digest": "40901b645836b9d6653effa4a8b40d6f59fb18321f8dd75451c9eccfd9edb959"
+        },
+        "key_collisions": {
+          "us": 632.3044609206801,
+          "requests": 19510,
+          "live": 885512,
+          "peak": 886694,
+          "live_blocks": 11274,
+          "after_gc": 96,
+          "digest": "9af41363544866f12b11c878f5e780b0118b264a3ad48e452add6b473642184e"
+        },
+        "rss": {
+          "before": 32702464,
+          "held": 55984128,
+          "after_gc": 35012608,
+          "peak": 55967744
+        },
+        "orders_100k": {
+          "us": 14782.722011053314,
+          "requests": 299059,
+          "live": 22368622,
+          "peak": 22369804,
+          "statuses": 1,
+          "amounts": 1
+        }
+      }
+    },
+    {
+      "opt": {
+        "key_collisions": {
+          "us": 624.5544601160174,
+          "requests": 19510,
+          "live": 885512,
+          "peak": 886694,
+          "live_blocks": 11275,
+          "after_gc": 96,
+          "digest": "9af41363544866f12b11c878f5e780b0118b264a3ad48e452add6b473642184e"
+        },
+        "keys": {
+          "us": 379.94942561324154,
+          "requests": 11318,
+          "live": 885326,
+          "peak": 886508,
+          "live_blocks": 11272,
+          "after_gc": 96,
+          "digest": "40901b645836b9d6653effa4a8b40d6f59fb18321f8dd75451c9eccfd9edb959"
+        },
+        "small_doc": {
+          "us": 0.6333708501188084,
+          "requests": 16,
+          "live": 590,
+          "peak": 1804,
+          "live_blocks": 11,
+          "after_gc": 32,
+          "digest": "66f3425f3794aa77dfcc6ef31fce3993756b2f6aa83ccac10a5f0378c83dc3a4"
+        },
+        "small_numbers": {
+          "us": 59.84229038179081,
+          "requests": 51,
+          "live": 33304,
+          "peak": 34486,
+          "live_blocks": 7,
+          "after_gc": 64,
+          "digest": "ffee59fb16c9d73b43838991e975fbd888decc4fe92fd6ce4017f9d786724f19"
+        },
+        "unique_numbers": {
+          "us": 101.18852503078638,
+          "requests": 4147,
+          "live": 164376,
+          "peak": 165558,
+          "live_blocks": 4103,
+          "after_gc": 96,
+          "digest": "b97c2573acc6788b369ce31511b03f2736d6cc512c79f2ae641699ceef516943"
+        },
+        "unique_strings": {
+          "us": 112.55557183176279,
+          "requests": 4147,
+          "live": 254488,
+          "peak": 255670,
+          "live_blocks": 4103,
+          "after_gc": 96,
+          "digest": "8dc1c786abd69500a318477aa760eaa058547fe6501e1ccc51d5b2d1bc9e223c"
+        },
+        "numbers": {
+          "us": 72.89822869857804,
+          "requests": 52,
+          "live": 33336,
+          "peak": 34518,
+          "live_blocks": 8,
+          "after_gc": 64,
+          "digest": "736981fbf58a682c9e2003b64e29616cfc10e7d20c6e21d26c5688936dffff08"
+        },
+        "escaped": {
+          "us": 52.810924199338146,
+          "requests": 57,
+          "live": 33426,
+          "peak": 34608,
+          "live_blocks": 9,
+          "after_gc": 64,
+          "digest": "1528640cc1276d8be9e9c6716b6afda88c14fc371ceb6a022a7a79227791ccc1"
+        },
+        "strings": {
+          "us": 73.45555608885155,
+          "requests": 52,
+          "live": 33349,
+          "peak": 34531,
+          "live_blocks": 8,
+          "after_gc": 64,
+          "digest": "ad457b3c92a426dbcc965b904564e275cac2806879dd5ff02c3f9ad284c6be51"
+        },
+        "events": {
+          "us": 1265.7343759201467,
+          "requests": 25389,
+          "live": 1183934,
+          "peak": 1185116,
+          "live_blocks": 17153,
+          "after_gc": 96,
+          "digest": "a74af77e4be91f67d7c321ae95f8ea4d821c63b78a8f09a19e8879227b1e93cc"
+        },
+        "orders": {
+          "us": 570.5989970010705,
+          "requests": 11320,
+          "live": 885422,
+          "peak": 886604,
+          "live_blocks": 11274,
+          "after_gc": 96,
+          "digest": "1a80002045e1ea39bb4830d234c1a0ad5e94a936a8df378fcbe14139dc1ae889"
+        },
+        "rss": {
+          "before": 32292864,
+          "held": 55574528,
+          "after_gc": 34603008,
+          "peak": 55541760
+        },
+        "orders_100k": {
+          "us": 14881.805322753886,
+          "requests": 299059,
+          "live": 22368622,
+          "peak": 22369804,
+          "statuses": 1,
+          "amounts": 1
+        }
+      },
+      "base": {
+        "key_collisions": {
+          "us": 630.6282280442806,
+          "requests": 19510,
+          "live": 885512,
+          "peak": 886694,
+          "live_blocks": 11275,
+          "after_gc": 96,
+          "digest": "9af41363544866f12b11c878f5e780b0118b264a3ad48e452add6b473642184e"
+        },
+        "keys": {
+          "us": 610.0357152588133,
+          "requests": 19510,
+          "live": 885510,
+          "peak": 886692,
+          "live_blocks": 11274,
+          "after_gc": 96,
+          "digest": "40901b645836b9d6653effa4a8b40d6f59fb18321f8dd75451c9eccfd9edb959"
+        },
+        "small_doc": {
+          "us": 0.6699479010421783,
+          "requests": 18,
+          "live": 774,
+          "peak": 1988,
+          "live_blocks": 13,
+          "after_gc": 32,
+          "digest": "66f3425f3794aa77dfcc6ef31fce3993756b2f6aa83ccac10a5f0378c83dc3a4"
+        },
+        "small_numbers": {
+          "us": 58.57123660364299,
+          "requests": 52,
+          "live": 33368,
+          "peak": 34550,
+          "live_blocks": 8,
+          "after_gc": 64,
+          "digest": "ffee59fb16c9d73b43838991e975fbd888decc4fe92fd6ce4017f9d786724f19"
+        },
+        "unique_numbers": {
+          "us": 103.43442564127875,
+          "requests": 4148,
+          "live": 164440,
+          "peak": 165622,
+          "live_blocks": 4104,
+          "after_gc": 96,
+          "digest": "b97c2573acc6788b369ce31511b03f2736d6cc512c79f2ae641699ceef516943"
+        },
+        "unique_strings": {
+          "us": 116.02581001906877,
+          "requests": 4148,
+          "live": 254552,
+          "peak": 255734,
+          "live_blocks": 4104,
+          "after_gc": 96,
+          "digest": "8dc1c786abd69500a318477aa760eaa058547fe6501e1ccc51d5b2d1bc9e223c"
+        },
+        "numbers": {
+          "us": 102.3825244657451,
+          "requests": 4148,
+          "live": 164440,
+          "peak": 165622,
+          "live_blocks": 4104,
+          "after_gc": 96,
+          "digest": "736981fbf58a682c9e2003b64e29616cfc10e7d20c6e21d26c5688936dffff08"
+        },
+        "escaped": {
+          "us": 318.4840002527031,
+          "requests": 20533,
+          "live": 303760,
+          "peak": 304942,
+          "live_blocks": 4105,
+          "after_gc": 96,
+          "digest": "1528640cc1276d8be9e9c6716b6afda88c14fc371ceb6a022a7a79227791ccc1"
+        },
+        "strings": {
+          "us": 103.2027778112226,
+          "requests": 4148,
+          "live": 217688,
+          "peak": 218870,
+          "live_blocks": 4104,
+          "after_gc": 96,
+          "digest": "ad457b3c92a426dbcc965b904564e275cac2806879dd5ff02c3f9ad284c6be51"
+        },
+        "events": {
+          "us": 1452.3490026476793,
+          "requests": 41015,
+          "live": 1609265,
+          "peak": 1610447,
+          "live_blocks": 24589,
+          "after_gc": 96,
+          "digest": "a74af77e4be91f67d7c321ae95f8ea4d821c63b78a8f09a19e8879227b1e93cc"
+        },
+        "orders": {
+          "us": 952.4687484372407,
+          "requests": 31798,
+          "live": 1200953,
+          "peak": 1202135,
+          "live_blocks": 19467,
+          "after_gc": 96,
+          "digest": "1a80002045e1ea39bb4830d234c1a0ad5e94a936a8df378fcbe14139dc1ae889"
+        },
+        "rss": {
+          "before": 32309248,
+          "held": 63619072,
+          "after_gc": 35307520,
+          "peak": 63602688
+        },
+        "orders_100k": {
+          "us": 25660.194320759427,
+          "requests": 799057,
+          "live": 30068761,
+          "peak": 30069943,
+          "statuses": 100000,
+          "amounts": 100000
+        }
+      }
+    },
+    {
+      "base": {
+        "key_collisions": {
+          "us": 601.7531536949368,
+          "requests": 19510,
+          "live": 885512,
+          "peak": 886694,
+          "live_blocks": 11275,
+          "after_gc": 96,
+          "digest": "9af41363544866f12b11c878f5e780b0118b264a3ad48e452add6b473642184e"
+        },
+        "keys": {
+          "us": 578.4792135403093,
+          "requests": 19510,
+          "live": 885510,
+          "peak": 886692,
+          "live_blocks": 11274,
+          "after_gc": 96,
+          "digest": "40901b645836b9d6653effa4a8b40d6f59fb18321f8dd75451c9eccfd9edb959"
+        },
+        "small_doc": {
+          "us": 0.6341250002151355,
+          "requests": 18,
+          "live": 774,
+          "peak": 1988,
+          "live_blocks": 13,
+          "after_gc": 32,
+          "digest": "66f3425f3794aa77dfcc6ef31fce3993756b2f6aa83ccac10a5f0378c83dc3a4"
+        },
+        "small_numbers": {
+          "us": 59.61559157097532,
+          "requests": 52,
+          "live": 33368,
+          "peak": 34550,
+          "live_blocks": 8,
+          "after_gc": 64,
+          "digest": "ffee59fb16c9d73b43838991e975fbd888decc4fe92fd6ce4017f9d786724f19"
+        },
+        "unique_numbers": {
+          "us": 99.28757446955461,
+          "requests": 4148,
+          "live": 164440,
+          "peak": 165622,
+          "live_blocks": 4104,
+          "after_gc": 96,
+          "digest": "b97c2573acc6788b369ce31511b03f2736d6cc512c79f2ae641699ceef516943"
+        },
+        "unique_strings": {
+          "us": 111.9861429158066,
+          "requests": 4148,
+          "live": 254552,
+          "peak": 255734,
+          "live_blocks": 4104,
+          "after_gc": 96,
+          "digest": "8dc1c786abd69500a318477aa760eaa058547fe6501e1ccc51d5b2d1bc9e223c"
+        },
+        "numbers": {
+          "us": 98.39070415063227,
+          "requests": 4148,
+          "live": 164440,
+          "peak": 165622,
+          "live_blocks": 4104,
+          "after_gc": 96,
+          "digest": "736981fbf58a682c9e2003b64e29616cfc10e7d20c6e21d26c5688936dffff08"
+        },
+        "escaped": {
+          "us": 316.6442307142111,
+          "requests": 20533,
+          "live": 303760,
+          "peak": 304942,
+          "live_blocks": 4105,
+          "after_gc": 96,
+          "digest": "1528640cc1276d8be9e9c6716b6afda88c14fc371ceb6a022a7a79227791ccc1"
+        },
+        "strings": {
+          "us": 106.63148843579822,
+          "requests": 4148,
+          "live": 217688,
+          "peak": 218870,
+          "live_blocks": 4104,
+          "after_gc": 96,
+          "digest": "ad457b3c92a426dbcc965b904564e275cac2806879dd5ff02c3f9ad284c6be51"
+        },
+        "events": {
+          "us": 1459.8906273022294,
+          "requests": 41015,
+          "live": 1609265,
+          "peak": 1610447,
+          "live_blocks": 24589,
+          "after_gc": 96,
+          "digest": "a74af77e4be91f67d7c321ae95f8ea4d821c63b78a8f09a19e8879227b1e93cc"
+        },
+        "orders": {
+          "us": 982.1457497309893,
+          "requests": 31798,
+          "live": 1200953,
+          "peak": 1202135,
+          "live_blocks": 19467,
+          "after_gc": 96,
+          "digest": "1a80002045e1ea39bb4830d234c1a0ad5e94a936a8df378fcbe14139dc1ae889"
+        },
+        "rss": {
+          "before": 32342016,
+          "held": 63651840,
+          "after_gc": 35340288,
+          "peak": 63635456
+        },
+        "orders_100k": {
+          "us": 26358.096996167053,
+          "requests": 799057,
+          "live": 30068761,
+          "peak": 30069943,
+          "statuses": 100000,
+          "amounts": 100000
+        }
+      },
+      "opt": {
+        "key_collisions": {
+          "us": 631.1057681719271,
+          "requests": 19510,
+          "live": 885512,
+          "peak": 886694,
+          "live_blocks": 11275,
+          "after_gc": 96,
+          "digest": "9af41363544866f12b11c878f5e780b0118b264a3ad48e452add6b473642184e"
+        },
+        "keys": {
+          "us": 390.6487878079393,
+          "requests": 11318,
+          "live": 885326,
+          "peak": 886508,
+          "live_blocks": 11272,
+          "after_gc": 96,
+          "digest": "40901b645836b9d6653effa4a8b40d6f59fb18321f8dd75451c9eccfd9edb959"
+        },
+        "small_doc": {
+          "us": 0.6383499974617735,
+          "requests": 16,
+          "live": 590,
+          "peak": 1804,
+          "live_blocks": 11,
+          "after_gc": 32,
+          "digest": "66f3425f3794aa77dfcc6ef31fce3993756b2f6aa83ccac10a5f0378c83dc3a4"
+        },
+        "small_numbers": {
+          "us": 59.863354670264386,
+          "requests": 51,
+          "live": 33304,
+          "peak": 34486,
+          "live_blocks": 7,
+          "after_gc": 64,
+          "digest": "ffee59fb16c9d73b43838991e975fbd888decc4fe92fd6ce4017f9d786724f19"
+        },
+        "unique_numbers": {
+          "us": 100.97472161268357,
+          "requests": 4147,
+          "live": 164376,
+          "peak": 165558,
+          "live_blocks": 4103,
+          "after_gc": 96,
+          "digest": "b97c2573acc6788b369ce31511b03f2736d6cc512c79f2ae641699ceef516943"
+        },
+        "unique_strings": {
+          "us": 113.23414288372511,
+          "requests": 4147,
+          "live": 254488,
+          "peak": 255670,
+          "live_blocks": 4103,
+          "after_gc": 96,
+          "digest": "8dc1c786abd69500a318477aa760eaa058547fe6501e1ccc51d5b2d1bc9e223c"
+        },
+        "numbers": {
+          "us": 72.18580318950727,
+          "requests": 52,
+          "live": 33336,
+          "peak": 34518,
+          "live_blocks": 8,
+          "after_gc": 64,
+          "digest": "736981fbf58a682c9e2003b64e29616cfc10e7d20c6e21d26c5688936dffff08"
+        },
+        "escaped": {
+          "us": 52.88146292934051,
+          "requests": 57,
+          "live": 33426,
+          "peak": 34608,
+          "live_blocks": 9,
+          "after_gc": 64,
+          "digest": "1528640cc1276d8be9e9c6716b6afda88c14fc371ceb6a022a7a79227791ccc1"
+        },
+        "strings": {
+          "us": 72.75000033486221,
+          "requests": 52,
+          "live": 33349,
+          "peak": 34531,
+          "live_blocks": 8,
+          "after_gc": 64,
+          "digest": "ad457b3c92a426dbcc965b904564e275cac2806879dd5ff02c3f9ad284c6be51"
+        },
+        "events": {
+          "us": 1252.437497896608,
+          "requests": 25389,
+          "live": 1183934,
+          "peak": 1185116,
+          "live_blocks": 17153,
+          "after_gc": 96,
+          "digest": "a74af77e4be91f67d7c321ae95f8ea4d821c63b78a8f09a19e8879227b1e93cc"
+        },
+        "orders": {
+          "us": 573.9947446272708,
+          "requests": 11320,
+          "live": 885422,
+          "peak": 886604,
+          "live_blocks": 11274,
+          "after_gc": 96,
+          "digest": "1a80002045e1ea39bb4830d234c1a0ad5e94a936a8df378fcbe14139dc1ae889"
+        },
+        "rss": {
+          "before": 32718848,
+          "held": 56000512,
+          "after_gc": 35028992,
+          "peak": 55984128
+        },
+        "orders_100k": {
+          "us": 14874.444343149662,
+          "requests": 299059,
+          "live": 22368622,
+          "peak": 22369804,
+          "statuses": 1,
+          "amounts": 1
+        }
+      }
+    },
+    {
+      "opt": {
+        "orders": {
+          "us": 569.7343731299043,
+          "requests": 11320,
+          "live": 885422,
+          "peak": 886604,
+          "live_blocks": 11275,
+          "after_gc": 96,
+          "digest": "1a80002045e1ea39bb4830d234c1a0ad5e94a936a8df378fcbe14139dc1ae889"
+        },
+        "events": {
+          "us": 1262.7656251424924,
+          "requests": 25389,
+          "live": 1183934,
+          "peak": 1185116,
+          "live_blocks": 17153,
+          "after_gc": 96,
+          "digest": "a74af77e4be91f67d7c321ae95f8ea4d821c63b78a8f09a19e8879227b1e93cc"
+        },
+        "strings": {
+          "us": 75.17868782290154,
+          "requests": 52,
+          "live": 33349,
+          "peak": 34531,
+          "live_blocks": 8,
+          "after_gc": 64,
+          "digest": "ad457b3c92a426dbcc965b904564e275cac2806879dd5ff02c3f9ad284c6be51"
+        },
+        "escaped": {
+          "us": 52.79161716596438,
+          "requests": 57,
+          "live": 33426,
+          "peak": 34608,
+          "live_blocks": 9,
+          "after_gc": 64,
+          "digest": "1528640cc1276d8be9e9c6716b6afda88c14fc371ceb6a022a7a79227791ccc1"
+        },
+        "numbers": {
+          "us": 73.20491818436345,
+          "requests": 52,
+          "live": 33336,
+          "peak": 34518,
+          "live_blocks": 8,
+          "after_gc": 64,
+          "digest": "736981fbf58a682c9e2003b64e29616cfc10e7d20c6e21d26c5688936dffff08"
+        },
+        "unique_strings": {
+          "us": 115.99604927358173,
+          "requests": 4147,
+          "live": 254488,
+          "peak": 255670,
+          "live_blocks": 4103,
+          "after_gc": 96,
+          "digest": "8dc1c786abd69500a318477aa760eaa058547fe6501e1ccc51d5b2d1bc9e223c"
+        },
+        "unique_numbers": {
+          "us": 100.70901604552493,
+          "requests": 4147,
+          "live": 164376,
+          "peak": 165558,
+          "live_blocks": 4103,
+          "after_gc": 96,
+          "digest": "b97c2573acc6788b369ce31511b03f2736d6cc512c79f2ae641699ceef516943"
+        },
+        "small_numbers": {
+          "us": 60.020612993387765,
+          "requests": 51,
+          "live": 33304,
+          "peak": 34486,
+          "live_blocks": 7,
+          "after_gc": 64,
+          "digest": "ffee59fb16c9d73b43838991e975fbd888decc4fe92fd6ce4017f9d786724f19"
+        },
+        "small_doc": {
+          "us": 0.6386062479577959,
+          "requests": 16,
+          "live": 590,
+          "peak": 1804,
+          "live_blocks": 11,
+          "after_gc": 32,
+          "digest": "66f3425f3794aa77dfcc6ef31fce3993756b2f6aa83ccac10a5f0378c83dc3a4"
+        },
+        "keys": {
+          "us": 385.91671286017765,
+          "requests": 11318,
+          "live": 885326,
+          "peak": 886508,
+          "live_blocks": 11272,
+          "after_gc": 96,
+          "digest": "40901b645836b9d6653effa4a8b40d6f59fb18321f8dd75451c9eccfd9edb959"
+        },
+        "key_collisions": {
+          "us": 615.0320763341509,
+          "requests": 19510,
+          "live": 885512,
+          "peak": 886694,
+          "live_blocks": 11274,
+          "after_gc": 96,
+          "digest": "9af41363544866f12b11c878f5e780b0118b264a3ad48e452add6b473642184e"
+        },
+        "rss": {
+          "before": 32653312,
+          "held": 55934976,
+          "after_gc": 34963456,
+          "peak": 55918592
+        },
+        "orders_100k": {
+          "us": 14741.319658545157,
+          "requests": 299059,
+          "live": 22368622,
+          "peak": 22369804,
+          "statuses": 1,
+          "amounts": 1
+        }
+      },
+      "base": {
+        "orders": {
+          "us": 1055.4271211731248,
+          "requests": 31798,
+          "live": 1200953,
+          "peak": 1202135,
+          "live_blocks": 19468,
+          "after_gc": 96,
+          "digest": "1a80002045e1ea39bb4830d234c1a0ad5e94a936a8df378fcbe14139dc1ae889"
+        },
+        "events": {
+          "us": 1460.7865014113486,
+          "requests": 41015,
+          "live": 1609265,
+          "peak": 1610447,
+          "live_blocks": 24589,
+          "after_gc": 96,
+          "digest": "a74af77e4be91f67d7c321ae95f8ea4d821c63b78a8f09a19e8879227b1e93cc"
+        },
+        "strings": {
+          "us": 107.05833297429814,
+          "requests": 4148,
+          "live": 217688,
+          "peak": 218870,
+          "live_blocks": 4104,
+          "after_gc": 96,
+          "digest": "ad457b3c92a426dbcc965b904564e275cac2806879dd5ff02c3f9ad284c6be51"
+        },
+        "escaped": {
+          "us": 316.2724583839568,
+          "requests": 20533,
+          "live": 303760,
+          "peak": 304942,
+          "live_blocks": 4105,
+          "after_gc": 96,
+          "digest": "1528640cc1276d8be9e9c6716b6afda88c14fc371ceb6a022a7a79227791ccc1"
+        },
+        "numbers": {
+          "us": 101.61544291730054,
+          "requests": 4148,
+          "live": 164440,
+          "peak": 165622,
+          "live_blocks": 4104,
+          "after_gc": 96,
+          "digest": "736981fbf58a682c9e2003b64e29616cfc10e7d20c6e21d26c5688936dffff08"
+        },
+        "unique_strings": {
+          "us": 115.45437986829451,
+          "requests": 4148,
+          "live": 254552,
+          "peak": 255734,
+          "live_blocks": 4104,
+          "after_gc": 96,
+          "digest": "8dc1c786abd69500a318477aa760eaa058547fe6501e1ccc51d5b2d1bc9e223c"
+        },
+        "unique_numbers": {
+          "us": 105.28483573103048,
+          "requests": 4148,
+          "live": 164440,
+          "peak": 165622,
+          "live_blocks": 4104,
+          "after_gc": 96,
+          "digest": "b97c2573acc6788b369ce31511b03f2736d6cc512c79f2ae641699ceef516943"
+        },
+        "small_numbers": {
+          "us": 60.96192475368259,
+          "requests": 52,
+          "live": 33368,
+          "peak": 34550,
+          "live_blocks": 8,
+          "after_gc": 64,
+          "digest": "ffee59fb16c9d73b43838991e975fbd888decc4fe92fd6ce4017f9d786724f19"
+        },
+        "small_doc": {
+          "us": 0.6730749999405816,
+          "requests": 18,
+          "live": 774,
+          "peak": 1988,
+          "live_blocks": 13,
+          "after_gc": 32,
+          "digest": "66f3425f3794aa77dfcc6ef31fce3993756b2f6aa83ccac10a5f0378c83dc3a4"
+        },
+        "keys": {
+          "us": 646.3689995663507,
+          "requests": 19510,
+          "live": 885510,
+          "peak": 886692,
+          "live_blocks": 11274,
+          "after_gc": 96,
+          "digest": "40901b645836b9d6653effa4a8b40d6f59fb18321f8dd75451c9eccfd9edb959"
+        },
+        "key_collisions": {
+          "us": 638.7980762295998,
+          "requests": 19510,
+          "live": 885512,
+          "peak": 886694,
+          "live_blocks": 11274,
+          "after_gc": 96,
+          "digest": "9af41363544866f12b11c878f5e780b0118b264a3ad48e452add6b473642184e"
+        },
+        "rss": {
+          "before": 32309248,
+          "held": 63619072,
+          "after_gc": 35307520,
+          "peak": 63602688
+        },
+        "orders_100k": {
+          "us": 27271.555659050744,
+          "requests": 799057,
+          "live": 30068761,
+          "peak": 30069943,
+          "statuses": 100000,
+          "amounts": 100000
+        }
+      }
+    },
+    {
+      "base": {
+        "orders": {
+          "us": 1034.911496390123,
+          "requests": 31798,
+          "live": 1200953,
+          "peak": 1202135,
+          "live_blocks": 19468,
+          "after_gc": 96,
+          "digest": "1a80002045e1ea39bb4830d234c1a0ad5e94a936a8df378fcbe14139dc1ae889"
+        },
+        "events": {
+          "us": 1490.8645025570877,
+          "requests": 41015,
+          "live": 1609265,
+          "peak": 1610447,
+          "live_blocks": 24589,
+          "after_gc": 96,
+          "digest": "a74af77e4be91f67d7c321ae95f8ea4d821c63b78a8f09a19e8879227b1e93cc"
+        },
+        "strings": {
+          "us": 103.88333402160141,
+          "requests": 4148,
+          "live": 217688,
+          "peak": 218870,
+          "live_blocks": 4104,
+          "after_gc": 96,
+          "digest": "ad457b3c92a426dbcc965b904564e275cac2806879dd5ff02c3f9ad284c6be51"
+        },
+        "escaped": {
+          "us": 318.5609239153564,
+          "requests": 20533,
+          "live": 303760,
+          "peak": 304942,
+          "live_blocks": 4105,
+          "after_gc": 96,
+          "digest": "1528640cc1276d8be9e9c6716b6afda88c14fc371ceb6a022a7a79227791ccc1"
+        },
+        "numbers": {
+          "us": 100.25888570721764,
+          "requests": 4148,
+          "live": 164440,
+          "peak": 165622,
+          "live_blocks": 4104,
+          "after_gc": 96,
+          "digest": "736981fbf58a682c9e2003b64e29616cfc10e7d20c6e21d26c5688936dffff08"
+        },
+        "unique_strings": {
+          "us": 113.80157056486323,
+          "requests": 4148,
+          "live": 254552,
+          "peak": 255734,
+          "live_blocks": 4104,
+          "after_gc": 96,
+          "digest": "8dc1c786abd69500a318477aa760eaa058547fe6501e1ccc51d5b2d1bc9e223c"
+        },
+        "unique_numbers": {
+          "us": 101.73770476926546,
+          "requests": 4148,
+          "live": 164440,
+          "peak": 165622,
+          "live_blocks": 4104,
+          "after_gc": 96,
+          "digest": "b97c2573acc6788b369ce31511b03f2736d6cc512c79f2ae641699ceef516943"
+        },
+        "small_numbers": {
+          "us": 59.177419320950584,
+          "requests": 52,
+          "live": 33368,
+          "peak": 34550,
+          "live_blocks": 8,
+          "after_gc": 64,
+          "digest": "ffee59fb16c9d73b43838991e975fbd888decc4fe92fd6ce4017f9d786724f19"
+        },
+        "small_doc": {
+          "us": 0.6462312507210299,
+          "requests": 18,
+          "live": 774,
+          "peak": 1988,
+          "live_blocks": 13,
+          "after_gc": 32,
+          "digest": "66f3425f3794aa77dfcc6ef31fce3993756b2f6aa83ccac10a5f0378c83dc3a4"
+        },
+        "keys": {
+          "us": 592.2261417643832,
+          "requests": 19510,
+          "live": 885510,
+          "peak": 886692,
+          "live_blocks": 11274,
+          "after_gc": 96,
+          "digest": "40901b645836b9d6653effa4a8b40d6f59fb18321f8dd75451c9eccfd9edb959"
+        },
+        "key_collisions": {
+          "us": 633.7435378764684,
+          "requests": 19510,
+          "live": 885512,
+          "peak": 886694,
+          "live_blocks": 11274,
+          "after_gc": 96,
+          "digest": "9af41363544866f12b11c878f5e780b0118b264a3ad48e452add6b473642184e"
+        },
+        "rss": {
+          "before": 32653312,
+          "held": 63963136,
+          "after_gc": 35651584,
+          "peak": 63946752
+        },
+        "orders_100k": {
+          "us": 25739.999992462497,
+          "requests": 799057,
+          "live": 30068761,
+          "peak": 30069943,
+          "statuses": 100000,
+          "amounts": 100000
+        }
+      },
+      "opt": {
+        "orders": {
+          "us": 558.7238701991737,
+          "requests": 11320,
+          "live": 885422,
+          "peak": 886604,
+          "live_blocks": 11275,
+          "after_gc": 96,
+          "digest": "1a80002045e1ea39bb4830d234c1a0ad5e94a936a8df378fcbe14139dc1ae889"
+        },
+        "events": {
+          "us": 1261.2499995157123,
+          "requests": 25389,
+          "live": 1183934,
+          "peak": 1185116,
+          "live_blocks": 17153,
+          "after_gc": 96,
+          "digest": "a74af77e4be91f67d7c321ae95f8ea4d821c63b78a8f09a19e8879227b1e93cc"
+        },
+        "strings": {
+          "us": 75.46666699151199,
+          "requests": 52,
+          "live": 33349,
+          "peak": 34531,
+          "live_blocks": 8,
+          "after_gc": 64,
+          "digest": "ad457b3c92a426dbcc965b904564e275cac2806879dd5ff02c3f9ad284c6be51"
+        },
+        "escaped": {
+          "us": 52.349382223418125,
+          "requests": 57,
+          "live": 33426,
+          "peak": 34608,
+          "live_blocks": 9,
+          "after_gc": 64,
+          "digest": "1528640cc1276d8be9e9c6716b6afda88c14fc371ceb6a022a7a79227791ccc1"
+        },
+        "numbers": {
+          "us": 72.57172188981146,
+          "requests": 52,
+          "live": 33336,
+          "peak": 34518,
+          "live_blocks": 8,
+          "after_gc": 64,
+          "digest": "736981fbf58a682c9e2003b64e29616cfc10e7d20c6e21d26c5688936dffff08"
+        },
+        "unique_strings": {
+          "us": 111.14880908280611,
+          "requests": 4147,
+          "live": 254488,
+          "peak": 255670,
+          "live_blocks": 4103,
+          "after_gc": 96,
+          "digest": "8dc1c786abd69500a318477aa760eaa058547fe6501e1ccc51d5b2d1bc9e223c"
+        },
+        "unique_numbers": {
+          "us": 99.33060710700076,
+          "requests": 4147,
+          "live": 164376,
+          "peak": 165558,
+          "live_blocks": 4103,
+          "after_gc": 96,
+          "digest": "b97c2573acc6788b369ce31511b03f2736d6cc512c79f2ae641699ceef516943"
+        },
+        "small_numbers": {
+          "us": 59.948473047184685,
+          "requests": 51,
+          "live": 33304,
+          "peak": 34486,
+          "live_blocks": 7,
+          "after_gc": 64,
+          "digest": "ffee59fb16c9d73b43838991e975fbd888decc4fe92fd6ce4017f9d786724f19"
+        },
+        "small_doc": {
+          "us": 0.6234583503101021,
+          "requests": 16,
+          "live": 590,
+          "peak": 1804,
+          "live_blocks": 11,
+          "after_gc": 32,
+          "digest": "66f3425f3794aa77dfcc6ef31fce3993756b2f6aa83ccac10a5f0378c83dc3a4"
+        },
+        "keys": {
+          "us": 385.45242776828155,
+          "requests": 11318,
+          "live": 885326,
+          "peak": 886508,
+          "live_blocks": 11272,
+          "after_gc": 96,
+          "digest": "40901b645836b9d6653effa4a8b40d6f59fb18321f8dd75451c9eccfd9edb959"
+        },
+        "key_collisions": {
+          "us": 622.72754103805,
+          "requests": 19510,
+          "live": 885512,
+          "peak": 886694,
+          "live_blocks": 11274,
+          "after_gc": 96,
+          "digest": "9af41363544866f12b11c878f5e780b0118b264a3ad48e452add6b473642184e"
+        },
+        "rss": {
+          "before": 32620544,
+          "held": 55902208,
+          "after_gc": 34930688,
+          "peak": 55869440
+        },
+        "orders_100k": {
+          "us": 14974.638994317502,
+          "requests": 299059,
+          "live": 22368622,
+          "peak": 22369804,
+          "statuses": 1,
+          "amounts": 1
+        }
+      }
+    },
+    {
+      "opt": {
+        "key_collisions": {
+          "us": 632.4647692963481,
+          "requests": 19510,
+          "live": 885512,
+          "peak": 886694,
+          "live_blocks": 11275,
+          "after_gc": 96,
+          "digest": "9af41363544866f12b11c878f5e780b0118b264a3ad48e452add6b473642184e"
+        },
+        "keys": {
+          "us": 395.913645791422,
+          "requests": 11318,
+          "live": 885326,
+          "peak": 886508,
+          "live_blocks": 11272,
+          "after_gc": 96,
+          "digest": "40901b645836b9d6653effa4a8b40d6f59fb18321f8dd75451c9eccfd9edb959"
+        },
+        "small_doc": {
+          "us": 0.6536958506330848,
+          "requests": 16,
+          "live": 590,
+          "peak": 1804,
+          "live_blocks": 11,
+          "after_gc": 32,
+          "digest": "66f3425f3794aa77dfcc6ef31fce3993756b2f6aa83ccac10a5f0378c83dc3a4"
+        },
+        "small_numbers": {
+          "us": 59.124547988176346,
+          "requests": 51,
+          "live": 33304,
+          "peak": 34486,
+          "live_blocks": 7,
+          "after_gc": 64,
+          "digest": "ffee59fb16c9d73b43838991e975fbd888decc4fe92fd6ce4017f9d786724f19"
+        },
+        "unique_numbers": {
+          "us": 99.49522982275144,
+          "requests": 4147,
+          "live": 164376,
+          "peak": 165558,
+          "live_blocks": 4103,
+          "after_gc": 96,
+          "digest": "b97c2573acc6788b369ce31511b03f2736d6cc512c79f2ae641699ceef516943"
+        },
+        "unique_strings": {
+          "us": 111.18057106311123,
+          "requests": 4147,
+          "live": 254488,
+          "peak": 255670,
+          "live_blocks": 4103,
+          "after_gc": 96,
+          "digest": "8dc1c786abd69500a318477aa760eaa058547fe6501e1ccc51d5b2d1bc9e223c"
+        },
+        "numbers": {
+          "us": 71.7131140428122,
+          "requests": 52,
+          "live": 33336,
+          "peak": 34518,
+          "live_blocks": 8,
+          "after_gc": 64,
+          "digest": "736981fbf58a682c9e2003b64e29616cfc10e7d20c6e21d26c5688936dffff08"
+        },
+        "escaped": {
+          "us": 52.58977090796599,
+          "requests": 57,
+          "live": 33426,
+          "peak": 34608,
+          "live_blocks": 9,
+          "after_gc": 64,
+          "digest": "1528640cc1276d8be9e9c6716b6afda88c14fc371ceb6a022a7a79227791ccc1"
+        },
+        "strings": {
+          "us": 73.5713117238548,
+          "requests": 52,
+          "live": 33349,
+          "peak": 34531,
+          "live_blocks": 8,
+          "after_gc": 64,
+          "digest": "ad457b3c92a426dbcc965b904564e275cac2806879dd5ff02c3f9ad284c6be51"
+        },
+        "events": {
+          "us": 1213.6198783991858,
+          "requests": 25389,
+          "live": 1183934,
+          "peak": 1185116,
+          "live_blocks": 17153,
+          "after_gc": 96,
+          "digest": "a74af77e4be91f67d7c321ae95f8ea4d821c63b78a8f09a19e8879227b1e93cc"
+        },
+        "orders": {
+          "us": 563.5468769469298,
+          "requests": 11320,
+          "live": 885422,
+          "peak": 886604,
+          "live_blocks": 11274,
+          "after_gc": 96,
+          "digest": "1a80002045e1ea39bb4830d234c1a0ad5e94a936a8df378fcbe14139dc1ae889"
+        },
+        "rss": {
+          "before": 32620544,
+          "held": 55902208,
+          "after_gc": 34930688,
+          "peak": 55885824
+        },
+        "orders_100k": {
+          "us": 14743.444335181266,
+          "requests": 299059,
+          "live": 22368622,
+          "peak": 22369804,
+          "statuses": 1,
+          "amounts": 1
+        }
+      },
+      "base": {
+        "key_collisions": {
+          "us": 632.0032317979404,
+          "requests": 19510,
+          "live": 885512,
+          "peak": 886694,
+          "live_blocks": 11275,
+          "after_gc": 96,
+          "digest": "9af41363544866f12b11c878f5e780b0118b264a3ad48e452add6b473642184e"
+        },
+        "keys": {
+          "us": 611.3541437246438,
+          "requests": 19510,
+          "live": 885510,
+          "peak": 886692,
+          "live_blocks": 11274,
+          "after_gc": 96,
+          "digest": "40901b645836b9d6653effa4a8b40d6f59fb18321f8dd75451c9eccfd9edb959"
+        },
+        "small_doc": {
+          "us": 0.6575270992470905,
+          "requests": 18,
+          "live": 774,
+          "peak": 1988,
+          "live_blocks": 13,
+          "after_gc": 32,
+          "digest": "66f3425f3794aa77dfcc6ef31fce3993756b2f6aa83ccac10a5f0378c83dc3a4"
+        },
+        "small_numbers": {
+          "us": 58.634408814732424,
+          "requests": 52,
+          "live": 33368,
+          "peak": 34550,
+          "live_blocks": 8,
+          "after_gc": 64,
+          "digest": "ffee59fb16c9d73b43838991e975fbd888decc4fe92fd6ce4017f9d786724f19"
+        },
+        "unique_numbers": {
+          "us": 102.57241026055617,
+          "requests": 4148,
+          "live": 164440,
+          "peak": 165622,
+          "live_blocks": 4104,
+          "after_gc": 96,
+          "digest": "b97c2573acc6788b369ce31511b03f2736d6cc512c79f2ae641699ceef516943"
+        },
+        "unique_strings": {
+          "us": 111.24404513144067,
+          "requests": 4148,
+          "live": 254552,
+          "peak": 255734,
+          "live_blocks": 4104,
+          "after_gc": 96,
+          "digest": "8dc1c786abd69500a318477aa760eaa058547fe6501e1ccc51d5b2d1bc9e223c"
+        },
+        "numbers": {
+          "us": 100.33606524869312,
+          "requests": 4148,
+          "live": 164440,
+          "peak": 165622,
+          "live_blocks": 4104,
+          "after_gc": 96,
+          "digest": "736981fbf58a682c9e2003b64e29616cfc10e7d20c6e21d26c5688936dffff08"
+        },
+        "escaped": {
+          "us": 314.9967658548401,
+          "requests": 20533,
+          "live": 303760,
+          "peak": 304942,
+          "live_blocks": 4105,
+          "after_gc": 96,
+          "digest": "1528640cc1276d8be9e9c6716b6afda88c14fc371ceb6a022a7a79227791ccc1"
+        },
+        "strings": {
+          "us": 103.84722328227427,
+          "requests": 4148,
+          "live": 217688,
+          "peak": 218870,
+          "live_blocks": 4104,
+          "after_gc": 96,
+          "digest": "ad457b3c92a426dbcc965b904564e275cac2806879dd5ff02c3f9ad284c6be51"
+        },
+        "events": {
+          "us": 1490.3645060257986,
+          "requests": 41015,
+          "live": 1609265,
+          "peak": 1610447,
+          "live_blocks": 24589,
+          "after_gc": 96,
+          "digest": "a74af77e4be91f67d7c321ae95f8ea4d821c63b78a8f09a19e8879227b1e93cc"
+        },
+        "orders": {
+          "us": 996.5832505258732,
+          "requests": 31798,
+          "live": 1200953,
+          "peak": 1202135,
+          "live_blocks": 19467,
+          "after_gc": 96,
+          "digest": "1a80002045e1ea39bb4830d234c1a0ad5e94a936a8df378fcbe14139dc1ae889"
+        },
+        "rss": {
+          "before": 32718848,
+          "held": 64028672,
+          "after_gc": 35717120,
+          "peak": 64012288
+        },
+        "orders_100k": {
+          "us": 25861.805324287463,
+          "requests": 799057,
+          "live": 30068761,
+          "peak": 30069943,
+          "statuses": 100000,
+          "amounts": 100000
+        }
+      }
+    },
+    {
+      "base": {
+        "key_collisions": {
+          "us": 624.6763066603587,
+          "requests": 19510,
+          "live": 885512,
+          "peak": 886694,
+          "live_blocks": 11275,
+          "after_gc": 96,
+          "digest": "9af41363544866f12b11c878f5e780b0118b264a3ad48e452add6b473642184e"
+        },
+        "keys": {
+          "us": 608.880929316261,
+          "requests": 19510,
+          "live": 885510,
+          "peak": 886692,
+          "live_blocks": 11274,
+          "after_gc": 96,
+          "digest": "40901b645836b9d6653effa4a8b40d6f59fb18321f8dd75451c9eccfd9edb959"
+        },
+        "small_doc": {
+          "us": 0.6759583484381437,
+          "requests": 18,
+          "live": 774,
+          "peak": 1988,
+          "live_blocks": 13,
+          "after_gc": 32,
+          "digest": "66f3425f3794aa77dfcc6ef31fce3993756b2f6aa83ccac10a5f0378c83dc3a4"
+        },
+        "small_numbers": {
+          "us": 59.00134427613148,
+          "requests": 52,
+          "live": 33368,
+          "peak": 34550,
+          "live_blocks": 8,
+          "after_gc": 64,
+          "digest": "ffee59fb16c9d73b43838991e975fbd888decc4fe92fd6ce4017f9d786724f19"
+        },
+        "unique_numbers": {
+          "us": 101.81078687310219,
+          "requests": 4148,
+          "live": 164440,
+          "peak": 165622,
+          "live_blocks": 4104,
+          "after_gc": 96,
+          "digest": "b97c2573acc6788b369ce31511b03f2736d6cc512c79f2ae641699ceef516943"
+        },
+        "unique_strings": {
+          "us": 112.76390536555222,
+          "requests": 4148,
+          "live": 254552,
+          "peak": 255734,
+          "live_blocks": 4104,
+          "after_gc": 96,
+          "digest": "8dc1c786abd69500a318477aa760eaa058547fe6501e1ccc51d5b2d1bc9e223c"
+        },
+        "numbers": {
+          "us": 101.97404886550102,
+          "requests": 4148,
+          "live": 164440,
+          "peak": 165622,
+          "live_blocks": 4104,
+          "after_gc": 96,
+          "digest": "736981fbf58a682c9e2003b64e29616cfc10e7d20c6e21d26c5688936dffff08"
+        },
+        "escaped": {
+          "us": 308.8365416400708,
+          "requests": 20533,
+          "live": 303760,
+          "peak": 304942,
+          "live_blocks": 4105,
+          "after_gc": 96,
+          "digest": "1528640cc1276d8be9e9c6716b6afda88c14fc371ceb6a022a7a79227791ccc1"
+        },
+        "strings": {
+          "us": 105.38148926571012,
+          "requests": 4148,
+          "live": 217688,
+          "peak": 218870,
+          "live_blocks": 4104,
+          "after_gc": 96,
+          "digest": "ad457b3c92a426dbcc965b904564e275cac2806879dd5ff02c3f9ad284c6be51"
+        },
+        "events": {
+          "us": 1476.9531262572855,
+          "requests": 41015,
+          "live": 1609265,
+          "peak": 1610447,
+          "live_blocks": 24589,
+          "after_gc": 96,
+          "digest": "a74af77e4be91f67d7c321ae95f8ea4d821c63b78a8f09a19e8879227b1e93cc"
+        },
+        "orders": {
+          "us": 1018.4010025113821,
+          "requests": 31798,
+          "live": 1200953,
+          "peak": 1202135,
+          "live_blocks": 19467,
+          "after_gc": 96,
+          "digest": "1a80002045e1ea39bb4830d234c1a0ad5e94a936a8df378fcbe14139dc1ae889"
+        },
+        "rss": {
+          "before": 32276480,
+          "held": 63586304,
+          "after_gc": 35274752,
+          "peak": 63553536
+        },
+        "orders_100k": {
+          "us": 25766.110998423148,
+          "requests": 799057,
+          "live": 30068761,
+          "peak": 30069943,
+          "statuses": 100000,
+          "amounts": 100000
+        }
+      },
+      "opt": {
+        "key_collisions": {
+          "us": 640.6409979368059,
+          "requests": 19510,
+          "live": 885512,
+          "peak": 886694,
+          "live_blocks": 11275,
+          "after_gc": 96,
+          "digest": "9af41363544866f12b11c878f5e780b0118b264a3ad48e452add6b473642184e"
+        },
+        "keys": {
+          "us": 387.9791433324239,
+          "requests": 11318,
+          "live": 885326,
+          "peak": 886508,
+          "live_blocks": 11272,
+          "after_gc": 96,
+          "digest": "40901b645836b9d6653effa4a8b40d6f59fb18321f8dd75451c9eccfd9edb959"
+        },
+        "small_doc": {
+          "us": 0.6701479491312057,
+          "requests": 16,
+          "live": 590,
+          "peak": 1804,
+          "live_blocks": 11,
+          "after_gc": 32,
+          "digest": "66f3425f3794aa77dfcc6ef31fce3993756b2f6aa83ccac10a5f0378c83dc3a4"
+        },
+        "small_numbers": {
+          "us": 58.969537857719644,
+          "requests": 51,
+          "live": 33304,
+          "peak": 34486,
+          "live_blocks": 7,
+          "after_gc": 64,
+          "digest": "ffee59fb16c9d73b43838991e975fbd888decc4fe92fd6ce4017f9d786724f19"
+        },
+        "unique_numbers": {
+          "us": 101.718590709335,
+          "requests": 4147,
+          "live": 164376,
+          "peak": 165558,
+          "live_blocks": 4103,
+          "after_gc": 96,
+          "digest": "b97c2573acc6788b369ce31511b03f2736d6cc512c79f2ae641699ceef516943"
+        },
+        "unique_strings": {
+          "us": 114.41861889103339,
+          "requests": 4147,
+          "live": 254488,
+          "peak": 255670,
+          "live_blocks": 4103,
+          "after_gc": 96,
+          "digest": "8dc1c786abd69500a318477aa760eaa058547fe6501e1ccc51d5b2d1bc9e223c"
+        },
+        "numbers": {
+          "us": 72.94398373695182,
+          "requests": 52,
+          "live": 33336,
+          "peak": 34518,
+          "live_blocks": 8,
+          "after_gc": 64,
+          "digest": "736981fbf58a682c9e2003b64e29616cfc10e7d20c6e21d26c5688936dffff08"
+        },
+        "escaped": {
+          "us": 54.083307846807514,
+          "requests": 57,
+          "live": 33426,
+          "peak": 34608,
+          "live_blocks": 9,
+          "after_gc": 64,
+          "digest": "1528640cc1276d8be9e9c6716b6afda88c14fc371ceb6a022a7a79227791ccc1"
+        },
+        "strings": {
+          "us": 74.71482191855709,
+          "requests": 52,
+          "live": 33349,
+          "peak": 34531,
+          "live_blocks": 8,
+          "after_gc": 64,
+          "digest": "ad457b3c92a426dbcc965b904564e275cac2806879dd5ff02c3f9ad284c6be51"
+        },
+        "events": {
+          "us": 1269.0625007962808,
+          "requests": 25389,
+          "live": 1183934,
+          "peak": 1185116,
+          "live_blocks": 17153,
+          "after_gc": 96,
+          "digest": "a74af77e4be91f67d7c321ae95f8ea4d821c63b78a8f09a19e8879227b1e93cc"
+        },
+        "orders": {
+          "us": 561.3593748421408,
+          "requests": 11320,
+          "live": 885422,
+          "peak": 886604,
+          "live_blocks": 11274,
+          "after_gc": 96,
+          "digest": "1a80002045e1ea39bb4830d234c1a0ad5e94a936a8df378fcbe14139dc1ae889"
+        },
+        "rss": {
+          "before": 32702464,
+          "held": 55984128,
+          "after_gc": 35012608,
+          "peak": 55967744
+        },
+        "orders_100k": {
+          "us": 15057.916655981293,
+          "requests": 299059,
+          "live": 22368622,
+          "peak": 22369804,
+          "statuses": 1,
+          "amounts": 1
+        }
+      }
+    },
+    {
+      "opt": {
+        "orders": {
+          "us": 571.750002563931,
+          "requests": 11320,
+          "live": 885422,
+          "peak": 886604,
+          "live_blocks": 11275,
+          "after_gc": 96,
+          "digest": "1a80002045e1ea39bb4830d234c1a0ad5e94a936a8df378fcbe14139dc1ae889"
+        },
+        "events": {
+          "us": 1306.0468700132333,
+          "requests": 25389,
+          "live": 1183934,
+          "peak": 1185116,
+          "live_blocks": 17153,
+          "after_gc": 96,
+          "digest": "a74af77e4be91f67d7c321ae95f8ea4d821c63b78a8f09a19e8879227b1e93cc"
+        },
+        "strings": {
+          "us": 74.17593410031662,
+          "requests": 52,
+          "live": 33349,
+          "peak": 34531,
+          "live_blocks": 8,
+          "after_gc": 64,
+          "digest": "ad457b3c92a426dbcc965b904564e275cac2806879dd5ff02c3f9ad284c6be51"
+        },
+        "escaped": {
+          "us": 53.80453792615579,
+          "requests": 57,
+          "live": 33426,
+          "peak": 34608,
+          "live_blocks": 9,
+          "after_gc": 64,
+          "digest": "1528640cc1276d8be9e9c6716b6afda88c14fc371ceb6a022a7a79227791ccc1"
+        },
+        "numbers": {
+          "us": 73.94193499883423,
+          "requests": 52,
+          "live": 33336,
+          "peak": 34518,
+          "live_blocks": 8,
+          "after_gc": 64,
+          "digest": "736981fbf58a682c9e2003b64e29616cfc10e7d20c6e21d26c5688936dffff08"
+        },
+        "unique_strings": {
+          "us": 115.58533324638293,
+          "requests": 4147,
+          "live": 254488,
+          "peak": 255670,
+          "live_blocks": 4103,
+          "after_gc": 96,
+          "digest": "8dc1c786abd69500a318477aa760eaa058547fe6501e1ccc51d5b2d1bc9e223c"
+        },
+        "unique_numbers": {
+          "us": 102.48770570901574,
+          "requests": 4147,
+          "live": 164376,
+          "peak": 165558,
+          "live_blocks": 4103,
+          "after_gc": 96,
+          "digest": "b97c2573acc6788b369ce31511b03f2736d6cc512c79f2ae641699ceef516943"
+        },
+        "small_numbers": {
+          "us": 60.379032611406295,
+          "requests": 51,
+          "live": 33304,
+          "peak": 34486,
+          "live_blocks": 7,
+          "after_gc": 64,
+          "digest": "ffee59fb16c9d73b43838991e975fbd888decc4fe92fd6ce4017f9d786724f19"
+        },
+        "small_doc": {
+          "us": 0.6472249981015921,
+          "requests": 16,
+          "live": 590,
+          "peak": 1804,
+          "live_blocks": 11,
+          "after_gc": 32,
+          "digest": "66f3425f3794aa77dfcc6ef31fce3993756b2f6aa83ccac10a5f0378c83dc3a4"
+        },
+        "keys": {
+          "us": 383.7083557820214,
+          "requests": 11318,
+          "live": 885326,
+          "peak": 886508,
+          "live_blocks": 11272,
+          "after_gc": 96,
+          "digest": "40901b645836b9d6653effa4a8b40d6f59fb18321f8dd75451c9eccfd9edb959"
+        },
+        "key_collisions": {
+          "us": 641.6923088881259,
+          "requests": 19510,
+          "live": 885512,
+          "peak": 886694,
+          "live_blocks": 11274,
+          "after_gc": 96,
+          "digest": "9af41363544866f12b11c878f5e780b0118b264a3ad48e452add6b473642184e"
+        },
+        "rss": {
+          "before": 32260096,
+          "held": 55558144,
+          "after_gc": 34586624,
+          "peak": 55525376
+        },
+        "orders_100k": {
+          "us": 15261.805655124286,
+          "requests": 299059,
+          "live": 22368622,
+          "peak": 22369804,
+          "statuses": 1,
+          "amounts": 1
+        }
+      },
+      "base": {
+        "orders": {
+          "us": 979.1980046429671,
+          "requests": 31798,
+          "live": 1200953,
+          "peak": 1202135,
+          "live_blocks": 19468,
+          "after_gc": 96,
+          "digest": "1a80002045e1ea39bb4830d234c1a0ad5e94a936a8df378fcbe14139dc1ae889"
+        },
+        "events": {
+          "us": 1420.0261284713633,
+          "requests": 41015,
+          "live": 1609265,
+          "peak": 1610447,
+          "live_blocks": 24589,
+          "after_gc": 96,
+          "digest": "a74af77e4be91f67d7c321ae95f8ea4d821c63b78a8f09a19e8879227b1e93cc"
+        },
+        "strings": {
+          "us": 104.5287108152277,
+          "requests": 4148,
+          "live": 217688,
+          "peak": 218870,
+          "live_blocks": 4104,
+          "after_gc": 96,
+          "digest": "ad457b3c92a426dbcc965b904564e275cac2806879dd5ff02c3f9ad284c6be51"
+        },
+        "escaped": {
+          "us": 306.3525386656133,
+          "requests": 20533,
+          "live": 303760,
+          "peak": 304942,
+          "live_blocks": 4105,
+          "after_gc": 96,
+          "digest": "1528640cc1276d8be9e9c6716b6afda88c14fc371ceb6a022a7a79227791ccc1"
+        },
+        "numbers": {
+          "us": 101.10178702800978,
+          "requests": 4148,
+          "live": 164440,
+          "peak": 165622,
+          "live_blocks": 4104,
+          "after_gc": 96,
+          "digest": "736981fbf58a682c9e2003b64e29616cfc10e7d20c6e21d26c5688936dffff08"
+        },
+        "unique_strings": {
+          "us": 109.05162032161441,
+          "requests": 4148,
+          "live": 254552,
+          "peak": 255734,
+          "live_blocks": 4104,
+          "after_gc": 96,
+          "digest": "8dc1c786abd69500a318477aa760eaa058547fe6501e1ccc51d5b2d1bc9e223c"
+        },
+        "unique_numbers": {
+          "us": 100.72198394899729,
+          "requests": 4148,
+          "live": 164440,
+          "peak": 165622,
+          "live_blocks": 4104,
+          "after_gc": 96,
+          "digest": "b97c2573acc6788b369ce31511b03f2736d6cc512c79f2ae641699ceef516943"
+        },
+        "small_numbers": {
+          "us": 58.74103210586053,
+          "requests": 52,
+          "live": 33368,
+          "peak": 34550,
+          "live_blocks": 8,
+          "after_gc": 64,
+          "digest": "ffee59fb16c9d73b43838991e975fbd888decc4fe92fd6ce4017f9d786724f19"
+        },
+        "small_doc": {
+          "us": 0.6389916990883648,
+          "requests": 18,
+          "live": 774,
+          "peak": 1988,
+          "live_blocks": 13,
+          "after_gc": 32,
+          "digest": "66f3425f3794aa77dfcc6ef31fce3993756b2f6aa83ccac10a5f0378c83dc3a4"
+        },
+        "keys": {
+          "us": 611.2113561747329,
+          "requests": 19510,
+          "live": 885510,
+          "peak": 886692,
+          "live_blocks": 11274,
+          "after_gc": 96,
+          "digest": "40901b645836b9d6653effa4a8b40d6f59fb18321f8dd75451c9eccfd9edb959"
+        },
+        "key_collisions": {
+          "us": 619.4006911335656,
+          "requests": 19510,
+          "live": 885512,
+          "peak": 886694,
+          "live_blocks": 11274,
+          "after_gc": 96,
+          "digest": "9af41363544866f12b11c878f5e780b0118b264a3ad48e452add6b473642184e"
+        },
+        "rss": {
+          "before": 32653312,
+          "held": 63963136,
+          "after_gc": 35651584,
+          "peak": 63946752
+        },
+        "orders_100k": {
+          "us": 25440.97233718882,
+          "requests": 799057,
+          "live": 30068761,
+          "peak": 30069943,
+          "statuses": 100000,
+          "amounts": 100000
+        }
+      }
+    }
+  ]
+}

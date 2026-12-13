@@ -1,10 +1,10 @@
 # Python on Steroids
 
-**A CPython 3.15.3 fork that speeds up common Python operations while keeping the same imports and public APIs.** Build the interpreter once, create a virtual environment with it, and run your existing code. The optimizations are written in C and Python. You need no Rust toolchain or extra runtime package.
+**A CPython 3.15.3 fork that speeds up common Python operations and reduces memory use while keeping the same imports and public APIs.** Build the interpreter once, create a virtual environment with it, and run your existing code. The optimizations are written in C and Python. You need no Rust toolchain or extra runtime package.
 
 ![A cobalt-blue python curves around a metal processor on a yellow background.](.github/assets/python-on-steroids.jpg)
 
-[Results](#results) · [Memory use](#memory-use) · [What changed](#what-changed) · [Install the interpreter](#install-the-interpreter) · [Optional libraries](#libraries) · [Reproduce the benchmarks](benchmarks/stdlib/combined/README.md)
+[Results](#results) · [Memory use](#memory-use) · [What changed](#what-changed) · [Install the interpreter](#install-the-interpreter) · [Optional libraries](#libraries) · [Verification](#verification)
 
 ## Results
 
@@ -27,6 +27,38 @@ Times are medians from 12 pairs of fresh processes. Percentages come from the pa
 
 ## Memory use
 
+**Decoding 100,000 orders saved 7.34 MiB while the result was in use.** The same call took about 15 ms, down from 26 ms. Both measurements come from the Apple M4 test machine.
+
+The two memory updates cover different parts of a workload. [M01](benchmarks/memory/m01/README.md) reduces the temporary space used to process data. M02 also reduces the space occupied by the decoded result when many records contain the same values.
+
+The tables report peak allocations tracked by `tracemalloc` after preparing the input. Where shown, peak resident memory (RSS) includes the interpreter, the input and the rest of the process. Each update uses the previous build as its baseline.
+
+### M02 · Repeated JSON values
+
+The test used distinct order IDs with the same status and amount. You can try the workload with the standard library.
+
+```python
+import json
+
+payload = "[" + ",".join(
+    '{"id":%d,"amount":1500,"status":"paid"}' % i for i in range(100_000)
+) + "]"
+orders = json.loads(payload)
+```
+
+Each order is still a separate dictionary. In this test, all orders shared one `"paid"` string and one `1500` integer, down from 100,000 copies of each. The [C decoder](Modules/_json.c) releases its lookup tables after each call.
+
+| 100,000 orders | M01 | M02 | Reduction |
+| --- | ---: | ---: | ---: |
+| Peak additional allocations | 28.68 MiB | 21.33 MiB | 25.61% |
+| Peak process RSS | 60.68 MiB | 53.34 MiB | 12.31% |
+| Allocation requests | 799,057 | 299,059 | 62.57% |
+| Decode time | 25.87 ms | 14.93 ms | 41.91% |
+
+**How much repetition matters.** An array of 4,096 events with unique IDs and usernames, three statuses and four Ukrainian cities used 26.41% less peak traced memory and took 14.23% less time. Arrays of unique integers or strings used almost the same memory and took up to 2.64% longer.
+
+The decoder can reuse short strings and integers within one document. It keeps separate lists and dictionaries and still calls custom numeric parsers for every value. Use `==` to compare values because sharing is opportunistic. [M02 measurements, limits and reproduction steps](benchmarks/memory/m02/README.md)
+
 ### M01 · Smaller buffers
 
 M01 reduces temporary copies and the space reserved for small CSV records. The table shows **peak additional bytes** tracked by `tracemalloc` after preparing the inputs, compared with `4ef6ebb`.
@@ -34,8 +66,10 @@ M01 reduces temporary copies and the space reserved for small CSV records. The t
 | Workload | Before | M01 | Reduction |
 | --- | ---: | ---: | ---: |
 | Keep 100 CSV writers open after one short row each | 13,134,266 | 52,666 | 99.60% |
+| Keep 100 CSV readers open after one row with a quoted field each | 1,676,376 | 89,176 | 94.68% |
 | Encode a JSON array containing 256 KiB of ASCII text with newlines | 664,631 | 369,676 | 44.38% |
 | Read 128 characters from `StringIO` initialized with 256 KiB of ASCII text | 1,048,945 | 425 | 99.96% |
+| Collect all 32,768 lines from the same text into a list | 2,931,744 | 1,883,224 | 35.76% |
 | Decode 256 KiB of Base64 text into 192 KiB of data | 459,098 | 196,921 | 57.11% |
 
 Whole-process savings depend on the workload. In a separate test, reading a prefix from an existing 8 MiB string reduced peak process memory from 62.8 to 30.8 MiB. Overwriting the start of the string still requires a full edit buffer. [M01 measurements, trade-offs and reproduction steps](benchmarks/memory/m01/README.md)
@@ -155,6 +189,14 @@ python -m pip install ./libraries/requests ./libraries/jinja2
 
 ## Verification
 
-We tested both a release build and a free-threaded debug build on macOS. Each passed 12 targeted CPython test suites and 269,586 comparisons against the earlier implementation. The comparison scripts check outputs, exceptions and edge cases. Linux and Windows builds remain unverified for this set of changes.
+Both the release build and the free-threaded debug build passed the checks below on macOS arm64. The comparison counts apply to each build separately. Linux and Windows remain unverified for these changes.
 
-[Run the checks](benchmarks/stdlib/combined/README.md#reproduce-the-comparison) · [Upstream CPython documentation](README.rst) · [License](LICENSE)
+| Changes | Baseline | Comparisons per build | What the checks cover |
+| --- | --- | ---: | --- |
+| [Standard library speedups](benchmarks/stdlib/combined/README.md#reproduce-the-comparison) | `1fc2f17` | 269,586 | Outputs, exceptions and edge cases across the three groups |
+| [M01 buffers](benchmarks/memory/m01/README.md#reproduce) | `4ef6ebb` | 48,567 | CSV quoting, Unicode, stream state, Base64 errors and warnings |
+| [M02 JSON decoding](benchmarks/memory/m02/README.md#reproduce) | [M01](https://github.com/DimaSerebrich/python-on-steroids/commit/bd1a26834560cabda434c7d2937f88ea543a505d) | 12,790 | Repeated values, hooks, offsets, malformed input and escape boundaries |
+
+Both memory updates passed targeted reference leak checks. For M02, eight workers also shared one JSON decoder across 2,000 calls per build. Each report links to the scripts, raw samples and commands for reproducing its measurements.
+
+[Upstream CPython documentation](README.rst) · [License](LICENSE)

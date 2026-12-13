@@ -12,6 +12,7 @@
 #include "pycore_ceval.h"         // _Py_EnterRecursiveCall()
 #include "pycore_critical_section.h" // Py_BEGIN_CRITICAL_SECTION_SEQUENCE_FAST()
 #include "pycore_global_strings.h" // _Py_ID()
+#include "pycore_long.h"          // _PY_IS_SMALL_INT()
 #include "pycore_pyerrors.h"      // _PyErr_FormatNote
 #include "pycore_runtime.h"       // _PyRuntime
 #include "pycore_tuple.h"         // _PyTuple_FromPair
@@ -78,6 +79,31 @@ static PyMemberDef encoder_members[] = {
     {NULL}
 };
 
+/* Each scan owns its value references, including during calls to hooks.
+   Bound both the number of entries and the size of individual strings. */
+#define KEY_SLOTS 16
+#define STRING_SLOTS 16
+#define MISS_LIMIT 32
+#define MAX_VALUE_CHARS 64
+#define INTEGER_SLOTS 4
+
+typedef struct {
+    PyObject *keys;
+    PyObject *strings[STRING_SLOTS][2];
+    unsigned int used_slots;
+    PyObject *recent_keys[KEY_SLOTS];  /* owned until promotion */
+    PyObject *escaped;
+    Py_ssize_t escaped_start;
+    Py_ssize_t escaped_length;
+    struct {
+        int64_t value;
+        PyObject *obj;
+    } integers[INTEGER_SLOTS];
+    unsigned int next_integer;
+    unsigned int string_misses;
+    unsigned int integer_misses;
+} ScanMemo;
+
 /* Forward decls */
 
 static PyObject *
@@ -86,7 +112,7 @@ static PyObject *
 py_encode_basestring_ascii(PyObject* Py_UNUSED(self), PyObject *pystr);
 
 static PyObject *
-scan_once_unicode(PyScannerObject *s, PyObject *memo, PyObject *pystr, Py_ssize_t idx, Py_ssize_t *next_idx_ptr);
+scan_once_unicode(PyScannerObject *s, ScanMemo *memo, PyObject *pystr, Py_ssize_t idx, Py_ssize_t *next_idx_ptr);
 static PyObject *
 _build_rval_index_tuple(PyObject *rval, Py_ssize_t idx);
 static PyObject *
@@ -593,8 +619,62 @@ _build_rval_index_tuple(PyObject *rval, Py_ssize_t idx) {
     return _PyTuple_FromPairSteal(rval, pyidx);
 }
 
+/* Compare the full contents, including any embedded nulls. The source
+   document can have a wider character representation than the slice. */
+static inline bool
+matches_slice(PyObject *prev, int kind, const void *data, Py_ssize_t n)
+{
+    if (PyUnicode_GET_LENGTH(prev) != n) {
+        return false;
+    }
+    if (PyUnicode_KIND(prev) == kind) {
+        return memcmp(PyUnicode_DATA(prev), data, n * kind) == 0;
+    }
+    for (Py_ssize_t i = 0; i < n; i++) {
+        if (PyUnicode_READ_CHAR(prev, i) != PyUnicode_READ(kind, data, i)) {
+            return false;
+        }
+    }
+    return true;
+}
+
+/* Stop probing each kind of value independently after a run of misses.
+   Two entries per slot let alternating values survive a collision. */
+static inline PyObject *
+value_string(ScanMemo *memo, PyObject *text, Py_ssize_t start, Py_ssize_t end)
+{
+    Py_ssize_t n = end - start;
+    assert(memo != NULL && n >= 2 && n <= MAX_VALUE_CHARS);
+    int kind = PyUnicode_KIND(text);
+    const char *data = (const char *)PyUnicode_DATA(text) + start * kind;
+    unsigned int slot = (n + PyUnicode_READ(kind, data, 0) * 7 +
+                         PyUnicode_READ(kind, data, n - 1) * 13) % STRING_SLOTS;
+    PyObject **pair = memo->strings[slot];
+    if (pair[0] != NULL && matches_slice(pair[0], kind, data, n)) {
+        memo->string_misses = 0;
+        return Py_NewRef(pair[0]);
+    }
+    if (pair[1] != NULL && matches_slice(pair[1], kind, data, n)) {
+        memo->string_misses = 0;
+        PyObject *value = pair[1];
+        pair[1] = pair[0];
+        pair[0] = value;
+        return Py_NewRef(value);
+    }
+    PyObject *value = PyUnicode_Substring(text, start, end);
+    if (value != NULL) {
+        memo->string_misses++;
+        memo->used_slots |= 1U << slot;
+        Py_XDECREF(pair[1]);
+        pair[1] = pair[0];
+        pair[0] = Py_NewRef(value);
+    }
+    return value;
+}
+
 static PyObject *
-scanstring_unicode(PyObject *pystr, Py_ssize_t end, int strict, Py_ssize_t *next_end_ptr)
+scanstring_unicode(ScanMemo *memo, PyObject *pystr, Py_ssize_t end,
+                   int strict, Py_ssize_t *next_end_ptr)
 {
     /* Read the JSON string from PyUnicode pystr.
     end is the index of the first character after the quote.
@@ -647,7 +727,14 @@ scanstring_unicode(PyObject *pystr, Py_ssize_t end, int strict, Py_ssize_t *next
         if (c == '"') {
             // Fast path for simple case.
             if (writer == NULL) {
-                PyObject *ret = PyUnicode_Substring(pystr, end, next);
+                PyObject *ret;
+                if (memo != NULL && memo->string_misses < MISS_LIMIT &&
+                    next - end >= 2 && next - end <= MAX_VALUE_CHARS) {
+                    ret = value_string(memo, pystr, end, next);
+                }
+                else {
+                    ret = PyUnicode_Substring(pystr, end, next);
+                }
                 if (ret == NULL) {
                     goto bail;
                 }
@@ -659,6 +746,16 @@ scanstring_unicode(PyObject *pystr, Py_ssize_t end, int strict, Py_ssize_t *next
             raise_errmsg("Unterminated string starting at", pystr, begin);
             goto bail;
         } else if (writer == NULL) {
+            /* For repeated escapes, compare the entire
+               previously validated spelling, including its closing quote. */
+            if (memo != NULL && memo->escaped != NULL &&
+                memo->escaped_length <= len - end &&
+                memcmp((const char *)buf + end * kind,
+                       (const char *)buf + memo->escaped_start * kind,
+                       memo->escaped_length * kind) == 0) {
+                *next_end_ptr = end + memo->escaped_length;
+                return Py_NewRef(memo->escaped);
+            }
             writer = PyUnicodeWriter_Create(0);
             if (writer == NULL) {
                 goto bail;
@@ -764,6 +861,19 @@ scanstring_unicode(PyObject *pystr, Py_ssize_t end, int strict, Py_ssize_t *next
     }
 
     rval = PyUnicodeWriter_Finish(writer);
+    /* Escaped strings must be compared after unescaping. */
+    if (memo != NULL && rval != NULL && memo->string_misses < MISS_LIMIT &&
+        PyUnicode_GET_LENGTH(rval) <= MAX_VALUE_CHARS) {
+        if (PyUnicode_GET_LENGTH(rval) >= 2) {
+            PyObject *value = value_string(memo, rval, 0, PyUnicode_GET_LENGTH(rval));
+            Py_SETREF(rval, value);
+        }
+        if (rval != NULL && end - begin - 1 <= MAX_VALUE_CHARS) {
+            memo->escaped_start = begin + 1;
+            memo->escaped_length = end - begin - 1;
+            Py_XSETREF(memo->escaped, Py_NewRef(rval));
+        }
+    }
     *next_end_ptr = end;
     return rval;
 
@@ -797,7 +907,7 @@ py_scanstring_impl(PyObject *module, PyObject *pystr, Py_ssize_t end,
 /*[clinic end generated code: output=961740cfae07cdb3 input=6d5abb5947ccc297]*/
 {
     Py_ssize_t next_end = -1;
-    PyObject *rval = scanstring_unicode(pystr, end, strict, &next_end);
+    PyObject *rval = scanstring_unicode(NULL, pystr, end, strict, &next_end);
     return _build_rval_index_tuple(rval, next_end);
 }
 
@@ -869,8 +979,85 @@ scanner_clear(PyObject *op)
     return 0;
 }
 
+static void
+release_keys(ScanMemo *memo)
+{
+    for (int i = 0; i < KEY_SLOTS; i++) {
+        Py_XDECREF(memo->recent_keys[i]);
+    }
+}
+
+/* Start with a small table of plain keys. On a collision or escape, the
+   dictionary takes ownership and preserves key identity across evictions. */
+static int
+promote_keys(ScanMemo *memo)
+{
+    PyObject *keys = PyDict_New();
+    if (keys == NULL) {
+        return -1;
+    }
+    for (int i = 0; i < KEY_SLOTS; i++) {
+        PyObject *key = memo->recent_keys[i];
+        if (key != NULL && PyDict_SetItem(keys, key, key) < 0) {
+            Py_DECREF(keys);
+            return -1;
+        }
+    }
+    memo->keys = keys;
+    release_keys(memo);  /* entries are now borrowed from keys */
+    return 0;
+}
+
+static inline PyObject *
+scan_key(ScanMemo *memo, PyObject *text, Py_ssize_t start, int strict,
+         Py_ssize_t *next)
+{
+    int kind = PyUnicode_KIND(text);
+    const void *data = PyUnicode_DATA(text);
+    Py_ssize_t remaining = PyUnicode_GET_LENGTH(text) - start;
+    unsigned int slot = remaining ? PyUnicode_READ(kind, data, start) % KEY_SLOTS : 0;
+    PyObject *recent = memo->recent_keys[slot];
+    if (recent != NULL) {
+        Py_ssize_t n = PyUnicode_GET_LENGTH(recent);
+        if (n < remaining && PyUnicode_READ(kind, data, start + n) == '"' &&
+            matches_slice(recent, kind, (const char *)data + start * kind, n)) {
+            *next = start + n + 1;
+            return Py_NewRef(recent);
+        }
+    }
+
+    PyObject *key = scanstring_unicode(NULL, text, start, strict, next);
+    if (key == NULL) {
+        return NULL;
+    }
+    /* Every escape consumes more input than its decoded length. Only
+       cache plain spellings so that a hit cannot skip validation. */
+    Py_ssize_t n = PyUnicode_GET_LENGTH(key);
+    bool plain = n <= MAX_VALUE_CHARS && *next - start - 1 == n;
+    if (memo->keys == NULL) {
+        if (plain && recent == NULL) {
+            memo->recent_keys[slot] = Py_NewRef(key);
+            return key;
+        }
+        if (promote_keys(memo) < 0) {
+            Py_DECREF(key);
+            return NULL;
+        }
+    }
+    PyObject *canonical;
+    int rc = PyDict_SetDefaultRef(memo->keys, key, key, &canonical);
+    Py_DECREF(key);
+    if (rc < 0) {
+        return NULL;
+    }
+    if (plain) {
+        memo->recent_keys[slot] = canonical;
+    }
+    return canonical;
+}
+
 static PyObject *
-_parse_object_unicode(PyScannerObject *s, PyObject *memo, PyObject *pystr, Py_ssize_t idx, Py_ssize_t *next_idx_ptr)
+_parse_object_unicode(PyScannerObject *s, ScanMemo *memo, PyObject *pystr, Py_ssize_t idx, Py_ssize_t *next_idx_ptr)
 {
     /* Read a JSON object from PyUnicode pystr.
     idx is the index of the first character after the opening curly brace.
@@ -906,20 +1093,15 @@ _parse_object_unicode(PyScannerObject *s, PyObject *memo, PyObject *pystr, Py_ss
     /* only loop if the object is non-empty */
     if (idx > end_idx || PyUnicode_READ(kind, str, idx) != '}') {
         while (1) {
-            PyObject *memokey;
-
             /* read key */
             if (idx > end_idx || PyUnicode_READ(kind, str, idx) != '"') {
                 raise_errmsg("Expecting property name enclosed in double quotes", pystr, idx);
                 goto bail;
             }
-            key = scanstring_unicode(pystr, idx + 1, s->strict, &next_idx);
-            if (key == NULL)
-                goto bail;
-            if (PyDict_SetDefaultRef(memo, key, key, &memokey) < 0) {
+            key = scan_key(memo, pystr, idx + 1, s->strict, &next_idx);
+            if (key == NULL) {
                 goto bail;
             }
-            Py_SETREF(key, memokey);
             idx = next_idx;
 
             /* skip whitespace between key and : delimiter, read :, skip whitespace */
@@ -1001,7 +1183,7 @@ bail:
 }
 
 static PyObject *
-_parse_array_unicode(PyScannerObject *s, PyObject *memo, PyObject *pystr, Py_ssize_t idx, Py_ssize_t *next_idx_ptr) {
+_parse_array_unicode(PyScannerObject *s, ScanMemo *memo, PyObject *pystr, Py_ssize_t idx, Py_ssize_t *next_idx_ptr) {
     /* Read a JSON array from PyUnicode pystr.
     idx is the index of the first character after the opening brace.
     *next_idx_ptr is a return-by-reference index to the first character after
@@ -1111,8 +1293,38 @@ _parse_constant(PyScannerObject *s, const char *constant, Py_ssize_t idx, Py_ssi
     return rval;
 }
 
+/* Only used for the built-in integer parser and at most 18 digits. */
+static inline PyObject *
+value_integer(ScanMemo *memo, int64_t value)
+{
+    if (_PY_IS_SMALL_INT(value) || memo->integer_misses == MISS_LIMIT) {
+        return PyLong_FromLongLong(value);
+    }
+    for (unsigned int i = 0; i < INTEGER_SLOTS; i++) {
+        /* Zero is a small integer and never occupies a slot. */
+        if (memo->integers[i].value == value) {
+            memo->integer_misses = 0;
+            /* Protect a recurring amount interleaved with unique IDs. */
+            if (memo->next_integer % INTEGER_SLOTS == i) {
+                memo->next_integer++;
+            }
+            return Py_NewRef(memo->integers[i].obj);
+        }
+    }
+    PyObject *rval = PyLong_FromLongLong(value);
+    if (rval != NULL) {
+        memo->integer_misses++;
+        unsigned int i = memo->next_integer++ % INTEGER_SLOTS;
+        memo->integers[i].value = value;
+        Py_XSETREF(memo->integers[i].obj, Py_NewRef(rval));
+    }
+    return rval;
+}
+
 static PyObject *
-_match_number_unicode(PyScannerObject *s, PyObject *pystr, Py_ssize_t start, Py_ssize_t *next_idx_ptr) {
+_match_number_unicode(PyScannerObject *s, ScanMemo *memo, PyObject *pystr,
+                      Py_ssize_t start, Py_ssize_t *next_idx_ptr)
+{
     /* Read a JSON number from PyUnicode pystr.
     idx is the index of the first character of the number
     *next_idx_ptr is a return-by-reference index to the first character after
@@ -1204,7 +1416,7 @@ _match_number_unicode(PyScannerObject *s, PyObject *pystr, Py_ssize_t start, Py_
                 value = value * 10 + (PyUnicode_READ(kind, str, i) - '0');
             }
             *next_idx_ptr = idx;
-            return PyLong_FromLongLong(negative ? -value : value);
+            return value_integer(memo, negative ? -value : value);
         }
     }
 
@@ -1241,7 +1453,7 @@ _match_number_unicode(PyScannerObject *s, PyObject *pystr, Py_ssize_t start, Py_
 }
 
 static PyObject *
-scan_once_unicode(PyScannerObject *s, PyObject *memo, PyObject *pystr, Py_ssize_t idx, Py_ssize_t *next_idx_ptr)
+scan_once_unicode(PyScannerObject *s, ScanMemo *memo, PyObject *pystr, Py_ssize_t idx, Py_ssize_t *next_idx_ptr)
 {
     /* Read one JSON term (of any kind) from PyUnicode pystr.
     idx is the index of the first character of the term
@@ -1271,7 +1483,7 @@ scan_once_unicode(PyScannerObject *s, PyObject *memo, PyObject *pystr, Py_ssize_
     switch (PyUnicode_READ(kind, str, idx)) {
         case '"':
             /* string */
-            return scanstring_unicode(pystr, idx + 1, s->strict, next_idx_ptr);
+            return scanstring_unicode(memo, pystr, idx + 1, s->strict, next_idx_ptr);
         case '{':
             /* object */
             if (_Py_EnterRecursiveCall(" while decoding a JSON object "
@@ -1346,7 +1558,7 @@ scan_once_unicode(PyScannerObject *s, PyObject *memo, PyObject *pystr, Py_ssize_
             break;
     }
     /* Didn't find a string, object, array, or named constant. Look for a number. */
-    return _match_number_unicode(s, pystr, idx, next_idx_ptr);
+    return _match_number_unicode(s, memo, pystr, idx, next_idx_ptr);
 }
 
 static PyObject *
@@ -1368,13 +1580,26 @@ scanner_call(PyObject *self, PyObject *args, PyObject *kwds)
         return NULL;
     }
 
-    PyObject *memo = PyDict_New();
-    if (memo == NULL) {
-        return NULL;
-    }
+    /* Keep the memo local even when a hook re-enters this scanner. */
+    ScanMemo memo = {0};
     rval = scan_once_unicode(PyScannerObject_CAST(self),
-                             memo, pystr, idx, &next_idx);
-    Py_DECREF(memo);
+                             &memo, pystr, idx, &next_idx);
+    if (memo.keys == NULL) {
+        release_keys(&memo);
+    }
+    else {
+        Py_DECREF(memo.keys);
+    }
+    Py_XDECREF(memo.escaped);
+    for (unsigned int i = 0; memo.used_slots; i++, memo.used_slots >>= 1) {
+        if (memo.used_slots & 1) {
+            Py_DECREF(memo.strings[i][0]);
+            Py_XDECREF(memo.strings[i][1]);
+        }
+    }
+    for (int i = 0; i < INTEGER_SLOTS; i++) {
+        Py_XDECREF(memo.integers[i].obj);
+    }
     if (rval == NULL)
         return NULL;
     return _build_rval_index_tuple(rval, next_idx);

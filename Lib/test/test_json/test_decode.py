@@ -199,4 +199,90 @@ class TestDecode:
 
 
 class TestPyDecode(TestDecode, PyTest): pass
-class TestCDecode(TestDecode, CTest): pass
+
+
+class TestCDecode(TestDecode, CTest):
+    def test_document_local_values(self):
+        doc = self.dumps([dict(id=i, status='paid', amount=-1500)
+                          for i in range(2000)])
+        decoder = self.json.JSONDecoder()
+        rows = decoder.decode(doc)
+        for key in ('status', 'amount'):
+            self.assertEqual(len({id(row[key]) for row in rows}), 1)
+        self.assertEqual([row['id'] for row in rows], list(range(2000)))
+        other = decoder.decode(doc)
+        self.assertIsNot(rows[0]['status'], other[0]['status'])
+        self.assertIsNot(rows[0]['amount'], other[0]['amount'])
+
+    def test_value_width_and_collisions(self):
+        # Equal lengths and endpoints select the same slot.
+        values = ['a1z', 'a2z', 'a1z', 'a3z', 'a2z', 'a\0z', 'aéz',
+                  'a字z', 'a🙂z', 'a\ud800z', 'a\udfffz']
+        values += ['x' * n for n in (0, 1, 2, 63, 64, 65, 1024)]
+        values += [str(i) for i in range(1000)] + [10**17, -10**17] * 20
+        for ascii_only in (True, False):
+            doc = self.dumps(values * 2, ensure_ascii=ascii_only)
+            self.assertEqual(self.loads(doc), values * 2)
+
+    def test_escape_spelling(self):
+        for marker in ('', 'é', '字', '🙂'):
+            doc = (r'["pa\u0069d","paid","pa\u0069d","pa\u0069da",'
+                   r'"a\"b","a\"b","a\u0000b","a\u0000b","' + marker + '"]')
+            a, b, c, d, e, f, g, h, tail = self.loads(doc)
+            self.assertEqual((a, d, e, g, tail), ('paid', 'paida', 'a"b', 'a\0b', marker))
+            self.assertIs(a, b)
+            self.assertIs(a, c)
+            self.assertIs(e, f)
+            self.assertIs(g, h)
+        for suffix in (r'"\u006', r'"\u0061', r'"\u0061\z"', r'"\u0061' + '\0"'):
+            with self.assertRaises(self.JSONDecodeError):
+                self.loads(r'["\u0061",' + suffix + ']')
+
+    def test_key_spelling_and_boundaries(self):
+        doc = (r'{"":0,"":1,"name":2,"na\u006de":3,"number":4,"name":5,'
+               r'"a\"b":6,"a\\b":7,"a\u0000b":8,"a":9,"ab":10}')
+        pairs = self.loads(doc, object_pairs_hook=list)
+        self.assertEqual([k for k, v in pairs],
+                         ['', '', 'name', 'name', 'number', 'name',
+                          'a"b', 'a\\b', 'a\0b', 'a', 'ab'])
+        self.assertIs(pairs[2][0], pairs[3][0])
+        self.assertIs(pairs[2][0], pairs[5][0])
+        for suffix in ('"', '"name', '"name"', '"name" 1', '"name\\x":1}'):
+            with self.assertRaises(self.JSONDecodeError):
+                self.loads('{"name":1,' + suffix)
+
+    def test_key_identity_across_promotion(self):
+        for middle in ('"number"', r'"na\u006de"', '"' + 'a' * 65 + '"'):
+            doc = '[{"name":0,"id":1},{' + middle + ':2},{"name":3,"id":4}]'
+            a, b, c = self.loads(doc, object_pairs_hook=list)
+            self.assertIs(a[0][0], c[0][0])
+            self.assertIs(a[1][0], c[1][0])
+            if b[0][0] == 'name':
+                self.assertIs(a[0][0], b[0][0])
+
+    def test_hooks_reenter_and_fail(self):
+        calls = []
+
+        def parse_int(token):
+            calls.append(token)
+            return [token]
+
+        def hook(obj):
+            obj['nested'] = decoder.decode('["paid",1500]')
+            return obj
+
+        decoder = self.json.JSONDecoder(parse_int=parse_int, object_hook=hook)
+        doc = '["paid",{"amount":1500},"paid",1500]'
+        first, obj, last, number = decoder.decode(doc)
+        self.assertIs(first, last)
+        self.assertIsNot(first, obj['nested'][0])
+        self.assertIsNot(number, obj['amount'])
+        self.assertEqual(calls, ['1500'] * 3)
+
+        def fail(obj):
+            raise RuntimeError('hook failed')
+
+        decoder = self.json.JSONDecoder(object_hook=fail)
+        with self.assertRaisesRegex(RuntimeError, 'hook failed'):
+            decoder.decode(doc)
+        self.assertEqual(decoder.decode('["paid",1500]'), ['paid', 1500])
