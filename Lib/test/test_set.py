@@ -61,6 +61,28 @@ class TestJointOps:
         self.assertRaises(TypeError, self.thetype, [], 2)
         self.assertRaises(TypeError, set().__init__, a=1)
 
+    def test_range_reservation(self):
+        for n in (0, 4, 5, 18, 19, 32, 33, 76, 77, 128, 129, 306, 307,
+                  65535, 65536, 65537):
+            for start, step in ((-7, 1), (100, -3)):
+                source = range(start, start + n * step, step)
+                result = self.thetype(source)
+                self.assertEqual(len(result), n)
+                self.assertEqual(sorted(result), sorted(source))
+                self.assertEqual(result, self.thetype(iter(source)))
+        source = range(10**60, 10**60 + 32)
+        self.assertEqual(sorted(self.thetype(source)), list(source))
+
+    def test_untrusted_length_hint(self):
+        class Items:
+            def __iter__(self):
+                return iter([1, 2, 1])
+
+            def __len__(self):
+                raise AssertionError('unexpected length request')
+
+        self.assertEqual(self.thetype(Items()), {1, 2})
+
     def test_uniquification(self):
         actual = sorted(self.s)
         expected = sorted(self.d)
@@ -419,6 +441,26 @@ class TestJointOps:
 class TestSet(TestJointOps, unittest.TestCase):
     thetype = set
     basetype = set
+
+    @support.cpython_only
+    def test_range_table_size_and_growth(self):
+        for n in (19, 32, 77, 100, 128, 500):
+            result = set(range(n))
+            size = result.__sizeof__()
+            self.assertLess(size, set(iter(range(n))).__sizeof__())
+            result.add(-1)
+            self.assertEqual(result.__sizeof__(), size)
+            result.update(range(n, n * 3))
+            self.assertEqual(sorted(result), list(range(-1, n * 3)))
+
+        result = {None}
+        result.update(range(100))
+        self.assertEqual(result, {None, *range(100)})
+
+        # Growing a compact reservation should not skip the normal size.
+        result = set(range(100))
+        result.update(range(100, 160))
+        self.assertEqual(result.__sizeof__(), set(iter(range(160))).__sizeof__())
 
     def test_init(self):
         s = self.thetype()

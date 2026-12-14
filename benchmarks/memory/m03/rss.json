@@ -1,0 +1,361 @@
+{
+  "scale": 1,
+  "summary": {
+    "list_dict": {
+      "before": {
+        "base": 23887872.0,
+        "opt": 24190976.0,
+        "change_pct": 1.1316172122668444
+      },
+      "held": {
+        "base": 51126272.0,
+        "opt": 45015040.0,
+        "change_pct": -12.01732310019863
+      },
+      "after_gc": {
+        "base": 26689536.0,
+        "opt": 27189248.0,
+        "change_pct": 1.7494837280113362
+      },
+      "peak": {
+        "base": 51118080.0,
+        "opt": 44998656.0,
+        "change_pct": -12.035273055891793
+      }
+    },
+    "dict_fields": {
+      "before": {
+        "base": 23855104.0,
+        "opt": 24125440.0,
+        "change_pct": 0.9601028572503001
+      },
+      "held": {
+        "base": 81518592.0,
+        "opt": 58261504.0,
+        "change_pct": -28.55849471316507
+      },
+      "after_gc": {
+        "base": 79470592.0,
+        "opt": 56180736.0,
+        "change_pct": -29.335374633803024
+      },
+      "peak": {
+        "base": 81510400.0,
+        "opt": 58253312.0,
+        "change_pct": -28.561358711613906
+      }
+    },
+    "set_100": {
+      "before": {
+        "base": 24248320.0,
+        "opt": 23986176.0,
+        "change_pct": -0.4729729729729737
+      },
+      "held": {
+        "base": 66445312.0,
+        "opt": 45613056.0,
+        "change_pct": -31.17363496467226
+      },
+      "after_gc": {
+        "base": 66445312.0,
+        "opt": 45629440.0,
+        "change_pct": -31.148903714794596
+      },
+      "peak": {
+        "base": 66437120.0,
+        "opt": 45613056.0,
+        "change_pct": -31.165963761439166
+      }
+    }
+  },
+  "pairs": [
+    {
+      "base": {
+        "list_dict": {
+          "count": 200000,
+          "before": 24199168,
+          "held": 51445760,
+          "after_gc": 27000832,
+          "peak": 51429376
+        },
+        "dict_fields": {
+          "count": 40000,
+          "before": 23838720,
+          "held": 81494016,
+          "after_gc": 79446016,
+          "peak": 81477632
+        },
+        "set_100": {
+          "count": 5000,
+          "before": 24248320,
+          "held": 66437120,
+          "after_gc": 66437120,
+          "peak": 66420736
+        }
+      },
+      "opt": {
+        "list_dict": {
+          "count": 200000,
+          "before": 24231936,
+          "held": 45056000,
+          "after_gc": 27230208,
+          "peak": 45039616
+        },
+        "dict_fields": {
+          "count": 40000,
+          "before": 24182784,
+          "held": 58343424,
+          "after_gc": 56262656,
+          "peak": 58327040
+        },
+        "set_100": {
+          "count": 5000,
+          "before": 24117248,
+          "held": 45760512,
+          "after_gc": 45776896,
+          "peak": 45760512
+        }
+      }
+    },
+    {
+      "opt": {
+        "list_dict": {
+          "count": 200000,
+          "before": 24199168,
+          "held": 45023232,
+          "after_gc": 27197440,
+          "peak": 45006848
+        },
+        "dict_fields": {
+          "count": 40000,
+          "before": 23855104,
+          "held": 58015744,
+          "after_gc": 55934976,
+          "peak": 57999360
+        },
+        "set_100": {
+          "count": 5000,
+          "before": 23789568,
+          "held": 45432832,
+          "after_gc": 45449216,
+          "peak": 45432832
+        }
+      },
+      "base": {
+        "list_dict": {
+          "count": 200000,
+          "before": 23904256,
+          "held": 51150848,
+          "after_gc": 26705920,
+          "peak": 51134464
+        },
+        "dict_fields": {
+          "count": 40000,
+          "before": 23740416,
+          "held": 81379328,
+          "after_gc": 79331328,
+          "peak": 81379328
+        },
+        "set_100": {
+          "count": 5000,
+          "before": 23871488,
+          "held": 66060288,
+          "after_gc": 66060288,
+          "peak": 66060288
+        }
+      }
+    },
+    {
+      "base": {
+        "list_dict": {
+          "count": 200000,
+          "before": 23838720,
+          "held": 51085312,
+          "after_gc": 26640384,
+          "peak": 51068928
+        },
+        "dict_fields": {
+          "count": 40000,
+          "before": 23871488,
+          "held": 81526784,
+          "after_gc": 79478784,
+          "peak": 81510400
+        },
+        "set_100": {
+          "count": 5000,
+          "before": 24248320,
+          "held": 66453504,
+          "after_gc": 66453504,
+          "peak": 66453504
+        }
+      },
+      "opt": {
+        "list_dict": {
+          "count": 200000,
+          "before": 24297472,
+          "held": 45105152,
+          "after_gc": 27279360,
+          "peak": 45105152
+        },
+        "dict_fields": {
+          "count": 40000,
+          "before": 24150016,
+          "held": 58294272,
+          "after_gc": 56213504,
+          "peak": 58294272
+        },
+        "set_100": {
+          "count": 5000,
+          "before": 23838720,
+          "held": 45481984,
+          "after_gc": 45498368,
+          "peak": 45481984
+        }
+      }
+    },
+    {
+      "opt": {
+        "list_dict": {
+          "count": 200000,
+          "before": 24182784,
+          "held": 45006848,
+          "after_gc": 27181056,
+          "peak": 44990464
+        },
+        "dict_fields": {
+          "count": 40000,
+          "before": 23871488,
+          "held": 58032128,
+          "after_gc": 55951360,
+          "peak": 58015744
+        },
+        "set_100": {
+          "count": 5000,
+          "before": 23871488,
+          "held": 45498368,
+          "after_gc": 45514752,
+          "peak": 45498368
+        }
+      },
+      "base": {
+        "list_dict": {
+          "count": 200000,
+          "before": 23855104,
+          "held": 51101696,
+          "after_gc": 26656768,
+          "peak": 51085312
+        },
+        "dict_fields": {
+          "count": 40000,
+          "before": 23904256,
+          "held": 81559552,
+          "after_gc": 79511552,
+          "peak": 81543168
+        },
+        "set_100": {
+          "count": 5000,
+          "before": 24281088,
+          "held": 66486272,
+          "after_gc": 66486272,
+          "peak": 66469888
+        }
+      }
+    },
+    {
+      "base": {
+        "list_dict": {
+          "count": 200000,
+          "before": 24182784,
+          "held": 51429376,
+          "after_gc": 26984448,
+          "peak": 51412992
+        },
+        "dict_fields": {
+          "count": 40000,
+          "before": 23920640,
+          "held": 81575936,
+          "after_gc": 79527936,
+          "peak": 81575936
+        },
+        "set_100": {
+          "count": 5000,
+          "before": 23855104,
+          "held": 66060288,
+          "after_gc": 66060288,
+          "peak": 66060288
+        }
+      },
+      "opt": {
+        "list_dict": {
+          "count": 200000,
+          "before": 24100864,
+          "held": 44924928,
+          "after_gc": 27099136,
+          "peak": 44908544
+        },
+        "dict_fields": {
+          "count": 40000,
+          "before": 24100864,
+          "held": 58228736,
+          "after_gc": 56147968,
+          "peak": 58228736
+        },
+        "set_100": {
+          "count": 5000,
+          "before": 24100864,
+          "held": 45727744,
+          "after_gc": 45744128,
+          "peak": 45727744
+        }
+      }
+    },
+    {
+      "opt": {
+        "list_dict": {
+          "count": 200000,
+          "before": 24117248,
+          "held": 44941312,
+          "after_gc": 27115520,
+          "peak": 44924928
+        },
+        "dict_fields": {
+          "count": 40000,
+          "before": 24150016,
+          "held": 58294272,
+          "after_gc": 56213504,
+          "peak": 58277888
+        },
+        "set_100": {
+          "count": 5000,
+          "before": 24150016,
+          "held": 45793280,
+          "after_gc": 45809664,
+          "peak": 45793280
+        }
+      },
+      "base": {
+        "list_dict": {
+          "count": 200000,
+          "before": 23871488,
+          "held": 51101696,
+          "after_gc": 26673152,
+          "peak": 51101696
+        },
+        "dict_fields": {
+          "count": 40000,
+          "before": 23838720,
+          "held": 81510400,
+          "after_gc": 79462400,
+          "peak": 81510400
+        },
+        "set_100": {
+          "count": 5000,
+          "before": 24248320,
+          "held": 66469888,
+          "after_gc": 66469888,
+          "peak": 66469888
+        }
+      }
+    }
+  ]
+}

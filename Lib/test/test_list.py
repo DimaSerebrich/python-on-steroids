@@ -303,6 +303,28 @@ class ListTest(list_tests.CommonTest):
         self.assertEqual(iter_size, sys.getsizeof(list([0] * 10)))
         self.assertEqual(iter_size, sys.getsizeof(list(range(10))))
 
+    @cpython_only
+    def test_short_mapping_and_set_reservation(self):
+        for n in range(10):
+            d = {i: str(i) for i in range(n)}
+            for source in (d, d.keys(), d.values(), d.items(), set(d), frozenset(d)):
+                with self.subTest(n=n, source=type(source)):
+                    expected = tuple(source)
+                    result = list(source)
+                    self.assertEqual(tuple(result), expected)
+                    if 1 <= n <= 3:
+                        size = result.__sizeof__()
+                        self.assertEqual(size, list(range(4)).__sizeof__())
+                        result.append(None)
+                        self.assertEqual(result.__sizeof__(), size)
+                        self.assertEqual(tuple(result), expected + (None,))
+                        result.append(None)
+                        self.assertLessEqual(result.__sizeof__(), list(range(8)).__sizeof__())
+                    for prefix in ([], ['prefix']):
+                        old = tuple(prefix)
+                        prefix.extend(source)
+                        self.assertEqual(tuple(prefix), old + expected)
+
     def test_count_index_remove_crashes(self):
         # bpo-38610: The count(), index(), and remove() methods were not
         # holding strong references to list elements while calling

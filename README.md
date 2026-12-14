@@ -27,13 +27,26 @@ Times are medians from 12 pairs of fresh processes. Percentages come from the pa
 
 ## Memory use
 
-**Decoding 100,000 orders saved 7.34 MiB while the result was in use.** The same call took about 15 ms, down from 26 ms. Both measurements come from the Apple M4 test machine.
+The three memory updates target [temporary buffers](benchmarks/memory/m01/README.md), [repeated JSON values](benchmarks/memory/m02/README.md) and [container capacity](benchmarks/memory/m03/README.md). Each comparison uses the previous build as its baseline on the same Apple M4.
 
-The two memory updates cover different parts of a workload. [M01](benchmarks/memory/m01/README.md) reduces the temporary space used to process data. M02 also reduces the space occupied by the decoded result when many records contain the same values.
+### M03 · Container capacity
 
-The tables report peak allocations tracked by `tracemalloc` after preparing the input. Where shown, peak resident memory (RSS) includes the interpreter, the input and the rest of the process. Each update uses the previous build as its baseline.
+M03 uses the known input size to reserve less space in selected `list`, `dict` and `set` operations. The table shows the size of one container measured with `sys.getsizeof`. It excludes the objects stored inside.
+
+| Workload | M02 | M03 | Reduction |
+| --- | ---: | ---: | ---: |
+| Convert a three-key dictionary to a list | 120 B | 88 B | 26.67% |
+| Call `dict.fromkeys` on a set of 32 field names | 1,168 B | 832 B | 28.77% |
+| Call `dict.fromkeys` on an empty set | 224 B | 64 B | 71.43% |
+| Build `set(range(100))` or `frozenset(range(100))` | 8,408 B | 4,312 B | 48.72% |
+
+With 5,000 results of `set(range(100))` held in memory, process RSS fell from 63.37 to 43.50 MiB. Building each set took about 20% less time.
+
+Savings depend on the input and subsequent growth. Lists created from two or three dictionary keys keep room for at least one append. Extending a nonempty list with three keys took 1.25–5.44% longer. Growing a set from 100 to 160 elements took 2.43–3.75% longer and left both builds using the same amount of memory. [M03 timings, process memory and reproduction steps](benchmarks/memory/m03/README.md)
 
 ### M02 · Repeated JSON values
+
+**Decoding 100,000 orders saved 7.34 MiB while the result was in use.** The same call took about 15 ms, down from 26 ms. Peak allocations come from `tracemalloc` after preparing the input. Peak resident memory (RSS) includes the interpreter, the input and the rest of the process.
 
 The test used distinct order IDs with the same status and amount. You can try the workload with the standard library.
 
@@ -196,7 +209,8 @@ Both the release build and the free-threaded debug build passed the checks below
 | [Standard library speedups](benchmarks/stdlib/combined/README.md#reproduce-the-comparison) | `1fc2f17` | 269,586 | Outputs, exceptions and edge cases across the three groups |
 | [M01 buffers](benchmarks/memory/m01/README.md#reproduce) | `4ef6ebb` | 48,567 | CSV quoting, Unicode, stream state, Base64 errors and warnings |
 | [M02 JSON decoding](benchmarks/memory/m02/README.md#reproduce) | [M01](https://github.com/DimaSerebrich/python-on-steroids/commit/bd1a26834560cabda434c7d2937f88ea543a505d) | 12,790 | Repeated values, hooks, offsets, malformed input and escape boundaries |
+| [M03 container capacity](benchmarks/memory/m03/README.md#reproduce) | [M02](https://github.com/DimaSerebrich/python-on-steroids/commit/244573f797d5a270c6ef088eb774e29308b7f884) | 8,765 | Dictionary views, mixed keys, range boundaries and container mutations |
 
-Both memory updates passed targeted reference leak checks. For M02, eight workers also shared one JSON decoder across 2,000 calls per build. Each report links to the scripts, raw samples and commands for reproducing its measurements.
+All three memory updates passed targeted reference leak checks. For M02, eight workers also shared one JSON decoder across 2,000 calls per build. Each report links to the scripts, raw samples and commands for reproducing its measurements.
 
 [Upstream CPython documentation](README.rst) · [License](LICENSE)

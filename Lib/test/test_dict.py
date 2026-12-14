@@ -361,6 +361,46 @@ class DictTest(unittest.TestCase):
             "b": "b",
         })
 
+    @support.cpython_only
+    def test_fromkeys_empty_and_compact(self):
+        for cls in (dict, frozendict):
+            for source in ({}, frozendict(), set(), frozenset()):
+                self.assertEqual(cls.fromkeys(source).__sizeof__(), cls().__sizeof__())
+            for n in (1, 5, 6, 10, 11, 32, 86, 256):
+                keys = {f'field-{i}' for i in range(n)}
+                for source in (keys, frozenset(keys)):
+                    default = []
+                    result = cls.fromkeys(source, default)
+                    self.assertEqual(list(result), list(source))
+                    self.assertTrue(all(v is default for v in result.values()))
+                    self.assertEqual(result.__sizeof__(),
+                                     cls.fromkeys(list(source)).__sizeof__())
+
+    def test_fromkeys_deleted_and_mixed_set_keys(self):
+        class Key(str):
+            def __hash__(self):
+                self.calls += 1
+                return super().__hash__()
+
+        key = Key('special')
+        key.calls = 0
+        source = {str(i) for i in range(48)}
+        for i in range(0, 48, 3):
+            source.remove(str(i))
+        for extra in ((), (key,), (None, 42)):
+            source.update(extra)
+            before = key.calls
+            for cls in (dict, frozendict):
+                result = cls.fromkeys(source, 1)
+                self.assertEqual(list(result), list(source))
+                self.assertTrue(all(v == 1 for v in result.values()))
+            self.assertEqual(key.calls, before)
+
+        sparse = set(map(str, range(1000)))
+        while len(sparse) > 2:
+            sparse.pop()
+        self.assertEqual(list(dict.fromkeys(sparse)), list(sparse))
+
     def test_fromkeys(self):
         self.assertEqual(dict.fromkeys('abc'), {'a':None, 'b':None, 'c':None})
         d = {}

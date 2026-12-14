@@ -40,6 +40,7 @@
 #include "pycore_object.h"              // _PyObject_GC_UNTRACK()
 #include "pycore_pyatomic_ft_wrappers.h"  // FT_ATOMIC_LOAD_SSIZE_RELAXED()
 #include "pycore_pyerrors.h"            // _PyErr_SetKeyError()
+#include "pycore_range.h"               // _PyRangeIterObject
 #include "pycore_setobject.h"           // _PySet_NextEntry() definition
 #include "pycore_weakref.h"             // FT_CLEAR_WEAKREFS()
 
@@ -250,6 +251,20 @@ set_do_lookup(PySetObject *so, setentry *table, size_t mask, PyObject *key,
 
 static int set_table_resize(PySetObject *, Py_ssize_t);
 
+/* Slot counts reached by successive insertions into a small, clean set
+   are 8, 32, 128, 512, ... . A compact initial reservation can land
+   between two such sizes. Rejoin this sequence on the next growth. */
+static inline Py_ssize_t
+set_small_table_size(Py_ssize_t used)
+{
+    assert(used >= 0 && used <= 65536);
+    Py_ssize_t slots = PySet_MINSIZE;
+    while (used * 5 >= (slots - 1) * 3) {
+        slots *= 4;
+    }
+    return slots;
+}
+
 static int
 set_add_entry_takeref(PySetObject *so, PyObject *key, Py_hash_t hash)
 {
@@ -324,6 +339,9 @@ set_add_entry_takeref(PySetObject *so, PyObject *key, Py_hash_t hash)
     FT_ATOMIC_STORE_PTR_RELEASE(entry->key, key);
     if ((size_t)so->fill*5 < mask*3)
         return 0;
+    if (so->used <= 50000 && so->used == so->fill) {
+        return set_table_resize(so, set_small_table_size(so->used) - 1);
+    }
     return set_table_resize(so, so->used>50000 ? so->used*2 : so->used*4);
 
   found_active:
@@ -1262,6 +1280,27 @@ set_update_iterable_lock_held(PySetObject *so, PyObject *other)
     PyObject *it = PyObject_GetIter(other);
     if (it == NULL) {
         return -1;
+    }
+
+    /* Exact ranges have distinct elements. Only use the private iterator
+       created above, never an arbitrary length hint. */
+    if (PyRange_Check(other) && Py_IS_TYPE(it, &PyRangeIter_Type) &&
+        so->fill == 0 && so->mask == PySet_MINSIZE - 1) {
+        long n = ((_PyRangeIterObject *)it)->len;
+        /* Below 19 items there is at most one resize. Cap the initial
+           allocation at 131072 slots, still in the fourfold growth regime. */
+        if (n >= 19 && n <= 65536) {
+            /* Match normal growth in this range. Halve the table only
+               when the smaller table would be at most half full. */
+            Py_ssize_t slots = set_small_table_size(n);
+            if (n <= slots / 4) {
+                slots /= 2;
+            }
+            if (set_table_resize(so, slots - 1) < 0) {
+                Py_DECREF(it);
+                return -1;
+            }
+        }
     }
 
     PyObject *key;

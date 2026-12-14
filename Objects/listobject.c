@@ -1386,6 +1386,19 @@ list_extend_lock_held(PyListObject *self, PyObject *iterable)
     return res;
 }
 
+/* A locked set or dictionary gives the exact number of items. Use the
+   normal first four-slot buffer when it also leaves room for an append.
+   This keeps subsequent single appends on the usual growth sequence. */
+static inline int
+list_reserve_for_extend(PyListObject *self, Py_ssize_t size)
+{
+    if (self->ob_item == NULL && size < 4) {
+        assert(size > 0);
+        return list_preallocate_exact(self, 4);
+    }
+    return list_resize(self, size);
+}
+
 static int
 list_extend_set(PyListObject *self, PySetObject *other)
 {
@@ -1395,7 +1408,7 @@ list_extend_set(PyListObject *self, PySetObject *other)
     if (r == 0) {
         return 0;
     }
-    if (list_resize(self, r) < 0) {
+    if (list_reserve_for_extend(self, r) < 0) {
         return -1;
     }
 
@@ -1423,7 +1436,7 @@ list_extend_dict(PyListObject *self, PyDictObject *dict, int which_item)
     if (r == 0) {
         return 0;
     }
-    if (list_resize(self, r) < 0) {
+    if (list_reserve_for_extend(self, r) < 0) {
         return -1;
     }
 
@@ -1451,7 +1464,7 @@ list_extend_dictitems(PyListObject *self, PyDictObject *dict)
     if (r == 0) {
         return 0;
     }
-    if (list_resize(self, r) < 0) {
+    if (list_reserve_for_extend(self, r) < 0) {
         return -1;
     }
 

@@ -3436,6 +3436,10 @@ dict_dict_fromkeys(PyDictObject *mp, PyObject *iterable, PyObject *value)
 {
     assert(can_modify_dict(mp));
 
+    if (PyDict_GET_SIZE(iterable) == 0) {
+        return mp;
+    }
+
     PyObject *oldvalue;
     Py_ssize_t pos = 0;
     PyObject *key;
@@ -3463,18 +3467,51 @@ dict_set_fromkeys(PyDictObject *mp, PyObject *iterable, PyObject *value)
 {
     assert(can_modify_dict(mp));
 
-    Py_ssize_t pos = 0;
-    PyObject *key;
-    Py_hash_t hash;
-    uint8_t new_size = Py_MAX(
-        estimate_log2_keysize(PySet_GET_SIZE(iterable)),
-        DK_LOG_SIZE(mp->ma_keys));
-    if (dictresize(mp, new_size, 0)) {
+    _Py_CRITICAL_SECTION_ASSERT_OBJECT_LOCKED(iterable);
+    Py_ssize_t size = PySet_GET_SIZE(iterable);
+    if (size == 0) {
+        return mp;
+    }
+
+    /* Check the locked table before allocating. A single non-string
+       would otherwise require a second full-size allocation. Avoid an
+       extra scan for very sparse sets or a destination with observers. */
+    PySetObject *set = _PySet_CAST(iterable);
+    int unicode = (mp->ma_keys == Py_EMPTY_KEYS && set->mask / 8 < size &&
+                   !(FT_ATOMIC_LOAD_UINT64_ACQUIRE(mp->_ma_watcher_tag) &
+                     DICT_WATCHER_MASK));
+    for (Py_ssize_t i = 0; unicode && i <= set->mask; i++) {
+        PyObject *key = set->table[i].key;
+        if (key != NULL && key != _PySet_Dummy && !PyUnicode_CheckExact(key)) {
+            unicode = 0;
+            break;
+        }
+    }
+    uint8_t new_size = Py_MAX(estimate_log2_keysize(size),
+                              DK_LOG_SIZE(mp->ma_keys));
+    if (dictresize(mp, new_size, unicode)) {
         Py_DECREF(mp);
         return NULL;
     }
 
-    _Py_CRITICAL_SECTION_ASSERT_OBJECT_LOCKED(iterable);
+    Py_ssize_t pos = 0;
+    PyObject *key;
+    Py_hash_t hash;
+    if (unicode) {
+        /* Exact string keys from a set are distinct and already hashed.
+           The destination started empty, so no lookup is needed. */
+        while (_PySet_NextEntryRef(iterable, &pos, &key, &hash)) {
+            if (insert_combined_dict(mp, hash, key, Py_NewRef(value)) < 0) {
+                Py_DECREF(value);
+                Py_DECREF(key);
+                Py_DECREF(mp);
+                return NULL;
+            }
+            STORE_USED(mp, mp->ma_used + 1);
+        }
+        ASSERT_CONSISTENT(mp);
+        return mp;
+    }
     while (_PySet_NextEntryRef(iterable, &pos, &key, &hash)) {
         if (insertdict(mp, key, hash, Py_NewRef(value))) {
             Py_DECREF(mp);
