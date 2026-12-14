@@ -1,8 +1,24 @@
 # Beautiful Soup on two CPython 3.15.3 builds
 
-[BS4 on Steroids](https://github.com/DimaSerebrich/bs4-on-steroids) is pinned at [8478b86](https://github.com/DimaSerebrich/bs4-on-steroids/commit/8478b86018a7570b91b11d8eb4dea03348c7b1dd). Its default branch contains the unmodified 4.15.0 package, measurements and profiles. The separate [search prototype](https://github.com/DimaSerebrich/bs4-on-steroids/commit/651a91858d0bb574267e686a4c63b66e961b56a0) scans local tag names directly for searches with a positive limit and skips temporary lists and nested helpers for scalar attributes.
+## Tree construction
 
-## Results
+[BS4 on Steroids](https://github.com/DimaSerebrich/bs4-on-steroids) is pinned to [9d07d65](https://github.com/DimaSerebrich/bs4-on-steroids/commit/9d07d65381ab7ad5524d89bb436ee49e51930d22). The [parser changes](https://github.com/DimaSerebrich/bs4-on-steroids/commit/8fbd165a8ce0c81bf6cd8a5a6547851b449d0155) initialize ordinary text nodes once, reuse the data buffer and avoid temporary collections for common attributes. The lxml builder reuses the first mutable dictionary when attribute names need no namespace conversion.
+
+Each percentage compares the fork with upstream Beautiful Soup 4.15.0 on the same interpreter. Negative values mean less time. The 32 paired blocks used stock CPython 3.15.3 and the M06 revision of Python on Steroids.
+
+| Document | Stock | Modified |
+| --- | ---: | ---: |
+| 100 products, html.parser | −8.15% | −7.50% |
+| 100 products, lxml HTML | −16.20% | −16.51% |
+| 440 attribute-heavy elements, lxml HTML | −29.57% | −24.59% |
+| Namespaced XML, lxml | −10.22% | −8.98% |
+| Parse with html.parser and extract 100 products | −4.29% | −5.14% |
+
+The intervals for the complete parse-and-extract job include zero. On the catalogue, calls to `PageElement.setup` fell from 1,613 to 1,111. With lxml, Python MEM and OBJ allocation requests fell by 20.53% and 20.54%, with less than 1% change in peak traced bytes. Both builds passed 905 tests with seven upstream skips and matched 976 differential cases. [All timings, intervals and memory probes](https://github.com/DimaSerebrich/bs4-on-steroids/blob/9d07d65381ab7ad5524d89bb436ee49e51930d22/benchmarks/trees/README.md)
+
+## Separate search experiment
+
+The [search prototype](https://github.com/DimaSerebrich/bs4-on-steroids/commit/651a91858d0bb574267e686a4c63b66e961b56a0) branched from upstream 4.15.0. The original comparison used M05. [Reproduce the search experiment with those builds](https://github.com/DimaSerebrich/python-on-steroids/blob/01793492dcd480c99e50ef688693d7915ebde0b8/benchmarks/applications/bs4/README.md#reproduce).
 
 On 100 product cards, changing only the interpreter showed no clear gain across the 16 workloads. The prototype reduced search time on **both** interpreters. Percentages are medians of changes within 32 matched blocks. Negative values mean less time. Python compares identical upstream BS4 on the two builds. The last two columns isolate the BS4 changes on each build.
 
@@ -20,7 +36,7 @@ The last row varied across runs. Most of the full job is tree construction. The 
 
 [Full comparison, inputs and raw measurements](https://github.com/DimaSerebrich/bs4-on-steroids/blob/8478b86018a7570b91b11d8eb4dea03348c7b1dd/benchmarks/README.md) · [Stock call stacks](https://github.com/DimaSerebrich/bs4-on-steroids/blob/8478b86018a7570b91b11d8eb4dea03348c7b1dd/benchmarks/results/classic-upstream.txt) · [Modified call stacks](https://github.com/DimaSerebrich/bs4-on-steroids/blob/8478b86018a7570b91b11d8eb4dea03348c7b1dd/benchmarks/results/modified-upstream.txt)
 
-## Reproduce
+## Reproduce the tree comparison
 
 From the Python checkout on macOS with the [build dependencies](../../../README.md#macos-and-linux), run the following in Bash. Both configurations use the same compiler and OpenSSL. A separate source tree for each build ensures that each executable loads the intended standard library.
 
@@ -32,7 +48,7 @@ for kind in classic modified; do
     if [ "$kind" = classic ]; then
         rev=3c3c05ec04b647b404a16fc93ec6ab8bd2e1e2d3
     else
-        rev=035e3e46f5fe2c3fbde2387cc60723c5cc1d8b60
+        rev=777ca6524f34fc777c2b362b611124d39671e64a
     fi
     dir="$lab/$kind"
     mkdir -p "$dir/src" "$dir/out"
@@ -41,9 +57,9 @@ for kind in classic modified; do
     (cd "$dir/out" && ../src/configure --with-openssl="$(brew --prefix openssl@3)" && make -j5)
 done
 export CLASSIC="$lab/classic/out/python.exe" MODIFIED="$lab/modified/out/python.exe"
+export COUNTER="$PWD/benchmarks/memory/m02/count.c"
 cd libraries/bs4
-git fetch origin codex/bs4-search
-"$CLASSIC" -I -S benchmarks/compare.py report benchmarks/results/*.json
+"$CLASSIC" -I -S benchmarks/compare.py report benchmarks/trees/{samples,repeat}.json
 ```
 
-The last command summarizes the recorded data. To collect new samples, run the [BS4 reproduction commands](https://github.com/DimaSerebrich/bs4-on-steroids/blob/8478b86018a7570b91b11d8eb4dea03348c7b1dd/benchmarks/README.md#reproduce) in the same shell. They export both library versions without switching branches, compare outputs, run the tests, capture the call trees and measure all four combinations.
+The last command summarizes the recorded data. To collect new samples and allocator counts, run the [tree benchmark commands](https://github.com/DimaSerebrich/bs4-on-steroids/blob/9d07d65381ab7ad5524d89bb436ee49e51930d22/benchmarks/trees/README.md#reproduce) in the same shell.
