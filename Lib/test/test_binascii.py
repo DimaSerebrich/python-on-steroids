@@ -1408,6 +1408,21 @@ class BinASCIITest(unittest.TestCase):
         eq(a2b_hex(b'A B\nC D\n', ignorechars=bytearray(b' \n')), b'\xab\xcd')
         eq(a2b_hex(b'aBcD', ignorechars=b'ac'), b'\xab\xcd')
 
+    def test_qp_output_size(self):
+        for n in (1, 75, 76, 511, 512, 513, 4096):
+            # Header spaces become underscores even at a line boundary.
+            text = b'a \r\n' * n
+            encoded = b'a_\r\n' * n
+            self.assertEqual(binascii.b2a_qp(self.type2test(text), header=True),
+                             encoded)
+            self.assertEqual(binascii.a2b_qp(self.type2test(encoded), header=True),
+                             text)
+            escapes = b'=00=FF=\r\n' * n + b'='
+            self.assertEqual(binascii.a2b_qp(self.type2test(escapes)),
+                             b'\x00\xff' * n)
+            tabs = self.type2test(b'\t\n' * n)
+            self.assertEqual(binascii.b2a_qp(tabs, quotetabs=True), b'=09\n' * n)
+
     def test_qp(self):
         type2test = self.type2test
         a2b_qp = binascii.a2b_qp

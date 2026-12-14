@@ -795,6 +795,14 @@ bytearray_setitem(PyObject *op, Py_ssize_t i, PyObject *value)
     return ret;
 }
 
+static inline int
+simple_slice(PySliceObject *slice)
+{
+    return (slice->start == Py_None || PyLong_Check(slice->start)) &&
+           (slice->stop == Py_None || PyLong_Check(slice->stop)) &&
+           (slice->step == Py_None || PyLong_Check(slice->step));
+}
+
 static int
 bytearray_ass_subscript_lock_held(PyObject *op, PyObject *index, PyObject *values)
 {
@@ -861,6 +869,12 @@ bytearray_ass_subscript_lock_held(PyObject *op, PyObject *index, PyObject *value
     if (values == NULL) {
         bytes = NULL;
         needed = 0;
+    }
+    else if (PyBytes_CheckExact(values) && simple_slice((PySliceObject *)index)) {
+        /* Immutable bytes cannot alias the destination. Keep custom __index__
+           callbacks on the existing recursive conversion path below. */
+        bytes = PyBytes_AS_STRING(values);
+        needed = PyBytes_GET_SIZE(values);
     }
     else if (values == (PyObject *)self || !PyByteArray_Check(values)) {
         int err;

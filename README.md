@@ -27,7 +27,20 @@ Times are medians from 12 pairs of fresh processes. Percentages come from the pa
 
 ## Memory use
 
-The three memory updates target [temporary buffers](benchmarks/memory/m01/README.md), [repeated JSON values](benchmarks/memory/m02/README.md) and [container capacity](benchmarks/memory/m03/README.md). Each comparison uses the previous build as its baseline on the same Apple M4.
+The four memory updates target [temporary buffers](benchmarks/memory/m01/README.md), [repeated JSON values](benchmarks/memory/m02/README.md), [container capacity](benchmarks/memory/m03/README.md) and [temporary copies](benchmarks/memory/m04/README.md). Each comparison uses the previous build as its baseline on the same Apple M4.
+
+### M04 · Fewer temporary copies
+
+M04 removes intermediate copies when assigning `bytes` to a `bytearray` slice, converting quoted-printable email data and encoding URL queries. These numbers show **peak additional memory per call** measured by `tracemalloc` with a 256 KiB input. The input and the existing destination buffer are excluded.
+
+| Workload | M03 | M04 | Peak reduction |
+| --- | ---: | ---: | ---: |
+| Overwrite an existing bytearray | 262,353 B | 56 B | **99.98%** |
+| Encode plain text with `binascii.b2a_qp` | 538,301 B | 269,167 B | **50.00%** |
+| Decode quoted-printable text with hex escapes | 393,249 B | 262,177 B | **33.33%** |
+| Encode one query value with spaces, `=` and non-ASCII bytes | 1,179,788 B | 524,387 B | **55.55%** |
+
+On an 8 MiB plain query value, peak process memory fell from **47.68 to 39.23 MiB**. For 256 short string pairs, `urlencode()` cut allocation requests **from 539 to 27** and took **54.74% less time**. For 256 integer pairs, requests fell **from 532 to 31** and elapsed time fell **72.25%**. Assigning a `memoryview` to a bytearray still needs a temporary copy. [M04 timings, process memory and reproduction steps](benchmarks/memory/m04/README.md)
 
 ### M03 · Container capacity
 
@@ -210,7 +223,8 @@ Both the release build and the free-threaded debug build passed the checks below
 | [M01 buffers](benchmarks/memory/m01/README.md#reproduce) | `4ef6ebb` | 48,567 | CSV quoting, Unicode, stream state, Base64 errors and warnings |
 | [M02 JSON decoding](benchmarks/memory/m02/README.md#reproduce) | [M01](https://github.com/DimaSerebrich/python-on-steroids/commit/bd1a26834560cabda434c7d2937f88ea543a505d) | 12,790 | Repeated values, hooks, offsets, malformed input and escape boundaries |
 | [M03 container capacity](benchmarks/memory/m03/README.md#reproduce) | [M02](https://github.com/DimaSerebrich/python-on-steroids/commit/244573f797d5a270c6ef088eb774e29308b7f884) | 8,765 | Dictionary views, mixed keys, range boundaries and container mutations |
+| [M04 temporary copies](benchmarks/memory/m04/README.md#reproduce) | [M03](https://github.com/DimaSerebrich/python-on-steroids/commit/66859488796a2898d3fe53fc622ea5ac23c44c7d) | 18,500 | Slice mutations, quoted-printable flags and malformed data, query fields and fallback behavior |
 
-All three memory updates passed targeted reference leak checks. For M02, eight workers also shared one JSON decoder across 2,000 calls per build. Each report links to the scripts, raw samples and commands for reproducing its measurements.
+All four memory updates passed targeted reference leak checks. For M02, eight workers also shared one JSON decoder across 2,000 calls per build. Each report links to the scripts, raw samples and commands for reproducing its measurements.
 
 [Upstream CPython documentation](README.rst) · [License](LICENSE)

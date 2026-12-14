@@ -1897,6 +1897,21 @@ class ByteArrayTest(BaseBytesTest, unittest.TestCase):
         with self.subTest("tp_as_sequence"):
             do_tests(del_as_sequence)
 
+    def test_setslice_from_bytes(self):
+        b = bytearray(b'abc')
+        b[1:2] = b'XYZ'
+        self.assertEqual(b, b'aXYZc')
+        b[1:4] = b'b'
+        with memoryview(b) as view:
+            b[::-2] = b'31'
+            self.assertEqual(view, b'1b3')
+            with self.assertRaises(BufferError):
+                b[:] = b'abcd'
+            with self.assertRaises(ValueError):
+                b[::2] = b'x'
+        b[::2] = b''
+        self.assertEqual(b, b'b')
+
     def test_setslice(self):
         b = bytearray(range(10))
         self.assertEqual(list(b), list(range(10)))

@@ -1588,6 +1588,20 @@ class UrlParseTestCase(unittest.TestCase):
         with self.assertRaises(UnicodeDecodeError):
             urllib.parse.parse_qsl('a=b', separator=b'\xa6')
 
+    def test_urlencode_field_boundaries(self):
+        for n in (0, 1, 63, 64, 65, 4096):
+            pairs = [('', ''), (b'a b', b'\x00' * n), (123, -456),
+                     ('é', 'x' * n), ('/', ' ' * n), ('', '€' * n)]
+            expected = ('=&a+b=' + '%00' * n + '&123=-456&%C3%A9=' + 'x' * n
+                        + '&/=' + '+' * n + '&=' + '%E2%82%AC' * n)
+            for safe in ('/é', b'/\xff'):
+                self.assertEqual(urllib.parse.urlencode(pairs, safe=safe),
+                                 expected)
+
+    def test_urlencode_integer_fields(self):
+        for n in (0, 9, 10, 2**15 - 1, 2**15, 2**30 - 1, 2**30, 10**100):
+            self.assertEqual(urllib.parse.urlencode([(n, -n)]), f'{n}={-n}')
+
     def test_urlencode_sequences(self):
         # Other tests incidentally urlencode things; test non-covered cases:
         # Sequence and object values.

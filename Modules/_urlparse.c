@@ -30,16 +30,11 @@ write_quoted(Py_UCS1 *out, const unsigned char *src, Py_ssize_t len,
     return out;
 }
 
-/* Specialize the output loop for each space policy. */
-static inline Py_ALWAYS_INLINE PyObject *
-quote_data(const unsigned char *src, Py_ssize_t len, PyObject *safe, int plus)
+static inline void
+init_allowed(unsigned char *allowed, PyObject *safe, int plus)
 {
-    if (len == 0) {
-        return PyUnicode_New(0, 0);
-    }
-
     /* RFC 3986 unreserved characters, plus ASCII members of safe. */
-    unsigned char allowed[256] = {0};
+    memset(allowed, 0, 256);
     memset(&allowed['A'], 1, 26);
     memset(&allowed['a'], 1, 26);
     memset(&allowed['0'], 1, 10);
@@ -68,9 +63,34 @@ quote_data(const unsigned char *src, Py_ssize_t len, PyObject *safe, int plus)
     if (plus) {
         allowed[' '] = 1;
     }
+}
+
+enum { SHORT_FIELD = 64 };
+
+static inline Py_ssize_t
+count_escapes(const unsigned char *src, Py_ssize_t len,
+              const unsigned char *allowed)
+{
+    /* Each escape expands one byte to three ASCII characters. */
+    Py_ssize_t unescaped = 0;
+    for (Py_ssize_t i = 0; i < len; i++) {
+        unescaped += allowed[src[i]];
+    }
+    return len - unescaped;
+}
+
+/* Specialize the output loop for each space policy. */
+static inline Py_ALWAYS_INLINE PyObject *
+quote_data(const unsigned char *src, Py_ssize_t len, PyObject *safe, int plus)
+{
+    if (len == 0) {
+        return PyUnicode_New(0, 0);
+    }
+
+    unsigned char allowed[256];
+    init_allowed(allowed, safe, plus);
 
     /* Short form fields fit on the stack even if every byte escapes. */
-    enum { SHORT_FIELD = 64 };
     if (len <= SHORT_FIELD) {
         Py_UCS1 buf[3 * SHORT_FIELD];
         Py_UCS1 *end = write_quoted(buf, src, len, allowed, plus);
@@ -81,11 +101,7 @@ quote_data(const unsigned char *src, Py_ssize_t len, PyObject *safe, int plus)
         return short_result;
     }
 
-    /* Each escape expands one byte to three ASCII characters. */
-    Py_ssize_t escaped = 0;
-    for (Py_ssize_t i = 0; i < len; i++) {
-        escaped += !allowed[src[i]];
-    }
+    Py_ssize_t escaped = count_escapes(src, len, allowed);
     if (escaped == 0 && !(plus && memchr(src, ' ', len))) {
         return PyUnicode_DecodeASCII((const char *)src, len, NULL);
     }
@@ -147,25 +163,17 @@ _urlparse_quote_from_bytes_impl(PyObject *module, PyObject *bs,
 /* Exact strings are encoded with the default UTF-8 codec. Bytes are
    already encoded. Do not call arbitrary __str__ methods on a path that
    may still defer the whole operation to Python. */
-static PyObject *
-quote_form_field(PyObject *field, PyObject *safe)
+static inline const unsigned char *
+form_field_data(PyObject *field, Py_ssize_t *len)
 {
-    const unsigned char *src;
-    Py_ssize_t len;
     if (PyBytes_CheckExact(field)) {
-        src = (const unsigned char *)PyBytes_AS_STRING(field);
-        len = PyBytes_GET_SIZE(field);
+        *len = PyBytes_GET_SIZE(field);
+        return (const unsigned char *)PyBytes_AS_STRING(field);
     }
-    else if (PyUnicode_CheckExact(field)) {
-        src = (const unsigned char *)PyUnicode_AsUTF8AndSize(field, &len);
-        if (src == NULL) {
-            return NULL;
-        }
+    if (PyUnicode_CheckExact(field)) {
+        return (const unsigned char *)PyUnicode_AsUTF8AndSize(field, len);
     }
-    else {
-        Py_RETURN_NOTIMPLEMENTED;
-    }
-    return quote_data(src, len, safe, 1);
+    return NULL;
 }
 
 /*[clinic input]
@@ -184,7 +192,67 @@ _urlparse_quote_plus_impl(PyObject *module, PyObject *string, PyObject *safe)
     if (!PyUnicode_CheckExact(safe) && !PyBytes_CheckExact(safe)) {
         Py_RETURN_NOTIMPLEMENTED;
     }
-    return quote_form_field(string, safe);
+    Py_ssize_t len;
+    const unsigned char *src = form_field_data(string, &len);
+    if (src == NULL) {
+        return PyErr_Occurred() ? NULL : Py_NewRef(Py_NotImplemented);
+    }
+    return quote_data(src, len, safe, 1);
+}
+
+/* Append a field to the ASCII query without building a temporary str. */
+static int
+write_form_field(PyUnicodeWriter *writer, const unsigned char *src,
+                 Py_ssize_t len, const unsigned char *allowed)
+{
+    if (len <= SHORT_FIELD) {
+        Py_UCS1 buf[3 * SHORT_FIELD];
+        Py_UCS1 *end = write_quoted(buf, src, len, allowed, 1);
+        return PyUnicodeWriter_WriteASCII(writer, (const char *)buf, end - buf);
+    }
+    Py_ssize_t escaped = count_escapes(src, len, allowed);
+    if (escaped == 0 && !memchr(src, ' ', len)) {
+        return PyUnicodeWriter_WriteASCII(writer, (const char *)src, len);
+    }
+    if (escaped > (PY_SSIZE_T_MAX - len) / 2) {
+        PyErr_NoMemory();
+        return -1;
+    }
+    Py_ssize_t size = len + 2 * escaped;
+    _PyUnicodeWriter *w = (_PyUnicodeWriter *)writer;
+    if (_PyUnicodeWriter_Prepare(w, size, 127) < 0) {
+        return -1;
+    }
+    assert(w->kind == PyUnicode_1BYTE_KIND);
+    Py_UCS1 *out = (Py_UCS1 *)w->data + w->pos;
+    Py_UCS1 *end = write_quoted(out, src, len, allowed, 1);
+    (void)end;
+    assert(end == out + size);
+    w->pos += size;
+    return 0;
+}
+
+/* Decimal digits and '-' are unreserved. Compact integers have a spare
+   sign bit, so their magnitude fits even for the most negative value. */
+static int
+write_form_int(PyUnicodeWriter *writer, PyLongObject *field)
+{
+    if (!_PyLong_IsCompact(field)) {
+        return PyUnicodeWriter_WriteStr(writer, (PyObject *)field);
+    }
+    Py_ssize_t value = _PyLong_CompactValue(field);
+    size_t magnitude = value < 0 ? -value : value;
+    char digits[3 * sizeof(value) + 1];
+    char *end = digits + sizeof(digits);
+    char *p = end;
+    do {
+        *--p = '0' + magnitude % 10;
+        magnitude /= 10;
+    } while (magnitude);
+    if (value < 0) {
+        *--p = '-';
+    }
+    return PyUnicodeWriter_WriteASCII(writer, p, end - p);
 }
 
 /*[clinic input]
@@ -226,6 +294,8 @@ _urlparse_urlencode_impl(PyObject *module, PyObject *query, PyObject *safe)
         Py_DECREF(pairs);
         return NULL;
     }
+    unsigned char allowed[256];
+    init_allowed(allowed, safe, 1);
     PyObject *result = NULL;
     Py_ssize_t n = PySequence_Fast_GET_SIZE(pairs);
     for (Py_ssize_t i = 0; i < n; i++) {
@@ -236,24 +306,30 @@ _urlparse_urlencode_impl(PyObject *module, PyObject *query, PyObject *safe)
         }
         for (int j = 0; j < 2; j++) {
             PyObject *field = PyTuple_GET_ITEM(pair, j);
-            PyObject *encoded;
+            if ((i || j) && PyUnicodeWriter_WriteChar(writer, j ? '=' : '&') < 0) {
+                goto done;
+            }
+            if (j && i == n - 1) {
+                /* No further growth after the final value. */
+                ((_PyUnicodeWriter *)writer)->overallocate = 0;
+            }
             if (PyLong_CheckExact(field)) {
-                /* Decimal digits and '-' are unreserved. */
-                encoded = PyObject_Str(field);
+                if (write_form_int(writer, (PyLongObject *)field) < 0) {
+                    goto done;
+                }
+                continue;
             }
-            else {
-                encoded = quote_form_field(field, safe);
-            }
-            if (encoded == NULL || encoded == Py_NotImplemented) {
-                result = encoded;
+            Py_ssize_t len;
+            const unsigned char *src = form_field_data(field, &len);
+            if (src == NULL) {
+                if (!PyErr_Occurred()) {
+                    result = Py_NewRef(Py_NotImplemented);
+                }
                 goto done;
             }
-            if (((i || j) && PyUnicodeWriter_WriteChar(writer, j ? '=' : '&') < 0)
-                || PyUnicodeWriter_WriteStr(writer, encoded) < 0) {
-                Py_DECREF(encoded);
+            if (write_form_field(writer, src, len, allowed) < 0) {
                 goto done;
             }
-            Py_DECREF(encoded);
         }
     }
     Py_DECREF(pairs);

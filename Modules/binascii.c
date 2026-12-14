@@ -2381,25 +2381,19 @@ static PyObject *
 binascii_a2b_qp_impl(PyObject *module, Py_buffer *data, int header)
 /*[clinic end generated code: output=e99f7846cfb9bc53 input=bdfb31598d4e47b9]*/
 {
-    Py_ssize_t in, out;
-    char ch;
-    const unsigned char *ascii_data;
-    unsigned char *odata;
-    Py_ssize_t datalen = 0;
-    PyObject *rv;
-
-    ascii_data = data->buf;
-    datalen = data->len;
-
-    /* We allocate the output same size as input, this is overkill.
-     */
-    odata = (unsigned char *) PyMem_Calloc(1, datalen);
-    if (odata == NULL) {
-        PyErr_NoMemory();
-        return NULL;
+    const unsigned char *ascii_data = data->buf;
+    Py_ssize_t datalen = data->len;
+    if (!header && datalen && !memchr(ascii_data, '=', datalen)) {
+        return PyBytes_FromStringAndSize(data->buf, datalen);
     }
 
-    in = out = 0;
+    /* Decoding never expands the input. Shrink to the actual size below. */
+    PyObject *result = PyBytes_FromStringAndSize(NULL, datalen);
+    if (result == NULL) {
+        return NULL;
+    }
+    unsigned char *odata = (unsigned char *)PyBytes_AS_STRING(result);
+    Py_ssize_t in = 0, out = 0;
     while (in < datalen) {
         if (ascii_data[in] == '=') {
             in++;
@@ -2416,22 +2410,17 @@ binascii_a2b_qp_impl(PyObject *module, Py_buffer *data, int header)
                 odata[out++] = '=';
                 in++;
             }
-            else if ((in + 1 < datalen) &&
-                     ((ascii_data[in] >= 'A' && ascii_data[in] <= 'F') ||
-                      (ascii_data[in] >= 'a' && ascii_data[in] <= 'f') ||
-                      (ascii_data[in] >= '0' && ascii_data[in] <= '9')) &&
-                     ((ascii_data[in+1] >= 'A' && ascii_data[in+1] <= 'F') ||
-                      (ascii_data[in+1] >= 'a' && ascii_data[in+1] <= 'f') ||
-                      (ascii_data[in+1] >= '0' && ascii_data[in+1] <= '9'))) {
-                /* hexval */
-                ch = _PyLong_DigitValue[ascii_data[in]] << 4;
-                in++;
-                ch |= _PyLong_DigitValue[ascii_data[in]];
-                in++;
-                odata[out++] = ch;
-            }
             else {
-              odata[out++] = '=';
+                if (in + 1 < datalen) {
+                    int hi = _PyLong_DigitValue[ascii_data[in]];
+                    int lo = _PyLong_DigitValue[ascii_data[in + 1]];
+                    if ((hi | lo) < 16) {
+                        odata[out++] = (hi << 4) | lo;
+                        in += 2;
+                        continue;
+                    }
+                }
+                odata[out++] = '=';
             }
         }
         else if (header && ascii_data[in] == '_') {
@@ -2444,9 +2433,10 @@ binascii_a2b_qp_impl(PyObject *module, Py_buffer *data, int header)
             out++;
         }
     }
-    rv = PyBytes_FromStringAndSize((char *)odata, out);
-    PyMem_Free(odata);
-    return rv;
+    if (out != datalen && _PyBytes_Resize(&result, out) < 0) {
+        return NULL;
+    }
+    return result;
 }
 
 static int
@@ -2464,38 +2454,17 @@ to_hex (unsigned char ch, unsigned char *s)
  * (mostly) with the quopri module.  It doesn't re-create the quopri
  * module bug where text ending in CRLF has the CR encoded */
 
-/*[clinic input]
-binascii.b2a_qp
-
-    data: Py_buffer
-    quotetabs: bool = False
-    istext: bool = True
-    header: bool = False
-
-Encode a string using quoted-printable encoding.
-
-On encoding, when istext is set, newlines are not encoded, and white
-space at end of lines is.  When istext is not set, \r and \n (CR/LF)
-are both encoded.  When quotetabs is set, space and tabs are encoded.
-[clinic start generated code]*/
-
 static PyObject *
-binascii_b2a_qp_impl(PyObject *module, Py_buffer *data, int quotetabs,
-                     int istext, int header)
-/*[clinic end generated code: output=e9884472ebb1a94c input=e9102879afb0defd]*/
+encode_qp(const unsigned char *databuf, Py_ssize_t datalen,
+          int quotetabs, int istext, int header)
 {
     Py_ssize_t in, out;
-    const unsigned char *databuf;
     unsigned char *odata;
-    Py_ssize_t datalen = 0, odatalen = 0;
-    PyObject *rv;
+    Py_ssize_t odatalen = 0;
     unsigned int linelen = 0;
     unsigned char ch;
     int crlf = 0;
     const unsigned char *p;
-
-    databuf = data->buf;
-    datalen = data->len;
 
     /* See if this string is using CRLF line ends */
     /* XXX: this function has the side effect of converting all of
@@ -2573,13 +2542,12 @@ binascii_b2a_qp_impl(PyObject *module, Py_buffer *data, int quotetabs,
         odatalen += delta;
     }
 
-    /* We allocate the output same size as input, this is overkill.
-     */
-    odata = (unsigned char *) PyMem_Calloc(1, odatalen);
-    if (odata == NULL) {
-        PyErr_NoMemory();
+    /* The sizing pass can overestimate trailing whitespace in headers. */
+    PyObject *result = PyBytes_FromStringAndSize(NULL, odatalen);
+    if (result == NULL) {
         return NULL;
     }
+    odata = (unsigned char *)PyBytes_AS_STRING(result);
 
     in = out = linelen = 0;
     while (in < datalen) {
@@ -2649,9 +2617,47 @@ binascii_b2a_qp_impl(PyObject *module, Py_buffer *data, int quotetabs,
             }
         }
     }
-    rv = PyBytes_FromStringAndSize((char *)odata, out);
-    PyMem_Free(odata);
-    return rv;
+    if (out != odatalen && _PyBytes_Resize(&result, out) < 0) {
+        return NULL;
+    }
+    return result;
+}
+
+/*[clinic input]
+binascii.b2a_qp
+
+    data: Py_buffer
+    quotetabs: bool = False
+    istext: bool = True
+    header: bool = False
+
+Encode a string using quoted-printable encoding.
+
+On encoding, when istext is set, newlines are not encoded, and white
+space at end of lines is.  When istext is not set, \r and \n (CR/LF)
+are both encoded.  When quotetabs is set, space and tabs are encoded.
+[clinic start generated code]*/
+
+static PyObject *
+binascii_b2a_qp_impl(PyObject *module, Py_buffer *data, int quotetabs,
+                     int istext, int header)
+/*[clinic end generated code: output=e9884472ebb1a94c input=e9102879afb0defd]*/
+{
+#ifdef Py_GIL_DISABLED
+    /* A buffer export pins storage, but another thread can still change
+       the number of escapes between the sizing and writing passes. */
+    if (data->obj == NULL || !PyBytes_CheckExact(data->obj)) {
+        PyObject *snapshot = PyBytes_FromStringAndSize(data->buf, data->len);
+        if (snapshot == NULL) {
+            return NULL;
+        }
+        PyObject *result = encode_qp((const unsigned char *)PyBytes_AS_STRING(snapshot),
+                                     data->len, quotetabs, istext, header);
+        Py_DECREF(snapshot);
+        return result;
+    }
+#endif
+    return encode_qp(data->buf, data->len, quotetabs, istext, header);
 }
 
 /* List of functions defined in the module */
