@@ -1,20 +1,37 @@
 # Beautiful Soup 4.15.0 vs BS4 on Steroids
 
-The [current charts](https://github.com/DimaSerebrich/bs4-on-steroids/blob/9f81a334687b2146fa95fbfe384c97ae1de8f77b/README.md) compare the two libraries on one standard CPython 3.15.3 executable. Each workload ran in 32 pairs. The time columns show medians and the final column gives the median percentage saved within pairs.
+The [current charts](https://github.com/DimaSerebrich/bs4-on-steroids/blob/0081f95c215152bbbe5000d44bb86f8e816de8c1/README.md) compare the two libraries on one standard CPython 3.15.3 executable. Each workload ran in 32 pairs. The time columns show medians and the final column gives the median percentage saved within pairs.
 
 | Operation | Beautiful Soup 4.15.0 | BS4 on Steroids | Time saved |
 | --- | ---: | ---: | ---: |
-| `find("title")` | 3.31 µs | 0.95 µs | 71.31% |
-| `find_all("article", class_="sale")` | 255.31 µs | 96.98 µs | 61.86% |
-| Parse and read 100 products, html.parser | 5.596 ms | 4.473 ms | 19.41% |
-| Parse and read 100 products, lxml HTML | 4.357 ms | 3.075 ms | 29.36% |
-| Read 20 books from a parsed tree | 0.586 ms | 0.240 ms | 59.02% |
+| `find("title")` | 3.31 µs | 0.97 µs | 70.85% |
+| `find_all(True)` | 48.58 µs | 32.55 µs | 32.59% |
+| `find_all("a")` | 54.81 µs | 28.54 µs | 47.43% |
+| `find_all("article", class_="sale")` | 250.38 µs | 50.33 µs | 80.00% |
+| `find_all("a", href=True)` | 221.16 µs | 41.41 µs | 81.33% |
+| Parse and read 100 products, html.parser | 5.523 ms | 4.446 ms | 19.31% |
+| Parse and read 100 products, lxml HTML | 4.308 ms | 3.017 ms | 29.95% |
+| Read 20 books from a parsed tree | 0.577 ms | 0.196 ms | 66.10% |
 
-[Raw samples and instructions for the standard CPython comparison](https://github.com/DimaSerebrich/bs4-on-steroids/blob/9f81a334687b2146fa95fbfe384c97ae1de8f77b/benchmarks/stock/README.md)
+[Raw samples and instructions for the standard CPython comparison](https://github.com/DimaSerebrich/bs4-on-steroids/blob/0081f95c215152bbbe5000d44bb86f8e816de8c1/benchmarks/stock/README.md)
+
+## Full tree traversal on both builds
+
+The new `find_all()` loop follows `next_element` through the selected subtree, saving the successor before running attribute callbacks. The table isolates this change by comparing [the previous fork](https://github.com/DimaSerebrich/bs4-on-steroids/commit/9f81a334687b2146fa95fbfe384c97ae1de8f77b) with [the new traversal](https://github.com/DimaSerebrich/bs4-on-steroids/commit/f160303697f52e79662ba9c25f715b453c5a3cfa) in 32 paired blocks. Each column shows the median time saved on one CPython 3.15.3 build.
+
+| Query | Standard CPython | Python on Steroids M06 |
+| --- | ---: | ---: |
+| `find_all(True)` | 26.68% | 27.96% |
+| `find_all("a")` | 43.91% | 43.83% |
+| `find_all("aside")`, no match | 37.72% | 37.46% |
+| `find_all("article", class_="sale")` | 47.07% | 46.59% |
+| `find_all("a", href=True)` | 54.47% | 54.48% |
+
+Both builds passed 929 tests with seven upstream skips. All 96,768 `find_all()` observations matched the release. The limited and direct-child controls showed no clear change between fork revisions. In a separate comparison with 4.15.0, scanning 100 direct children with `recursive=False` took about 11% longer in the fork. [Full results, call stacks and memory measurements](https://github.com/DimaSerebrich/bs4-on-steroids/blob/0081f95c215152bbbe5000d44bb86f8e816de8c1/benchmarks/walk/README.md)
 
 ## Earlier attribute search experiment on two builds
 
-[BS4 on Steroids](https://github.com/DimaSerebrich/bs4-on-steroids/tree/c39485ab6941df8d6dc70c882de08d7a02110326) builds trees faster, returns simple first matches directly and collects `find_all()` matches in one `ResultSet`. The latest [attribute search changes](https://github.com/DimaSerebrich/bs4-on-steroids/commit/8afbfe372e430100f1feb21757e47c2c4df47ab3) narrow the search by local tag name before applying complex attribute rules.
+[BS4 on Steroids](https://github.com/DimaSerebrich/bs4-on-steroids/tree/c39485ab6941df8d6dc70c882de08d7a02110326) builds trees faster, returns simple first matches directly and collects `find_all()` matches in one `ResultSet`. The [attribute search changes](https://github.com/DimaSerebrich/bs4-on-steroids/commit/8afbfe372e430100f1feb21757e47c2c4df47ab3) narrow the search by local tag name before applying complex attribute rules.
 
 Each row compares two BS4 versions on the same interpreter over 32 paired blocks. Negative changes mean less elapsed time. Modified Python is M06. The [previous fork](https://github.com/DimaSerebrich/bs4-on-steroids/commit/f7cd1b1188541ecf36cec457d67dcfcf8479bbfe) includes the same parser and direct `find()` implementation.
 
@@ -111,6 +128,9 @@ done
 export CLASSIC="$lab/classic/out/python.exe" MODIFIED="$lab/modified/out/python.exe"
 export COUNTER="$PWD/benchmarks/memory/m02/count.c"
 cd libraries/bs4
+for trial in samples release; do
+    "$CLASSIC" -I -S benchmarks/compare.py report "benchmarks/walk/$trial.json"
+done
 "$CLASSIC" -I -S benchmarks/compare.py report benchmarks/find_all/find_all-{samples,repeat}.json
 "$CLASSIC" -I -S benchmarks/compare.py report benchmarks/find_all/combined-{samples,repeat}.json
 "$CLASSIC" -I -S benchmarks/compare.py report benchmarks/find/find-{samples,repeat}.json
@@ -118,4 +138,4 @@ cd libraries/bs4
 "$CLASSIC" -I -S benchmarks/compare.py report benchmarks/trees/{samples,repeat}.json
 ```
 
-The five reports summarize the recorded data. To collect new samples and allocator counts, run the [current find_all and combined benchmarks](https://github.com/DimaSerebrich/bs4-on-steroids/blob/c39485ab6941df8d6dc70c882de08d7a02110326/benchmarks/find_all/README.md#reproduce), [first-match benchmarks](https://github.com/DimaSerebrich/bs4-on-steroids/blob/f7cd1b1188541ecf36cec457d67dcfcf8479bbfe/benchmarks/find/README.md#reproduce) or [tree benchmarks](https://github.com/DimaSerebrich/bs4-on-steroids/blob/9d07d65381ab7ad5524d89bb436ee49e51930d22/benchmarks/trees/README.md#reproduce) in the same shell.
+These reports summarize the recorded data. To collect new samples and allocator counts, run the [full traversal benchmarks](https://github.com/DimaSerebrich/bs4-on-steroids/blob/0081f95c215152bbbe5000d44bb86f8e816de8c1/benchmarks/walk/README.md#reproduce), [earlier attribute and combined benchmarks](https://github.com/DimaSerebrich/bs4-on-steroids/blob/c39485ab6941df8d6dc70c882de08d7a02110326/benchmarks/find_all/README.md#reproduce), [first-match benchmarks](https://github.com/DimaSerebrich/bs4-on-steroids/blob/f7cd1b1188541ecf36cec457d67dcfcf8479bbfe/benchmarks/find/README.md#reproduce) or [tree benchmarks](https://github.com/DimaSerebrich/bs4-on-steroids/blob/9d07d65381ab7ad5524d89bb436ee49e51930d22/benchmarks/trees/README.md#reproduce) in the same shell.

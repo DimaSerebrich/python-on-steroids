@@ -237,7 +237,7 @@ This repository also pins three **optional library forks**. You can install them
 
 These comparisons isolate the library changes on the same stock interpreter. Their percentages cannot be added to the interpreter results. [Library benchmarks and trade-offs](libraries/README.md)
 
-[BS4 on Steroids](https://github.com/DimaSerebrich/bs4-on-steroids) speeds up tree construction, `find()` and `find_all()`. On standard CPython 3.15.3, parsing and reading 100 products took **19.41% less time with `html.parser`** and **29.36% less with lxml HTML** than Beautiful Soup 4.15.0. [Benchmarks](benchmarks/applications/bs4/README.md) · [Books to Scrape example and charts](https://github.com/DimaSerebrich/bs4-on-steroids#scrape-20-books)
+[BS4 on Steroids](https://github.com/DimaSerebrich/bs4-on-steroids) speeds up tree construction, `find()` and `find_all()`. On standard CPython 3.15.3, collecting all 100 links with `find_all("a")` took **47.43% less time** than Beautiful Soup 4.15.0. Parsing and reading 100 products took **19.31% less time with `html.parser`** and **29.95% less with lxml HTML**. [Benchmarks](benchmarks/applications/bs4/README.md) · [Books to Scrape example and charts](https://github.com/DimaSerebrich/bs4-on-steroids#scrape-20-books)
 
 With your chosen virtual environment active, run these commands from the fork checkout. To install only one library, pass just its directory to pip.
 
