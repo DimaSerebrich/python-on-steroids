@@ -66,6 +66,10 @@ struct _Py_freelists {
     struct _Py_freelist pycfunctionobject;
     struct _Py_freelist pycmethodobject;
     struct _Py_freelist pymethodobjects;
+#ifndef Py_GIL_DISABLED
+    // Minimum depth of each tuple free list since the last generation 1 GC.
+    uint16_t tuple_low_water[PyTuple_MAXSAVESIZE];
+#endif
 };
 
 #ifdef __cplusplus

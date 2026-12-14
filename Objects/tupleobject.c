@@ -43,7 +43,16 @@ tuple_alloc(Py_ssize_t size)
     assert(size != 0);    // The empty tuple is statically allocated.
     Py_ssize_t index = size - 1;
     if (index < PyTuple_MAXSAVESIZE) {
-        PyTupleObject *op = _Py_FREELIST_POP(PyTupleObject, tuples[index]);
+        struct _Py_freelists *lists = _Py_freelists_GET();
+        struct _Py_freelist *fl = &lists->tuples[index];
+#ifndef Py_GIL_DISABLED
+        /* Record the depth after a successful pop, before _Py_NewReference
+           can invoke a reference tracer. */
+        if (fl->freelist != NULL && fl->size <= lists->tuple_low_water[index]) {
+            lists->tuple_low_water[index] = (uint16_t)(fl->size - 1);
+        }
+#endif
+        PyTupleObject *op = (PyTupleObject *)_PyFreeList_Pop(fl);
         if (op != NULL) {
             _PyTuple_RESET_HASH_CACHE(op);
             return op;
@@ -506,12 +515,23 @@ _PyTuple_FromArraySteal(PyObject *const *src, Py_ssize_t n)
         }
         return NULL;
     }
-    PyObject **dst = tuple->ob_item;
-    for (Py_ssize_t i = 0; i < n; i++) {
-        PyObject *item = src[i];
-        dst[i] = item;
+    /* Keep the bulk transfer for long arrays. For short ones we can
+       cheaply avoid putting atomic tuples on the collector's lists. */
+    if (n > PyTuple_MAXSAVESIZE) {
+        memcpy(tuple->ob_item, src, n * sizeof(PyObject *));
+        _PyObject_GC_TRACK(tuple);
     }
-    _PyObject_GC_TRACK(tuple);
+    else {
+        bool track = false;
+        for (Py_ssize_t i = 0; i < n; i++) {
+            PyObject *item = src[i];
+            track = track || maybe_tracked(item);
+            tuple->ob_item[i] = item;
+        }
+        if (track) {
+            _PyObject_GC_TRACK(tuple);
+        }
+    }
     return (PyObject *)tuple;
 }
 
@@ -607,6 +627,14 @@ _PyTuple_Concat(PyObject *aa, PyObject *bb)
     return (PyObject *)np;
 }
 
+/* Copying references out of an untracked exact tuple cannot introduce
+   a cycle. Be conservative about subtypes and still-tracked tuples. */
+static inline bool
+tuple_needs_tracking(PyTupleObject *src)
+{
+    return !PyTuple_CheckExact(src) || _PyObject_GC_IS_TRACKED(src);
+}
+
 static PyObject *
 tuple_repeat(PyObject *self, Py_ssize_t n)
 {
@@ -652,7 +680,9 @@ tuple_repeat(PyObject *self, Py_ssize_t n)
         _Py_memory_repeat((char *)np->ob_item, sizeof(PyObject *)*output_size,
                           sizeof(PyObject *)*input_size);
     }
-    _PyObject_GC_TRACK(np);
+    if (tuple_needs_tracking(a)) {
+        _PyObject_GC_TRACK(np);
+    }
     return (PyObject *) np;
 }
 
@@ -946,7 +976,9 @@ tuple_subscript(PyObject *op, PyObject* item)
                 dest[i] = it;
             }
 
-            _PyObject_GC_TRACK(result);
+            if (tuple_needs_tracking(self)) {
+                _PyObject_GC_TRACK(result);
+            }
             return (PyObject *)result;
         }
     }

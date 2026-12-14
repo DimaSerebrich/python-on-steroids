@@ -104,6 +104,9 @@ _PyFreeList_PopMem(struct _Py_freelist *fl)
     return op;
 }
 
+#ifndef Py_GIL_DISABLED
+extern void _PyObject_TrimTupleFreeLists(struct _Py_freelists *freelists);
+#endif
 extern void _PyObject_ClearFreeLists(struct _Py_freelists *freelists, int is_finalization);
 
 #ifdef __cplusplus

@@ -1,0 +1,4172 @@
+{
+  "scale": 2,
+  "summary": {
+    "pair": {
+      "ns": {
+        "base": 53.50809212988959,
+        "opt": 49.65136132131402,
+        "change_pct": 1.4638989442460115
+      },
+      "tracked": {
+        "base": 0.0,
+        "opt": 0.0
+      },
+      "gc_us": {
+        "base": 1.9375,
+        "opt": 2.167,
+        "change_pct": 9.202058319039441
+      },
+      "build_us": {
+        "base": 1528.9375,
+        "opt": 1459.8335000000002,
+        "change_pct": -11.156794229281896
+      },
+      "combined_us": {
+        "base": 1530.459,
+        "opt": 1463.542,
+        "change_pct": -11.181177838478074
+      }
+    },
+    "concat": {
+      "ns": {
+        "base": 54.747443275780164,
+        "opt": 64.21619089616632,
+        "change_pct": 17.256870035125505
+      },
+      "tracked": {
+        "base": 20000.0,
+        "opt": 20000.0,
+        "change_pct": 0.0
+      },
+      "gc_us": {
+        "base": 1089.062,
+        "opt": 1106.125,
+        "change_pct": -2.5540135661704544
+      },
+      "build_us": {
+        "base": 1535.9165,
+        "opt": 1370.459,
+        "change_pct": -3.7443215770155414
+      },
+      "combined_us": {
+        "base": 2622.9165,
+        "opt": 2484.2915000000003,
+        "change_pct": -1.9856861647225554
+      }
+    },
+    "repeat": {
+      "ns": {
+        "base": 67.43364501744509,
+        "opt": 60.106562450528145,
+        "change_pct": -5.324221852740707
+      },
+      "tracked": {
+        "base": 20000.0,
+        "opt": 0.0,
+        "change_pct": -100.0
+      },
+      "gc_us": {
+        "base": 1607.3955,
+        "opt": 1.0415,
+        "change_pct": -99.93035064966631
+      },
+      "build_us": {
+        "base": 1568.6875,
+        "opt": 1470.896,
+        "change_pct": -5.640436016477479
+      },
+      "combined_us": {
+        "base": 3221.9375,
+        "opt": 1471.792,
+        "change_pct": -53.163703347336735
+      }
+    },
+    "stride": {
+      "ns": {
+        "base": 79.86863363637693,
+        "opt": 72.29768897458496,
+        "change_pct": -3.0374230606875274
+      },
+      "tracked": {
+        "base": 20000.0,
+        "opt": 0.0,
+        "change_pct": -100.0
+      },
+      "gc_us": {
+        "base": 672.646,
+        "opt": 1.875,
+        "change_pct": -99.71493291793465
+      },
+      "build_us": {
+        "base": 1747.959,
+        "opt": 1768.917,
+        "change_pct": 1.768519281897385
+      },
+      "combined_us": {
+        "base": 2443.6045,
+        "opt": 1769.9175,
+        "change_pct": -28.026572461989453
+      }
+    },
+    "iterator": {
+      "ns": {
+        "base": 85.37330977560487,
+        "opt": 88.84387825673912,
+        "change_pct": 1.6612718697370354
+      },
+      "tracked": {
+        "base": 20000.0,
+        "opt": 0.0,
+        "change_pct": -100.0
+      },
+      "gc_us": {
+        "base": 660.5415,
+        "opt": 2.0835,
+        "change_pct": -99.70461386770702
+      },
+      "build_us": {
+        "base": 2142.167,
+        "opt": 1950.8955,
+        "change_pct": -8.968280538409623
+      },
+      "combined_us": {
+        "base": 2849.2505,
+        "opt": 1953.0414999999998,
+        "change_pct": -31.54592080280857
+      }
+    },
+    "range8": {
+      "ns": {
+        "base": 118.44230779948143,
+        "opt": 122.45352711313619,
+        "change_pct": 5.77772393027205
+      },
+      "tracked": {
+        "base": 20000.0,
+        "opt": 0.0,
+        "change_pct": -100.0
+      },
+      "gc_us": {
+        "base": 1135.6045,
+        "opt": 2.521,
+        "change_pct": -99.78084408204631
+      },
+      "build_us": {
+        "base": 2747.6040000000003,
+        "opt": 2774.7290000000003,
+        "change_pct": 3.7787477390928803
+      },
+      "combined_us": {
+        "base": 3971.6035,
+        "opt": 2777.2705,
+        "change_pct": -26.092828662958677
+      }
+    },
+    "range1000": {
+      "ns": {
+        "base": 7013.997492322233,
+        "opt": 6620.012791245244,
+        "change_pct": -6.177595347338327
+      },
+      "tracked": {
+        "base": 256.0,
+        "opt": 256.0,
+        "change_pct": 0.0
+      },
+      "gc_us": {
+        "base": 1386.0,
+        "opt": 1327.2915,
+        "change_pct": -0.44717147216801756
+      },
+      "build_us": {
+        "base": 1808.104,
+        "opt": 1658.6665,
+        "change_pct": -9.474854939235634
+      },
+      "combined_us": {
+        "base": 3214.3745,
+        "opt": 2985.958,
+        "change_pct": -7.566482510779437
+      }
+    },
+    "mixed_concat": {
+      "ns": {
+        "base": 57.74562479928136,
+        "opt": 59.38426998909563,
+        "change_pct": 2.5242302496611524
+      },
+      "tracked": {
+        "base": 20000.0,
+        "opt": 20000.0,
+        "change_pct": 0.0
+      },
+      "gc_us": {
+        "base": 1137.3125,
+        "opt": 1126.5,
+        "change_pct": -2.864420368425491
+      },
+      "build_us": {
+        "base": 1596.1245,
+        "opt": 1464.6875,
+        "change_pct": -8.433951686011042
+      },
+      "combined_us": {
+        "base": 2786.7285,
+        "opt": 2592.7084999999997,
+        "change_pct": -6.3398044614841
+      }
+    },
+    "mixed_repeat": {
+      "ns": {
+        "base": 61.354164362830275,
+        "opt": 61.15514449501301,
+        "change_pct": 3.554965003668986
+      },
+      "tracked": {
+        "base": 20000.0,
+        "opt": 20000.0,
+        "change_pct": 0.0
+      },
+      "gc_us": {
+        "base": 1340.271,
+        "opt": 1386.2915,
+        "change_pct": 2.5811353937240433
+      },
+      "build_us": {
+        "base": 1441.0205,
+        "opt": 1607.9585,
+        "change_pct": 8.666947367248422
+      },
+      "combined_us": {
+        "base": 2748.9790000000003,
+        "opt": 3005.8755,
+        "change_pct": 8.0149765816655
+      }
+    },
+    "mixed_slice": {
+      "ns": {
+        "base": 73.76596991283199,
+        "opt": 75.59527643024921,
+        "change_pct": 3.586646829823925
+      },
+      "tracked": {
+        "base": 20000.0,
+        "opt": 20000.0,
+        "change_pct": 0.0
+      },
+      "gc_us": {
+        "base": 728.521,
+        "opt": 685.0830000000001,
+        "change_pct": -2.3177324644834574
+      },
+      "build_us": {
+        "base": 1840.7915,
+        "opt": 1737.667,
+        "change_pct": 1.4137680590244006
+      },
+      "combined_us": {
+        "base": 2568.8745,
+        "opt": 2415.583,
+        "change_pct": 4.175840460833902
+      }
+    },
+    "parse": {
+      "total_us": {
+        "base": 49349.833,
+        "opt": 45062.021,
+        "change_pct": -5.350590773739872
+      },
+      "candidates": {
+        "base": 78180.0,
+        "opt": 154.0,
+        "change_pct": -99.80301867485291
+      }
+    },
+    "columns": {
+      "total_us": {
+        "base": 8666.8125,
+        "opt": 4382.7294999999995,
+        "change_pct": -51.8022778192462
+      },
+      "candidates": {
+        "base": 78044.0,
+        "opt": 10.0,
+        "change_pct": -99.98718671518631
+      }
+    },
+    "idle": {
+      "retained": {
+        "base": 5280512.0,
+        "opt": 338432.0,
+        "change_pct": -93.59092451641054
+      },
+      "peak": {
+        "base": 5296336.0,
+        "opt": 5296336.0,
+        "change_pct": 0.0
+      },
+      "after_full": {
+        "base": 64.0,
+        "opt": 64.0,
+        "change_pct": 0.0
+      },
+      "gen0": {
+        "base": 0.0,
+        "opt": 0.0
+      },
+      "gen1": {
+        "base": 5.0,
+        "opt": 5.0,
+        "change_pct": 0.0
+      },
+      "gen2": {
+        "base": 0.0,
+        "opt": 0.0
+      },
+      "elapsed_us": {
+        "base": 2835.5415000000003,
+        "opt": 2823.063,
+        "change_pct": 10.726278941466205
+      },
+      "pause_max_us": {
+        "base": 3.0215,
+        "opt": 133.35399999999998,
+        "change_pct": 5560.101587301588
+      },
+      "refill_us": {
+        "base": 2208.2915000000003,
+        "opt": 2265.1455,
+        "change_pct": 6.9315381720158165
+      },
+      "refill_requests": {
+        "base": 661.0,
+        "opt": 38101.0,
+        "change_pct": 5664.145234493192
+      }
+    },
+    "partial": {
+      "retained": {
+        "base": 5280608.0,
+        "opt": 1320608.0,
+        "change_pct": -74.9913646307395
+      },
+      "peak": {
+        "base": 5296336.0,
+        "opt": 5296336.0,
+        "change_pct": 0.0
+      },
+      "after_full": {
+        "base": 64.0,
+        "opt": 64.0,
+        "change_pct": 0.0
+      },
+      "gen0": {
+        "base": 0.0,
+        "opt": 0.0
+      },
+      "gen1": {
+        "base": 5.0,
+        "opt": 5.0,
+        "change_pct": 0.0
+      },
+      "gen2": {
+        "base": 0.0,
+        "opt": 0.0
+      },
+      "elapsed_us": {
+        "base": 5108.021000000001,
+        "opt": 6073.375,
+        "change_pct": 20.263010260194967
+      },
+      "pause_max_us": {
+        "base": 3.0415,
+        "opt": 139.792,
+        "change_pct": 5534.103526844453
+      },
+      "refill_us": {
+        "base": 2220.833,
+        "opt": 2502.7709999999997,
+        "change_pct": 12.993986226817
+      },
+      "refill_requests": {
+        "base": 661.0,
+        "opt": 30661.0,
+        "change_pct": 4538.577912254161
+      }
+    },
+    "busy": {
+      "retained": {
+        "base": 5280608.0,
+        "opt": 5280608.0,
+        "change_pct": 0.0
+      },
+      "peak": {
+        "base": 5296776.0,
+        "opt": 5296776.0,
+        "change_pct": 0.0
+      },
+      "after_full": {
+        "base": 64.0,
+        "opt": 64.0,
+        "change_pct": 0.0
+      },
+      "gen0": {
+        "base": 0.0,
+        "opt": 0.0
+      },
+      "gen1": {
+        "base": 5.0,
+        "opt": 5.0,
+        "change_pct": 0.0
+      },
+      "gen2": {
+        "base": 0.0,
+        "opt": 0.0
+      },
+      "elapsed_us": {
+        "base": 11406.9585,
+        "opt": 12078.9375,
+        "change_pct": 1.864773306747125
+      },
+      "pause_max_us": {
+        "base": 4.229,
+        "opt": 6.417,
+        "change_pct": 15.497357203751072
+      },
+      "refill_us": {
+        "base": 2133.916,
+        "opt": 2172.458,
+        "change_pct": 4.870679377479492
+      },
+      "refill_requests": {
+        "base": 661.0,
+        "opt": 661.0,
+        "change_pct": 0.0
+      }
+    },
+    "automatic": {
+      "retained": {
+        "base": 5284632.0,
+        "opt": 342552.0,
+        "change_pct": -93.51795924484429
+      },
+      "peak": {
+        "base": 14260776.0,
+        "opt": 9318696.0,
+        "change_pct": -34.65505663927405
+      },
+      "after_full": {
+        "base": 64.0,
+        "opt": 64.0,
+        "change_pct": 0.0
+      },
+      "gen0": {
+        "base": 82.0,
+        "opt": 82.0,
+        "change_pct": 0.0
+      },
+      "gen1": {
+        "base": 7.0,
+        "opt": 7.0,
+        "change_pct": 0.0
+      },
+      "gen2": {
+        "base": 0.0,
+        "opt": 0.0
+      },
+      "elapsed_us": {
+        "base": 12703.521,
+        "opt": 13022.2085,
+        "change_pct": -3.6366467742941166
+      },
+      "pause_max_us": {
+        "base": 0.0,
+        "opt": 0.0
+      },
+      "refill_us": {
+        "base": 2186.334,
+        "opt": 2502.8125,
+        "change_pct": 15.110858857302656
+      },
+      "refill_requests": {
+        "base": 661.0,
+        "opt": 38101.0,
+        "change_pct": 5664.145234493192
+      }
+    }
+  },
+  "pairs": [
+    {
+      "base": {
+        "pair": {
+          "digest": "70689ba7ab21f6de6ed47c33b1eb3ecfe1832d0e2c90e02e07b76098ca0a3d63",
+          "ns": 53.55689208954573,
+          "count": 20000,
+          "tracked": 0,
+          "gc_us": 2.0,
+          "build_us": 1526.75,
+          "combined_us": 1528.75
+        },
+        "concat": {
+          "digest": "73ca8da716092b00e06564a110787e0ab4a19b01f1892ef01ca9b384f1af5c9e",
+          "ns": 54.07102289609611,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1140.875,
+          "build_us": 1354.333,
+          "combined_us": 2495.208
+        },
+        "repeat": {
+          "digest": "3baefa35f70d6a86f7c7a40ecee9921b086f9fad93c4c56c579054738ec8ee10",
+          "ns": 59.27895486820489,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1524.458,
+          "build_us": 1379.375,
+          "combined_us": 2903.833
+        },
+        "stride": {
+          "digest": "f789caa0094510d5bcf4694d0b66512d35e5bc0dc53f4c98f2f1deb01e9337e9",
+          "ns": 69.94745538880427,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 647.917,
+          "build_us": 1569.334,
+          "combined_us": 2217.251
+        },
+        "iterator": {
+          "digest": "d22b0938cbab1cb3dcbc19474252238951ef336135e7bbc9898711572be5088b",
+          "ns": 77.19921850366518,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 643.166,
+          "build_us": 1801.916,
+          "combined_us": 2445.082
+        },
+        "range8": {
+          "digest": "71347777824d00624b7723990c7d7bacc6090fc983b004759aebfbe32536fc31",
+          "ns": 103.9628226023454,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1117.375,
+          "build_us": 2436.75,
+          "combined_us": 3554.125
+        },
+        "range1000": {
+          "digest": "a71868445f6137e0cf86ae61c68c4787c2a17fa478bb75318c645713e939c0da",
+          "ns": 6596.849343623035,
+          "count": 256,
+          "tracked": 256,
+          "gc_us": 1240.833,
+          "build_us": 1619.208,
+          "combined_us": 2860.041
+        },
+        "mixed_concat": {
+          "digest": "ceb7c534da0978ac1f459bb1c70417ac90457f33fa9f650c45a463393e9afc34",
+          "ns": 51.79270985536277,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1122.5,
+          "build_us": 1505.292,
+          "combined_us": 2627.792
+        },
+        "mixed_repeat": {
+          "digest": "1f78e52044d5f9e5d2966557e13487ce68ac666dda0e350bb0029b5ce956d43f",
+          "ns": 56.53358256334768,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1263.75,
+          "build_us": 1421.166,
+          "combined_us": 2684.916
+        },
+        "mixed_slice": {
+          "digest": "5de0686ecc11bb41057f4083a277c7384a183621f7740ca3c774ae084fafe759",
+          "ns": 71.27193966880441,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 627.333,
+          "build_us": 1568.083,
+          "combined_us": 2195.416
+        },
+        "parse": {
+          "total_us": 43048.458,
+          "candidates": 78180,
+          "digest": "7bbc723f000737b4a387660f60626512e0c7c9247b989b311879731a3f936986",
+          "count": 80000
+        },
+        "columns": {
+          "total_us": 8014.291,
+          "candidates": 78044,
+          "digest": "57598d7c3185399ccede8a061279af41531fc979565d6ac42b62e1d30e9fe5bd",
+          "count": 80000
+        },
+        "idle": {
+          "retained": 5280512,
+          "peak": 5296336,
+          "after_full": 64,
+          "gen0": 0,
+          "gen1": 5,
+          "gen2": 0,
+          "elapsed_us": 2456.416,
+          "pause_max_us": 3.334,
+          "refill_us": 2074.583,
+          "refill_requests": 661
+        },
+        "partial": {
+          "retained": 5280608,
+          "peak": 5296336,
+          "after_full": 64,
+          "gen0": 0,
+          "gen1": 5,
+          "gen2": 0,
+          "elapsed_us": 4386.667,
+          "pause_max_us": 2.709,
+          "refill_us": 1998.291,
+          "refill_requests": 661
+        },
+        "busy": {
+          "retained": 5280608,
+          "peak": 5296776,
+          "after_full": 64,
+          "gen0": 0,
+          "gen1": 5,
+          "gen2": 0,
+          "elapsed_us": 10241.125,
+          "pause_max_us": 4.292,
+          "refill_us": 2013.541,
+          "refill_requests": 661
+        },
+        "automatic": {
+          "retained": 5284632,
+          "peak": 14260776,
+          "after_full": 64,
+          "gen0": 82,
+          "gen1": 7,
+          "gen2": 0,
+          "elapsed_us": 11223.667,
+          "pause_max_us": 0,
+          "refill_us": 2081.959,
+          "refill_requests": 661
+        }
+      },
+      "opt": {
+        "pair": {
+          "digest": "70689ba7ab21f6de6ed47c33b1eb3ecfe1832d0e2c90e02e07b76098ca0a3d63",
+          "ns": 51.09855735029738,
+          "count": 20000,
+          "tracked": 0,
+          "gc_us": 2.334,
+          "build_us": 1643.333,
+          "combined_us": 1645.6670000000001
+        },
+        "concat": {
+          "digest": "73ca8da716092b00e06564a110787e0ab4a19b01f1892ef01ca9b384f1af5c9e",
+          "ns": 63.431059243157506,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1170.875,
+          "build_us": 1295.042,
+          "combined_us": 2465.917
+        },
+        "repeat": {
+          "digest": "3baefa35f70d6a86f7c7a40ecee9921b086f9fad93c4c56c579054738ec8ee10",
+          "ns": 55.918750003911555,
+          "count": 20000,
+          "tracked": 0,
+          "gc_us": 1.167,
+          "build_us": 1459.417,
+          "combined_us": 1460.5839999999998
+        },
+        "stride": {
+          "digest": "f789caa0094510d5bcf4694d0b66512d35e5bc0dc53f4c98f2f1deb01e9337e9",
+          "ns": 68.0171334857328,
+          "count": 20000,
+          "tracked": 0,
+          "gc_us": 2.709,
+          "build_us": 1991.709,
+          "combined_us": 1994.4180000000001
+        },
+        "iterator": {
+          "digest": "d22b0938cbab1cb3dcbc19474252238951ef336135e7bbc9898711572be5088b",
+          "ns": 89.00598768377677,
+          "count": 20000,
+          "tracked": 0,
+          "gc_us": 3.459,
+          "build_us": 2247.708,
+          "combined_us": 2251.167
+        },
+        "range8": {
+          "digest": "71347777824d00624b7723990c7d7bacc6090fc983b004759aebfbe32536fc31",
+          "ns": 113.6131387633773,
+          "count": 20000,
+          "tracked": 0,
+          "gc_us": 1.958,
+          "build_us": 2413.916,
+          "combined_us": 2415.8740000000003
+        },
+        "range1000": {
+          "digest": "a71868445f6137e0cf86ae61c68c4787c2a17fa478bb75318c645713e939c0da",
+          "ns": 6000.41683355812,
+          "count": 256,
+          "tracked": 256,
+          "gc_us": 1331.0,
+          "build_us": 1646.375,
+          "combined_us": 2977.375
+        },
+        "mixed_concat": {
+          "digest": "ceb7c534da0978ac1f459bb1c70417ac90457f33fa9f650c45a463393e9afc34",
+          "ns": 53.08021034579724,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1090.917,
+          "build_us": 1243.416,
+          "combined_us": 2334.3329999999996
+        },
+        "mixed_repeat": {
+          "digest": "1f78e52044d5f9e5d2966557e13487ce68ac666dda0e350bb0029b5ce956d43f",
+          "ns": 59.44755257052533,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1239.083,
+          "build_us": 1465.084,
+          "combined_us": 2704.1670000000004
+        },
+        "mixed_slice": {
+          "digest": "5de0686ecc11bb41057f4083a277c7384a183621f7740ca3c774ae084fafe759",
+          "ns": 70.21333323791623,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 679.375,
+          "build_us": 1587.084,
+          "combined_us": 2266.459
+        },
+        "parse": {
+          "total_us": 43303.917,
+          "candidates": 154,
+          "digest": "7bbc723f000737b4a387660f60626512e0c7c9247b989b311879731a3f936986",
+          "count": 80000
+        },
+        "columns": {
+          "total_us": 4201.292,
+          "candidates": 10,
+          "digest": "57598d7c3185399ccede8a061279af41531fc979565d6ac42b62e1d30e9fe5bd",
+          "count": 80000
+        },
+        "idle": {
+          "retained": 338432,
+          "peak": 5296336,
+          "after_full": 64,
+          "gen0": 0,
+          "gen1": 5,
+          "gen2": 0,
+          "elapsed_us": 2830.667,
+          "pause_max_us": 98.875,
+          "refill_us": 2117.375,
+          "refill_requests": 38101
+        },
+        "partial": {
+          "retained": 1320608,
+          "peak": 5296336,
+          "after_full": 64,
+          "gen0": 0,
+          "gen1": 5,
+          "gen2": 0,
+          "elapsed_us": 6571.25,
+          "pause_max_us": 108.542,
+          "refill_us": 2421.792,
+          "refill_requests": 30661
+        },
+        "busy": {
+          "retained": 5280608,
+          "peak": 5296776,
+          "after_full": 64,
+          "gen0": 0,
+          "gen1": 5,
+          "gen2": 0,
+          "elapsed_us": 12195.125,
+          "pause_max_us": 11.458,
+          "refill_us": 2180.25,
+          "refill_requests": 661
+        },
+        "automatic": {
+          "retained": 342552,
+          "peak": 9318696,
+          "after_full": 64,
+          "gen0": 82,
+          "gen1": 7,
+          "gen2": 0,
+          "elapsed_us": 11181.541,
+          "pause_max_us": 0,
+          "refill_us": 2474.542,
+          "refill_requests": 38101
+        }
+      }
+    },
+    {
+      "opt": {
+        "mixed_slice": {
+          "digest": "5de0686ecc11bb41057f4083a277c7384a183621f7740ca3c774ae084fafe759",
+          "ns": 67.14860675856471,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 612.875,
+          "build_us": 1672.667,
+          "combined_us": 2285.542
+        },
+        "mixed_repeat": {
+          "digest": "1f78e52044d5f9e5d2966557e13487ce68ac666dda0e350bb0029b5ce956d43f",
+          "ns": 55.4529409033849,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1229.583,
+          "build_us": 1412.208,
+          "combined_us": 2641.791
+        },
+        "mixed_concat": {
+          "digest": "ceb7c534da0978ac1f459bb1c70417ac90457f33fa9f650c45a463393e9afc34",
+          "ns": 52.691460005007684,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1045.417,
+          "build_us": 1524.375,
+          "combined_us": 2569.792
+        },
+        "range1000": {
+          "digest": "a71868445f6137e0cf86ae61c68c4787c2a17fa478bb75318c645713e939c0da",
+          "ns": 6687.134955427609,
+          "count": 256,
+          "tracked": 256,
+          "gc_us": 1247.0,
+          "build_us": 1548.75,
+          "combined_us": 2795.75
+        },
+        "range8": {
+          "digest": "71347777824d00624b7723990c7d7bacc6090fc983b004759aebfbe32536fc31",
+          "ns": 120.85705440348157,
+          "count": 20000,
+          "tracked": 0,
+          "gc_us": 1.333,
+          "build_us": 2447.375,
+          "combined_us": 2448.708
+        },
+        "iterator": {
+          "digest": "d22b0938cbab1cb3dcbc19474252238951ef336135e7bbc9898711572be5088b",
+          "ns": 73.969012737507,
+          "count": 20000,
+          "tracked": 0,
+          "gc_us": 2.458,
+          "build_us": 1764.75,
+          "combined_us": 1767.208
+        },
+        "stride": {
+          "digest": "f789caa0094510d5bcf4694d0b66512d35e5bc0dc53f4c98f2f1deb01e9337e9",
+          "ns": 64.78495520746543,
+          "count": 20000,
+          "tracked": 0,
+          "gc_us": 0.834,
+          "build_us": 1605.292,
+          "combined_us": 1606.126
+        },
+        "repeat": {
+          "digest": "3baefa35f70d6a86f7c7a40ecee9921b086f9fad93c4c56c579054738ec8ee10",
+          "ns": 59.4610400730744,
+          "count": 20000,
+          "tracked": 0,
+          "gc_us": 0.666,
+          "build_us": 1388.833,
+          "combined_us": 1389.499
+        },
+        "concat": {
+          "digest": "73ca8da716092b00e06564a110787e0ab4a19b01f1892ef01ca9b384f1af5c9e",
+          "ns": 50.86534074507654,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1046.709,
+          "build_us": 1327.584,
+          "combined_us": 2374.293
+        },
+        "pair": {
+          "digest": "70689ba7ab21f6de6ed47c33b1eb3ecfe1832d0e2c90e02e07b76098ca0a3d63",
+          "ns": 48.20416529233066,
+          "count": 20000,
+          "tracked": 0,
+          "gc_us": 0.834,
+          "build_us": 1286.167,
+          "combined_us": 1287.001
+        },
+        "parse": {
+          "total_us": 44678.833,
+          "candidates": 154,
+          "digest": "7bbc723f000737b4a387660f60626512e0c7c9247b989b311879731a3f936986",
+          "count": 80000
+        },
+        "columns": {
+          "total_us": 4452.584,
+          "candidates": 10,
+          "digest": "57598d7c3185399ccede8a061279af41531fc979565d6ac42b62e1d30e9fe5bd",
+          "count": 80000
+        },
+        "automatic": {
+          "retained": 342552,
+          "peak": 9318696,
+          "after_full": 64,
+          "gen0": 82,
+          "gen1": 7,
+          "gen2": 0,
+          "elapsed_us": 12050.167,
+          "pause_max_us": 0,
+          "refill_us": 3785.75,
+          "refill_requests": 38101
+        },
+        "busy": {
+          "retained": 5280608,
+          "peak": 5296776,
+          "after_full": 64,
+          "gen0": 0,
+          "gen1": 5,
+          "gen2": 0,
+          "elapsed_us": 11962.75,
+          "pause_max_us": 4.583,
+          "refill_us": 2115.0,
+          "refill_requests": 661
+        },
+        "partial": {
+          "retained": 1320608,
+          "peak": 5296336,
+          "after_full": 64,
+          "gen0": 0,
+          "gen1": 5,
+          "gen2": 0,
+          "elapsed_us": 4506.0,
+          "pause_max_us": 100.333,
+          "refill_us": 2583.75,
+          "refill_requests": 30661
+        },
+        "idle": {
+          "retained": 338432,
+          "peak": 5296336,
+          "after_full": 64,
+          "gen0": 0,
+          "gen1": 5,
+          "gen2": 0,
+          "elapsed_us": 2800.292,
+          "pause_max_us": 137.583,
+          "refill_us": 2175.333,
+          "refill_requests": 38101
+        }
+      },
+      "base": {
+        "mixed_slice": {
+          "digest": "5de0686ecc11bb41057f4083a277c7384a183621f7740ca3c774ae084fafe759",
+          "ns": 87.34860690310597,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 661.708,
+          "build_us": 1731.25,
+          "combined_us": 2392.958
+        },
+        "mixed_repeat": {
+          "digest": "1f78e52044d5f9e5d2966557e13487ce68ac666dda0e350bb0029b5ce956d43f",
+          "ns": 67.2767116852543,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1475.083,
+          "build_us": 1585.667,
+          "combined_us": 3060.75
+        },
+        "mixed_concat": {
+          "digest": "ceb7c534da0978ac1f459bb1c70417ac90457f33fa9f650c45a463393e9afc34",
+          "ns": 78.02937529049814,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1127.791,
+          "build_us": 1406.25,
+          "combined_us": 2534.041
+        },
+        "range1000": {
+          "digest": "a71868445f6137e0cf86ae61c68c4787c2a17fa478bb75318c645713e939c0da",
+          "ns": 7101.276278262958,
+          "count": 256,
+          "tracked": 256,
+          "gc_us": 1396.417,
+          "build_us": 1943.208,
+          "combined_us": 3339.625
+        },
+        "range8": {
+          "digest": "71347777824d00624b7723990c7d7bacc6090fc983b004759aebfbe32536fc31",
+          "ns": 119.34807721095589,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1037.958,
+          "build_us": 3947.0,
+          "combined_us": 4984.9580000000005
+        },
+        "iterator": {
+          "digest": "d22b0938cbab1cb3dcbc19474252238951ef336135e7bbc9898711572be5088b",
+          "ns": 100.42681897175498,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 672.458,
+          "build_us": 1999.292,
+          "combined_us": 2671.75
+        },
+        "stride": {
+          "digest": "f789caa0094510d5bcf4694d0b66512d35e5bc0dc53f4c98f2f1deb01e9337e9",
+          "ns": 98.58263850522538,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 631.75,
+          "build_us": 1738.333,
+          "combined_us": 2370.083
+        },
+        "repeat": {
+          "digest": "3baefa35f70d6a86f7c7a40ecee9921b086f9fad93c4c56c579054738ec8ee10",
+          "ns": 67.8091699955985,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1670.459,
+          "build_us": 2425.458,
+          "combined_us": 4095.9170000000004
+        },
+        "concat": {
+          "digest": "73ca8da716092b00e06564a110787e0ab4a19b01f1892ef01ca9b384f1af5c9e",
+          "ns": 52.75265006771819,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1072.417,
+          "build_us": 1370.208,
+          "combined_us": 2442.625
+        },
+        "pair": {
+          "digest": "70689ba7ab21f6de6ed47c33b1eb3ecfe1832d0e2c90e02e07b76098ca0a3d63",
+          "ns": 57.419549781255995,
+          "count": 20000,
+          "tracked": 0,
+          "gc_us": 0.75,
+          "build_us": 1608.75,
+          "combined_us": 1609.5
+        },
+        "parse": {
+          "total_us": 52282.292,
+          "candidates": 78180,
+          "digest": "7bbc723f000737b4a387660f60626512e0c7c9247b989b311879731a3f936986",
+          "count": 80000
+        },
+        "columns": {
+          "total_us": 8170.042,
+          "candidates": 78044,
+          "digest": "57598d7c3185399ccede8a061279af41531fc979565d6ac42b62e1d30e9fe5bd",
+          "count": 80000
+        },
+        "automatic": {
+          "retained": 5284632,
+          "peak": 14260776,
+          "after_full": 64,
+          "gen0": 82,
+          "gen1": 7,
+          "gen2": 0,
+          "elapsed_us": 12473.167,
+          "pause_max_us": 0,
+          "refill_us": 2108.375,
+          "refill_requests": 661
+        },
+        "busy": {
+          "retained": 5280608,
+          "peak": 5296776,
+          "after_full": 64,
+          "gen0": 0,
+          "gen1": 5,
+          "gen2": 0,
+          "elapsed_us": 12413.208,
+          "pause_max_us": 6.625,
+          "refill_us": 2602.584,
+          "refill_requests": 661
+        },
+        "partial": {
+          "retained": 5280608,
+          "peak": 5296336,
+          "after_full": 64,
+          "gen0": 0,
+          "gen1": 5,
+          "gen2": 0,
+          "elapsed_us": 5595.458,
+          "pause_max_us": 4.5,
+          "refill_us": 2222.166,
+          "refill_requests": 661
+        },
+        "idle": {
+          "retained": 5280512,
+          "peak": 5296336,
+          "after_full": 64,
+          "gen0": 0,
+          "gen1": 5,
+          "gen2": 0,
+          "elapsed_us": 3210.958,
+          "pause_max_us": 5.625,
+          "refill_us": 2674.625,
+          "refill_requests": 661
+        }
+      }
+    },
+    {
+      "base": {
+        "mixed_slice": {
+          "digest": "5de0686ecc11bb41057f4083a277c7384a183621f7740ca3c774ae084fafe759",
+          "ns": 77.77361354480186,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 942.75,
+          "build_us": 2707.333,
+          "combined_us": 3650.083
+        },
+        "mixed_repeat": {
+          "digest": "1f78e52044d5f9e5d2966557e13487ce68ac666dda0e350bb0029b5ce956d43f",
+          "ns": 73.01691152593669,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1330.667,
+          "build_us": 1363.916,
+          "combined_us": 2694.5829999999996
+        },
+        "mixed_concat": {
+          "digest": "ceb7c534da0978ac1f459bb1c70417ac90457f33fa9f650c45a463393e9afc34",
+          "ns": 69.49000002350658,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1473.042,
+          "build_us": 2088.334,
+          "combined_us": 3561.3759999999997
+        },
+        "range1000": {
+          "digest": "a71868445f6137e0cf86ae61c68c4787c2a17fa478bb75318c645713e939c0da",
+          "ns": 7809.218805050478,
+          "count": 256,
+          "tracked": 256,
+          "gc_us": 1383.834,
+          "build_us": 4413.917,
+          "combined_us": 5797.751
+        },
+        "range8": {
+          "digest": "71347777824d00624b7723990c7d7bacc6090fc983b004759aebfbe32536fc31",
+          "ns": 127.84295428830845,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1049.625,
+          "build_us": 2469.083,
+          "combined_us": 3518.708
+        },
+        "iterator": {
+          "digest": "d22b0938cbab1cb3dcbc19474252238951ef336135e7bbc9898711572be5088b",
+          "ns": 92.58307472919114,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 627.5,
+          "build_us": 3016.666,
+          "combined_us": 3644.166
+        },
+        "stride": {
+          "digest": "f789caa0094510d5bcf4694d0b66512d35e5bc0dc53f4c98f2f1deb01e9337e9",
+          "ns": 101.78634418278105,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 774.458,
+          "build_us": 1748.459,
+          "combined_us": 2522.917
+        },
+        "repeat": {
+          "digest": "3baefa35f70d6a86f7c7a40ecee9921b086f9fad93c4c56c579054738ec8ee10",
+          "ns": 74.1714600007981,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1621.541,
+          "build_us": 1591.125,
+          "combined_us": 3212.666
+        },
+        "concat": {
+          "digest": "73ca8da716092b00e06564a110787e0ab4a19b01f1892ef01ca9b384f1af5c9e",
+          "ns": 85.03769058734179,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1076.791,
+          "build_us": 2222.291,
+          "combined_us": 3299.0820000000003
+        },
+        "pair": {
+          "digest": "70689ba7ab21f6de6ed47c33b1eb3ecfe1832d0e2c90e02e07b76098ca0a3d63",
+          "ns": 48.940065495956404,
+          "count": 20000,
+          "tracked": 0,
+          "gc_us": 1.75,
+          "build_us": 1691.5,
+          "combined_us": 1693.25
+        },
+        "parse": {
+          "total_us": 59151.042,
+          "candidates": 78180,
+          "digest": "7bbc723f000737b4a387660f60626512e0c7c9247b989b311879731a3f936986",
+          "count": 80000
+        },
+        "columns": {
+          "total_us": 8125.833,
+          "candidates": 78044,
+          "digest": "57598d7c3185399ccede8a061279af41531fc979565d6ac42b62e1d30e9fe5bd",
+          "count": 80000
+        },
+        "automatic": {
+          "retained": 5284632,
+          "peak": 14260776,
+          "after_full": 64,
+          "gen0": 82,
+          "gen1": 7,
+          "gen2": 0,
+          "elapsed_us": 12614.583,
+          "pause_max_us": 0,
+          "refill_us": 2597.375,
+          "refill_requests": 661
+        },
+        "busy": {
+          "retained": 5280608,
+          "peak": 5296776,
+          "after_full": 64,
+          "gen0": 0,
+          "gen1": 5,
+          "gen2": 0,
+          "elapsed_us": 11746.958,
+          "pause_max_us": 6.375,
+          "refill_us": 1948.959,
+          "refill_requests": 661
+        },
+        "partial": {
+          "retained": 5280608,
+          "peak": 5296336,
+          "after_full": 64,
+          "gen0": 0,
+          "gen1": 5,
+          "gen2": 0,
+          "elapsed_us": 4992.5,
+          "pause_max_us": 2.334,
+          "refill_us": 2247.167,
+          "refill_requests": 661
+        },
+        "idle": {
+          "retained": 5280512,
+          "peak": 5296336,
+          "after_full": 64,
+          "gen0": 0,
+          "gen1": 5,
+          "gen2": 0,
+          "elapsed_us": 2839.792,
+          "pause_max_us": 2.375,
+          "refill_us": 2064.625,
+          "refill_requests": 661
+        }
+      },
+      "opt": {
+        "mixed_slice": {
+          "digest": "5de0686ecc11bb41057f4083a277c7384a183621f7740ca3c774ae084fafe759",
+          "ns": 76.69971945385137,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 700.416,
+          "build_us": 1720.542,
+          "combined_us": 2420.958
+        },
+        "mixed_repeat": {
+          "digest": "1f78e52044d5f9e5d2966557e13487ce68ac666dda0e350bb0029b5ce956d43f",
+          "ns": 73.0772057602949,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1482.0,
+          "build_us": 1585.375,
+          "combined_us": 3067.375
+        },
+        "mixed_concat": {
+          "digest": "ceb7c534da0978ac1f459bb1c70417ac90457f33fa9f650c45a463393e9afc34",
+          "ns": 59.44770993664861,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1212.25,
+          "build_us": 1403.375,
+          "combined_us": 2615.625
+        },
+        "range1000": {
+          "digest": "a71868445f6137e0cf86ae61c68c4787c2a17fa478bb75318c645713e939c0da",
+          "ns": 6360.676852636971,
+          "count": 256,
+          "tracked": 256,
+          "gc_us": 1323.583,
+          "build_us": 1670.958,
+          "combined_us": 2994.541
+        },
+        "range8": {
+          "digest": "71347777824d00624b7723990c7d7bacc6090fc983b004759aebfbe32536fc31",
+          "ns": 107.46185345431932,
+          "count": 20000,
+          "tracked": 0,
+          "gc_us": 2.916,
+          "build_us": 2849.083,
+          "combined_us": 2851.9990000000003
+        },
+        "iterator": {
+          "digest": "d22b0938cbab1cb3dcbc19474252238951ef336135e7bbc9898711572be5088b",
+          "ns": 76.10103784827515,
+          "count": 20000,
+          "tracked": 0,
+          "gc_us": 2.375,
+          "build_us": 1864.542,
+          "combined_us": 1866.917
+        },
+        "stride": {
+          "digest": "f789caa0094510d5bcf4694d0b66512d35e5bc0dc53f4c98f2f1deb01e9337e9",
+          "ns": 64.3645833608591,
+          "count": 20000,
+          "tracked": 0,
+          "gc_us": 1.417,
+          "build_us": 1764.917,
+          "combined_us": 1766.3339999999998
+        },
+        "repeat": {
+          "digest": "3baefa35f70d6a86f7c7a40ecee9921b086f9fad93c4c56c579054738ec8ee10",
+          "ns": 52.54687450360507,
+          "count": 20000,
+          "tracked": 0,
+          "gc_us": 0.625,
+          "build_us": 1482.375,
+          "combined_us": 1483.0
+        },
+        "concat": {
+          "digest": "73ca8da716092b00e06564a110787e0ab4a19b01f1892ef01ca9b384f1af5c9e",
+          "ns": 54.83163192614236,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1115.25,
+          "build_us": 1254.0,
+          "combined_us": 2369.25
+        },
+        "pair": {
+          "digest": "70689ba7ab21f6de6ed47c33b1eb3ecfe1832d0e2c90e02e07b76098ca0a3d63",
+          "ns": 46.025319562221945,
+          "count": 20000,
+          "tracked": 0,
+          "gc_us": 0.916,
+          "build_us": 1276.708,
+          "combined_us": 1277.624
+        },
+        "parse": {
+          "total_us": 45445.209,
+          "candidates": 154,
+          "digest": "7bbc723f000737b4a387660f60626512e0c7c9247b989b311879731a3f936986",
+          "count": 80000
+        },
+        "columns": {
+          "total_us": 5442.125,
+          "candidates": 10,
+          "digest": "57598d7c3185399ccede8a061279af41531fc979565d6ac42b62e1d30e9fe5bd",
+          "count": 80000
+        },
+        "automatic": {
+          "retained": 342552,
+          "peak": 9318696,
+          "after_full": 64,
+          "gen0": 82,
+          "gen1": 7,
+          "gen2": 0,
+          "elapsed_us": 12650.417,
+          "pause_max_us": 0,
+          "refill_us": 3941.125,
+          "refill_requests": 38101
+        },
+        "busy": {
+          "retained": 5280608,
+          "peak": 5296776,
+          "after_full": 64,
+          "gen0": 0,
+          "gen1": 5,
+          "gen2": 0,
+          "elapsed_us": 16252.125,
+          "pause_max_us": 7.75,
+          "refill_us": 2317.083,
+          "refill_requests": 661
+        },
+        "partial": {
+          "retained": 1320608,
+          "peak": 5296336,
+          "after_full": 64,
+          "gen0": 0,
+          "gen1": 5,
+          "gen2": 0,
+          "elapsed_us": 6490.25,
+          "pause_max_us": 176.167,
+          "refill_us": 3761.958,
+          "refill_requests": 30661
+        },
+        "idle": {
+          "retained": 338432,
+          "peak": 5296336,
+          "after_full": 64,
+          "gen0": 0,
+          "gen1": 5,
+          "gen2": 0,
+          "elapsed_us": 3371.541,
+          "pause_max_us": 170.458,
+          "refill_us": 3027.791,
+          "refill_requests": 38101
+        }
+      }
+    },
+    {
+      "opt": {
+        "pair": {
+          "digest": "70689ba7ab21f6de6ed47c33b1eb3ecfe1832d0e2c90e02e07b76098ca0a3d63",
+          "ns": 60.74743488660226,
+          "count": 20000,
+          "tracked": 0,
+          "gc_us": 5.417,
+          "build_us": 1394.834,
+          "combined_us": 1400.251
+        },
+        "concat": {
+          "digest": "73ca8da716092b00e06564a110787e0ab4a19b01f1892ef01ca9b384f1af5c9e",
+          "ns": 71.09905497848311,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1128.917,
+          "build_us": 1798.083,
+          "combined_us": 2927.0
+        },
+        "repeat": {
+          "digest": "3baefa35f70d6a86f7c7a40ecee9921b086f9fad93c4c56c579054738ec8ee10",
+          "ns": 56.00792006589472,
+          "count": 20000,
+          "tracked": 0,
+          "gc_us": 4.083,
+          "build_us": 1880.25,
+          "combined_us": 1884.333
+        },
+        "stride": {
+          "digest": "f789caa0094510d5bcf4694d0b66512d35e5bc0dc53f4c98f2f1deb01e9337e9",
+          "ns": 81.95717754359875,
+          "count": 20000,
+          "tracked": 0,
+          "gc_us": 3.583,
+          "build_us": 2521.834,
+          "combined_us": 2525.417
+        },
+        "iterator": {
+          "digest": "d22b0938cbab1cb3dcbc19474252238951ef336135e7bbc9898711572be5088b",
+          "ns": 94.96198108536191,
+          "count": 20000,
+          "tracked": 0,
+          "gc_us": 2.167,
+          "build_us": 2312.375,
+          "combined_us": 2314.542
+        },
+        "range8": {
+          "digest": "71347777824d00624b7723990c7d7bacc6090fc983b004759aebfbe32536fc31",
+          "ns": 134.90640737402896,
+          "count": 20000,
+          "tracked": 0,
+          "gc_us": 5.708,
+          "build_us": 3395.75,
+          "combined_us": 3401.458
+        },
+        "range1000": {
+          "digest": "a71868445f6137e0cf86ae61c68c4787c2a17fa478bb75318c645713e939c0da",
+          "ns": 7935.156245366671,
+          "count": 256,
+          "tracked": 256,
+          "gc_us": 1387.667,
+          "build_us": 2220.5,
+          "combined_us": 3608.167
+        },
+        "mixed_concat": {
+          "digest": "ceb7c534da0978ac1f459bb1c70417ac90457f33fa9f650c45a463393e9afc34",
+          "ns": 79.33041488286108,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1248.25,
+          "build_us": 2201.792,
+          "combined_us": 3450.042
+        },
+        "mixed_repeat": {
+          "digest": "1f78e52044d5f9e5d2966557e13487ce68ac666dda0e350bb0029b5ce956d43f",
+          "ns": 62.31715327457471,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1338.334,
+          "build_us": 1663.667,
+          "combined_us": 3002.001
+        },
+        "mixed_slice": {
+          "digest": "5de0686ecc11bb41057f4083a277c7384a183621f7740ca3c774ae084fafe759",
+          "ns": 89.68416679029663,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 622.416,
+          "build_us": 1659.583,
+          "combined_us": 2281.9990000000003
+        },
+        "parse": {
+          "total_us": 48400.375,
+          "candidates": 154,
+          "digest": "7bbc723f000737b4a387660f60626512e0c7c9247b989b311879731a3f936986",
+          "count": 80000
+        },
+        "columns": {
+          "total_us": 4618.583,
+          "candidates": 10,
+          "digest": "57598d7c3185399ccede8a061279af41531fc979565d6ac42b62e1d30e9fe5bd",
+          "count": 80000
+        },
+        "idle": {
+          "retained": 338432,
+          "peak": 5296336,
+          "after_full": 64,
+          "gen0": 0,
+          "gen1": 5,
+          "gen2": 0,
+          "elapsed_us": 4394.75,
+          "pause_max_us": 236.375,
+          "refill_us": 2769.5,
+          "refill_requests": 38101
+        },
+        "partial": {
+          "retained": 1320608,
+          "peak": 5296336,
+          "after_full": 64,
+          "gen0": 0,
+          "gen1": 5,
+          "gen2": 0,
+          "elapsed_us": 6791.75,
+          "pause_max_us": 127.666,
+          "refill_us": 3055.291,
+          "refill_requests": 30661
+        },
+        "busy": {
+          "retained": 5280608,
+          "peak": 5296776,
+          "after_full": 64,
+          "gen0": 0,
+          "gen1": 5,
+          "gen2": 0,
+          "elapsed_us": 13006.75,
+          "pause_max_us": 6.542,
+          "refill_us": 2160.458,
+          "refill_requests": 661
+        },
+        "automatic": {
+          "retained": 342552,
+          "peak": 9318696,
+          "after_full": 64,
+          "gen0": 82,
+          "gen1": 7,
+          "gen2": 0,
+          "elapsed_us": 17653.0,
+          "pause_max_us": 0,
+          "refill_us": 4276.541,
+          "refill_requests": 38101
+        }
+      },
+      "base": {
+        "pair": {
+          "digest": "70689ba7ab21f6de6ed47c33b1eb3ecfe1832d0e2c90e02e07b76098ca0a3d63",
+          "ns": 44.778207442365016,
+          "count": 20000,
+          "tracked": 0,
+          "gc_us": 3.417,
+          "build_us": 2136.167,
+          "combined_us": 2139.584
+        },
+        "concat": {
+          "digest": "73ca8da716092b00e06564a110787e0ab4a19b01f1892ef01ca9b384f1af5c9e",
+          "ns": 54.54829555343498,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1200.542,
+          "build_us": 1740.458,
+          "combined_us": 2941.0
+        },
+        "repeat": {
+          "digest": "3baefa35f70d6a86f7c7a40ecee9921b086f9fad93c4c56c579054738ec8ee10",
+          "ns": 73.84437485598028,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1688.208,
+          "build_us": 2104.542,
+          "combined_us": 3792.75
+        },
+        "stride": {
+          "digest": "f789caa0094510d5bcf4694d0b66512d35e5bc0dc53f4c98f2f1deb01e9337e9",
+          "ns": 84.76736127502389,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 785.916,
+          "build_us": 1762.583,
+          "combined_us": 2548.4990000000003
+        },
+        "iterator": {
+          "digest": "d22b0938cbab1cb3dcbc19474252238951ef336135e7bbc9898711572be5088b",
+          "ns": 93.91249986947514,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 768.625,
+          "build_us": 2179.084,
+          "combined_us": 2947.709
+        },
+        "range8": {
+          "digest": "71347777824d00624b7723990c7d7bacc6090fc983b004759aebfbe32536fc31",
+          "ns": 117.53653838800696,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1267.292,
+          "build_us": 3165.917,
+          "combined_us": 4433.209
+        },
+        "range1000": {
+          "digest": "a71868445f6137e0cf86ae61c68c4787c2a17fa478bb75318c645713e939c0da",
+          "ns": 6926.718706381507,
+          "count": 256,
+          "tracked": 256,
+          "gc_us": 1388.166,
+          "build_us": 1776.625,
+          "combined_us": 3164.791
+        },
+        "mixed_concat": {
+          "digest": "ceb7c534da0978ac1f459bb1c70417ac90457f33fa9f650c45a463393e9afc34",
+          "ns": 56.443334906362,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1155.292,
+          "build_us": 2293.375,
+          "combined_us": 3448.667
+        },
+        "mixed_repeat": {
+          "digest": "1f78e52044d5f9e5d2966557e13487ce68ac666dda0e350bb0029b5ce956d43f",
+          "ns": 63.638970502378314,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1462.917,
+          "build_us": 1618.75,
+          "combined_us": 3081.667
+        },
+        "mixed_slice": {
+          "digest": "5de0686ecc11bb41057f4083a277c7384a183621f7740ca3c774ae084fafe759",
+          "ns": 78.37305311113596,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 776.083,
+          "build_us": 1774.208,
+          "combined_us": 2550.291
+        },
+        "parse": {
+          "total_us": 50517.333,
+          "candidates": 78180,
+          "digest": "7bbc723f000737b4a387660f60626512e0c7c9247b989b311879731a3f936986",
+          "count": 80000
+        },
+        "columns": {
+          "total_us": 8980.458,
+          "candidates": 78044,
+          "digest": "57598d7c3185399ccede8a061279af41531fc979565d6ac42b62e1d30e9fe5bd",
+          "count": 80000
+        },
+        "idle": {
+          "retained": 5280512,
+          "peak": 5296336,
+          "after_full": 64,
+          "gen0": 0,
+          "gen1": 5,
+          "gen2": 0,
+          "elapsed_us": 4626.083,
+          "pause_max_us": 6.959,
+          "refill_us": 26062.959,
+          "refill_requests": 661
+        },
+        "partial": {
+          "retained": 5280608,
+          "peak": 5296336,
+          "after_full": 64,
+          "gen0": 0,
+          "gen1": 5,
+          "gen2": 0,
+          "elapsed_us": 7412.667,
+          "pause_max_us": 5.333,
+          "refill_us": 4858.791,
+          "refill_requests": 661
+        },
+        "busy": {
+          "retained": 5280608,
+          "peak": 5296776,
+          "after_full": 64,
+          "gen0": 0,
+          "gen1": 5,
+          "gen2": 0,
+          "elapsed_us": 27388.542,
+          "pause_max_us": 164.833,
+          "refill_us": 2571.625,
+          "refill_requests": 661
+        },
+        "automatic": {
+          "retained": 5284632,
+          "peak": 14260776,
+          "after_full": 64,
+          "gen0": 82,
+          "gen1": 7,
+          "gen2": 0,
+          "elapsed_us": 25245.417,
+          "pause_max_us": 0,
+          "refill_us": 5272.625,
+          "refill_requests": 661
+        }
+      }
+    },
+    {
+      "base": {
+        "pair": {
+          "digest": "70689ba7ab21f6de6ed47c33b1eb3ecfe1832d0e2c90e02e07b76098ca0a3d63",
+          "ns": 71.85993465380027,
+          "count": 20000,
+          "tracked": 0,
+          "gc_us": 5.167,
+          "build_us": 1787.292,
+          "combined_us": 1792.4589999999998
+        },
+        "concat": {
+          "digest": "73ca8da716092b00e06564a110787e0ab4a19b01f1892ef01ca9b384f1af5c9e",
+          "ns": 78.62120877358724,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1390.209,
+          "build_us": 2701.75,
+          "combined_us": 4091.959
+        },
+        "repeat": {
+          "digest": "3baefa35f70d6a86f7c7a40ecee9921b086f9fad93c4c56c579054738ec8ee10",
+          "ns": 102.47687459923327,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 2008.25,
+          "build_us": 2431.417,
+          "combined_us": 4439.6669999999995
+        },
+        "stride": {
+          "digest": "f789caa0094510d5bcf4694d0b66512d35e5bc0dc53f4c98f2f1deb01e9337e9",
+          "ns": 106.62314986499648,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 661.167,
+          "build_us": 1782.0,
+          "combined_us": 2443.167
+        },
+        "iterator": {
+          "digest": "d22b0938cbab1cb3dcbc19474252238951ef336135e7bbc9898711572be5088b",
+          "ns": 157.82734408276156,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 708.416,
+          "build_us": 2861.625,
+          "combined_us": 3570.041
+        },
+        "range8": {
+          "digest": "71347777824d00624b7723990c7d7bacc6090fc983b004759aebfbe32536fc31",
+          "ns": 132.3967921332671,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1153.834,
+          "build_us": 3445.459,
+          "combined_us": 4599.293
+        },
+        "range1000": {
+          "digest": "a71868445f6137e0cf86ae61c68c4787c2a17fa478bb75318c645713e939c0da",
+          "ns": 8054.661229834892,
+          "count": 256,
+          "tracked": 256,
+          "gc_us": 1256.75,
+          "build_us": 2414.75,
+          "combined_us": 3671.5
+        },
+        "mixed_concat": {
+          "digest": "ceb7c534da0978ac1f459bb1c70417ac90457f33fa9f650c45a463393e9afc34",
+          "ns": 74.28541546687484,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1060.0,
+          "build_us": 2013.041,
+          "combined_us": 3073.041
+        },
+        "mixed_repeat": {
+          "digest": "1f78e52044d5f9e5d2966557e13487ce68ac666dda0e350bb0029b5ce956d43f",
+          "ns": 82.26495290942053,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1755.75,
+          "build_us": 1856.042,
+          "combined_us": 3611.792
+        },
+        "mixed_slice": {
+          "digest": "5de0686ecc11bb41057f4083a277c7384a183621f7740ca3c774ae084fafe759",
+          "ns": 96.91750009854634,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 777.875,
+          "build_us": 2060.333,
+          "combined_us": 2838.208
+        },
+        "parse": {
+          "total_us": 65845.208,
+          "candidates": 78180,
+          "digest": "7bbc723f000737b4a387660f60626512e0c7c9247b989b311879731a3f936986",
+          "count": 80000
+        },
+        "columns": {
+          "total_us": 16147.416,
+          "candidates": 78044,
+          "digest": "57598d7c3185399ccede8a061279af41531fc979565d6ac42b62e1d30e9fe5bd",
+          "count": 80000
+        },
+        "idle": {
+          "retained": 5280512,
+          "peak": 5296336,
+          "after_full": 64,
+          "gen0": 0,
+          "gen1": 5,
+          "gen2": 0,
+          "elapsed_us": 5973.875,
+          "pause_max_us": 7.875,
+          "refill_us": 3114.25,
+          "refill_requests": 661
+        },
+        "partial": {
+          "retained": 5280608,
+          "peak": 5296336,
+          "after_full": 64,
+          "gen0": 0,
+          "gen1": 5,
+          "gen2": 0,
+          "elapsed_us": 7231.083,
+          "pause_max_us": 5.25,
+          "refill_us": 3246.584,
+          "refill_requests": 661
+        },
+        "busy": {
+          "retained": 5280608,
+          "peak": 5296776,
+          "after_full": 64,
+          "gen0": 0,
+          "gen1": 5,
+          "gen2": 0,
+          "elapsed_us": 21775.833,
+          "pause_max_us": 5.5,
+          "refill_us": 7247.709,
+          "refill_requests": 661
+        },
+        "automatic": {
+          "retained": 5284632,
+          "peak": 14260776,
+          "after_full": 64,
+          "gen0": 82,
+          "gen1": 7,
+          "gen2": 0,
+          "elapsed_us": 18431.209,
+          "pause_max_us": 0,
+          "refill_us": 3209.667,
+          "refill_requests": 661
+        }
+      },
+      "opt": {
+        "pair": {
+          "digest": "70689ba7ab21f6de6ed47c33b1eb3ecfe1832d0e2c90e02e07b76098ca0a3d63",
+          "ns": 74.20737305297875,
+          "count": 20000,
+          "tracked": 0,
+          "gc_us": 2.75,
+          "build_us": 1690.916,
+          "combined_us": 1693.666
+        },
+        "concat": {
+          "digest": "73ca8da716092b00e06564a110787e0ab4a19b01f1892ef01ca9b384f1af5c9e",
+          "ns": 105.81174071624197,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1620.375,
+          "build_us": 3079.0,
+          "combined_us": 4699.375
+        },
+        "repeat": {
+          "digest": "3baefa35f70d6a86f7c7a40ecee9921b086f9fad93c4c56c579054738ec8ee10",
+          "ns": 97.37354470416903,
+          "count": 20000,
+          "tracked": 0,
+          "gc_us": 4.417,
+          "build_us": 3102.583,
+          "combined_us": 3107.0
+        },
+        "stride": {
+          "digest": "f789caa0094510d5bcf4694d0b66512d35e5bc0dc53f4c98f2f1deb01e9337e9",
+          "ns": 170.96551083442236,
+          "count": 20000,
+          "tracked": 0,
+          "gc_us": 5.416,
+          "build_us": 12022.209,
+          "combined_us": 12027.625
+        },
+        "iterator": {
+          "digest": "d22b0938cbab1cb3dcbc19474252238951ef336135e7bbc9898711572be5088b",
+          "ns": 259.7460930701345,
+          "count": 20000,
+          "tracked": 0,
+          "gc_us": 4.0,
+          "build_us": 7576.958,
+          "combined_us": 7580.958
+        },
+        "range8": {
+          "digest": "71347777824d00624b7723990c7d7bacc6090fc983b004759aebfbe32536fc31",
+          "ns": 233.9612155293043,
+          "count": 20000,
+          "tracked": 0,
+          "gc_us": 4.375,
+          "build_us": 4956.0,
+          "combined_us": 4960.375
+        },
+        "range1000": {
+          "digest": "a71868445f6137e0cf86ae61c68c4787c2a17fa478bb75318c645713e939c0da",
+          "ns": 12965.651185368188,
+          "count": 256,
+          "tracked": 256,
+          "gc_us": 1349.458,
+          "build_us": 2465.667,
+          "combined_us": 3815.125
+        },
+        "mixed_concat": {
+          "digest": "ceb7c534da0978ac1f459bb1c70417ac90457f33fa9f650c45a463393e9afc34",
+          "ns": 153.24416453950107,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 5025.084,
+          "build_us": 1886.958,
+          "combined_us": 6912.0419999999995
+        },
+        "mixed_repeat": {
+          "digest": "1f78e52044d5f9e5d2966557e13487ce68ac666dda0e350bb0029b5ce956d43f",
+          "ns": 283.0482827609076,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 4216.792,
+          "build_us": 3215.625,
+          "combined_us": 7432.417
+        },
+        "mixed_slice": {
+          "digest": "5de0686ecc11bb41057f4083a277c7384a183621f7740ca3c774ae084fafe759",
+          "ns": 259.5938936186334,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 2090.75,
+          "build_us": 34190.208,
+          "combined_us": 36280.958
+        },
+        "parse": {
+          "total_us": 137859.0,
+          "candidates": 154,
+          "digest": "7bbc723f000737b4a387660f60626512e0c7c9247b989b311879731a3f936986",
+          "count": 80000
+        },
+        "columns": {
+          "total_us": 10100.708,
+          "candidates": 10,
+          "digest": "57598d7c3185399ccede8a061279af41531fc979565d6ac42b62e1d30e9fe5bd",
+          "count": 80000
+        },
+        "idle": {
+          "retained": 338432,
+          "peak": 5296336,
+          "after_full": 64,
+          "gen0": 0,
+          "gen1": 5,
+          "gen2": 0,
+          "elapsed_us": 5194.542,
+          "pause_max_us": 501.916,
+          "refill_us": 6726.375,
+          "refill_requests": 38101
+        },
+        "partial": {
+          "retained": 1320608,
+          "peak": 5296336,
+          "after_full": 64,
+          "gen0": 0,
+          "gen1": 5,
+          "gen2": 0,
+          "elapsed_us": 11439.75,
+          "pause_max_us": 248.792,
+          "refill_us": 5868.625,
+          "refill_requests": 30661
+        },
+        "busy": {
+          "retained": 5280608,
+          "peak": 5296776,
+          "after_full": 64,
+          "gen0": 0,
+          "gen1": 5,
+          "gen2": 0,
+          "elapsed_us": 22140.083,
+          "pause_max_us": 6.875,
+          "refill_us": 4085.208,
+          "refill_requests": 661
+        },
+        "automatic": {
+          "retained": 342552,
+          "peak": 9318696,
+          "after_full": 64,
+          "gen0": 82,
+          "gen1": 7,
+          "gen2": 0,
+          "elapsed_us": 24305.792,
+          "pause_max_us": 0,
+          "refill_us": 6394.625,
+          "refill_requests": 38101
+        }
+      }
+    },
+    {
+      "opt": {
+        "mixed_slice": {
+          "digest": "5de0686ecc11bb41057f4083a277c7384a183621f7740ca3c774ae084fafe759",
+          "ns": 250.92611322179437,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 689.541,
+          "build_us": 2920.25,
+          "combined_us": 3609.791
+        },
+        "mixed_repeat": {
+          "digest": "1f78e52044d5f9e5d2966557e13487ce68ac666dda0e350bb0029b5ce956d43f",
+          "ns": 98.64582885604571,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1734.25,
+          "build_us": 2068.417,
+          "combined_us": 3802.667
+        },
+        "mixed_concat": {
+          "digest": "ceb7c534da0978ac1f459bb1c70417ac90457f33fa9f650c45a463393e9afc34",
+          "ns": 152.64437533915043,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1155.875,
+          "build_us": 4065.25,
+          "combined_us": 5221.125
+        },
+        "range1000": {
+          "digest": "a71868445f6137e0cf86ae61c68c4787c2a17fa478bb75318c645713e939c0da",
+          "ns": 7487.551847589202,
+          "count": 256,
+          "tracked": 256,
+          "gc_us": 2569.25,
+          "build_us": 1846.125,
+          "combined_us": 4415.375
+        },
+        "range8": {
+          "digest": "71347777824d00624b7723990c7d7bacc6090fc983b004759aebfbe32536fc31",
+          "ns": 177.80384604031076,
+          "count": 20000,
+          "tracked": 0,
+          "gc_us": 4.333,
+          "build_us": 3296.708,
+          "combined_us": 3301.041
+        },
+        "iterator": {
+          "digest": "d22b0938cbab1cb3dcbc19474252238951ef336135e7bbc9898711572be5088b",
+          "ns": 102.2432312311139,
+          "count": 20000,
+          "tracked": 0,
+          "gc_us": 2.75,
+          "build_us": 1957.166,
+          "combined_us": 1959.916
+        },
+        "stride": {
+          "digest": "f789caa0094510d5bcf4694d0b66512d35e5bc0dc53f4c98f2f1deb01e9337e9",
+          "ns": 108.6201389423675,
+          "count": 20000,
+          "tracked": 0,
+          "gc_us": 3.25,
+          "build_us": 2154.5,
+          "combined_us": 2157.75
+        },
+        "repeat": {
+          "digest": "3baefa35f70d6a86f7c7a40ecee9921b086f9fad93c4c56c579054738ec8ee10",
+          "ns": 97.41957997903228,
+          "count": 20000,
+          "tracked": 0,
+          "gc_us": 1.375,
+          "build_us": 1523.084,
+          "combined_us": 1524.459
+        },
+        "concat": {
+          "digest": "73ca8da716092b00e06564a110787e0ab4a19b01f1892ef01ca9b384f1af5c9e",
+          "ns": 82.29318138381298,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1973.875,
+          "build_us": 1673.791,
+          "combined_us": 3647.666
+        },
+        "pair": {
+          "digest": "70689ba7ab21f6de6ed47c33b1eb3ecfe1832d0e2c90e02e07b76098ca0a3d63",
+          "ns": 63.645349851307955,
+          "count": 20000,
+          "tracked": 0,
+          "gc_us": 3.416,
+          "build_us": 2385.292,
+          "combined_us": 2388.708
+        },
+        "parse": {
+          "total_us": 51834.583,
+          "candidates": 154,
+          "digest": "7bbc723f000737b4a387660f60626512e0c7c9247b989b311879731a3f936986",
+          "count": 80000
+        },
+        "columns": {
+          "total_us": 4814.542,
+          "candidates": 10,
+          "digest": "57598d7c3185399ccede8a061279af41531fc979565d6ac42b62e1d30e9fe5bd",
+          "count": 80000
+        },
+        "automatic": {
+          "retained": 342552,
+          "peak": 9318696,
+          "after_full": 64,
+          "gen0": 82,
+          "gen1": 7,
+          "gen2": 0,
+          "elapsed_us": 13930.25,
+          "pause_max_us": 0,
+          "refill_us": 2657.5,
+          "refill_requests": 38101
+        },
+        "busy": {
+          "retained": 5280608,
+          "peak": 5296776,
+          "after_full": 64,
+          "gen0": 0,
+          "gen1": 5,
+          "gen2": 0,
+          "elapsed_us": 16719.875,
+          "pause_max_us": 6.959,
+          "refill_us": 3607.584,
+          "refill_requests": 661
+        },
+        "partial": {
+          "retained": 1320608,
+          "peak": 5296336,
+          "after_full": 64,
+          "gen0": 0,
+          "gen1": 5,
+          "gen2": 0,
+          "elapsed_us": 6878.125,
+          "pause_max_us": 245.5,
+          "refill_us": 3029.666,
+          "refill_requests": 30661
+        },
+        "idle": {
+          "retained": 338432,
+          "peak": 5296336,
+          "after_full": 64,
+          "gen0": 0,
+          "gen1": 5,
+          "gen2": 0,
+          "elapsed_us": 3736.417,
+          "pause_max_us": 273.75,
+          "refill_us": 2910.292,
+          "refill_requests": 38101
+        }
+      },
+      "base": {
+        "mixed_slice": {
+          "digest": "5de0686ecc11bb41057f4083a277c7384a183621f7740ca3c774ae084fafe759",
+          "ns": 91.1825002791981,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 800.667,
+          "build_us": 2098.583,
+          "combined_us": 2899.25
+        },
+        "mixed_repeat": {
+          "digest": "1f78e52044d5f9e5d2966557e13487ce68ac666dda0e350bb0029b5ce956d43f",
+          "ns": 83.17965890883524,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1701.25,
+          "build_us": 1709.75,
+          "combined_us": 3411.0
+        },
+        "mixed_concat": {
+          "digest": "ceb7c534da0978ac1f459bb1c70417ac90457f33fa9f650c45a463393e9afc34",
+          "ns": 72.35458528157324,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1190.583,
+          "build_us": 2220.25,
+          "combined_us": 3410.833
+        },
+        "range1000": {
+          "digest": "a71868445f6137e0cf86ae61c68c4787c2a17fa478bb75318c645713e939c0da",
+          "ns": 8154.296810971573,
+          "count": 256,
+          "tracked": 256,
+          "gc_us": 2320.667,
+          "build_us": 3049.5,
+          "combined_us": 5370.1669999999995
+        },
+        "range8": {
+          "digest": "71347777824d00624b7723990c7d7bacc6090fc983b004759aebfbe32536fc31",
+          "ns": 121.86763073819188,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1174.416,
+          "build_us": 3050.125,
+          "combined_us": 4224.541
+        },
+        "iterator": {
+          "digest": "d22b0938cbab1cb3dcbc19474252238951ef336135e7bbc9898711572be5088b",
+          "ns": 91.28854362643324,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 691.459,
+          "build_us": 2235.292,
+          "combined_us": 2926.7509999999997
+        },
+        "stride": {
+          "digest": "f789caa0094510d5bcf4694d0b66512d35e5bc0dc53f4c98f2f1deb01e9337e9",
+          "ns": 83.07800550634663,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 703.458,
+          "build_us": 1946.459,
+          "combined_us": 2649.917
+        },
+        "repeat": {
+          "digest": "3baefa35f70d6a86f7c7a40ecee9921b086f9fad93c4c56c579054738ec8ee10",
+          "ns": 67.45562481228262,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1684.959,
+          "build_us": 1546.25,
+          "combined_us": 3231.209
+        },
+        "concat": {
+          "digest": "73ca8da716092b00e06564a110787e0ab4a19b01f1892ef01ca9b384f1af5c9e",
+          "ns": 56.90606353296475,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1024.458,
+          "build_us": 1412.041,
+          "combined_us": 2436.499
+        },
+        "pair": {
+          "digest": "70689ba7ab21f6de6ed47c33b1eb3ecfe1832d0e2c90e02e07b76098ca0a3d63",
+          "ns": 61.2947118217842,
+          "count": 20000,
+          "tracked": 0,
+          "gc_us": 0.709,
+          "build_us": 1531.125,
+          "combined_us": 1531.834
+        },
+        "parse": {
+          "total_us": 49872.5,
+          "candidates": 78180,
+          "digest": "7bbc723f000737b4a387660f60626512e0c7c9247b989b311879731a3f936986",
+          "count": 80000
+        },
+        "columns": {
+          "total_us": 12295.541,
+          "candidates": 78044,
+          "digest": "57598d7c3185399ccede8a061279af41531fc979565d6ac42b62e1d30e9fe5bd",
+          "count": 80000
+        },
+        "automatic": {
+          "retained": 5284632,
+          "peak": 14260776,
+          "after_full": 64,
+          "gen0": 82,
+          "gen1": 7,
+          "gen2": 0,
+          "elapsed_us": 20285.25,
+          "pause_max_us": 0,
+          "refill_us": 2386.291,
+          "refill_requests": 661
+        },
+        "busy": {
+          "retained": 5280608,
+          "peak": 5296776,
+          "after_full": 64,
+          "gen0": 0,
+          "gen1": 5,
+          "gen2": 0,
+          "elapsed_us": 11066.959,
+          "pause_max_us": 3.917,
+          "refill_us": 2125.041,
+          "refill_requests": 661
+        },
+        "partial": {
+          "retained": 5280608,
+          "peak": 5296336,
+          "after_full": 64,
+          "gen0": 0,
+          "gen1": 5,
+          "gen2": 0,
+          "elapsed_us": 5223.542,
+          "pause_max_us": 3.209,
+          "refill_us": 2853.083,
+          "refill_requests": 661
+        },
+        "idle": {
+          "retained": 5280512,
+          "peak": 5296336,
+          "after_full": 64,
+          "gen0": 0,
+          "gen1": 5,
+          "gen2": 0,
+          "elapsed_us": 3292.292,
+          "pause_max_us": 3.875,
+          "refill_us": 2428.25,
+          "refill_requests": 661
+        }
+      }
+    },
+    {
+      "base": {
+        "mixed_slice": {
+          "digest": "5de0686ecc11bb41057f4083a277c7384a183621f7740ca3c774ae084fafe759",
+          "ns": 71.8211072186629,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 785.0,
+          "build_us": 1921.5,
+          "combined_us": 2706.5
+        },
+        "mixed_repeat": {
+          "digest": "1f78e52044d5f9e5d2966557e13487ce68ac666dda0e350bb0029b5ce956d43f",
+          "ns": 59.06935822328224,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1309.75,
+          "build_us": 1454.791,
+          "combined_us": 2764.541
+        },
+        "mixed_concat": {
+          "digest": "ceb7c534da0978ac1f459bb1c70417ac90457f33fa9f650c45a463393e9afc34",
+          "ns": 56.924999807961285,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1046.167,
+          "build_us": 1413.334,
+          "combined_us": 2459.501
+        },
+        "range1000": {
+          "digest": "a71868445f6137e0cf86ae61c68c4787c2a17fa478bb75318c645713e939c0da",
+          "ns": 6747.213119524531,
+          "count": 256,
+          "tracked": 256,
+          "gc_us": 1407.625,
+          "build_us": 1874.333,
+          "combined_us": 3281.958
+        },
+        "range8": {
+          "digest": "71347777824d00624b7723990c7d7bacc6090fc983b004759aebfbe32536fc31",
+          "ns": 111.69166895202719,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1230.375,
+          "build_us": 2708.541,
+          "combined_us": 3938.916
+        },
+        "iterator": {
+          "digest": "d22b0938cbab1cb3dcbc19474252238951ef336135e7bbc9898711572be5088b",
+          "ns": 86.76849392941222,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 647.584,
+          "build_us": 2355.792,
+          "combined_us": 3003.3759999999997
+        },
+        "stride": {
+          "digest": "f789caa0094510d5bcf4694d0b66512d35e5bc0dc53f4c98f2f1deb01e9337e9",
+          "ns": 81.8344893761807,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 652.166,
+          "build_us": 1947.458,
+          "combined_us": 2599.6240000000003
+        },
+        "repeat": {
+          "digest": "3baefa35f70d6a86f7c7a40ecee9921b086f9fad93c4c56c579054738ec8ee10",
+          "ns": 74.62583540473133,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1646.5,
+          "build_us": 2810.917,
+          "combined_us": 4457.4169999999995
+        },
+        "concat": {
+          "digest": "73ca8da716092b00e06564a110787e0ab4a19b01f1892ef01ca9b384f1af5c9e",
+          "ns": 53.74621356498788,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1092.166,
+          "build_us": 1451.708,
+          "combined_us": 2543.874
+        },
+        "pair": {
+          "digest": "70689ba7ab21f6de6ed47c33b1eb3ecfe1832d0e2c90e02e07b76098ca0a3d63",
+          "ns": 42.758654140365806,
+          "count": 20000,
+          "tracked": 0,
+          "gc_us": 2.125,
+          "build_us": 1886.083,
+          "combined_us": 1888.208
+        },
+        "parse": {
+          "total_us": 48827.166,
+          "candidates": 78180,
+          "digest": "7bbc723f000737b4a387660f60626512e0c7c9247b989b311879731a3f936986",
+          "count": 80000
+        },
+        "columns": {
+          "total_us": 9302.25,
+          "candidates": 78044,
+          "digest": "57598d7c3185399ccede8a061279af41531fc979565d6ac42b62e1d30e9fe5bd",
+          "count": 80000
+        },
+        "automatic": {
+          "retained": 5284632,
+          "peak": 14260776,
+          "after_full": 64,
+          "gen0": 82,
+          "gen1": 7,
+          "gen2": 0,
+          "elapsed_us": 12996.167,
+          "pause_max_us": 0,
+          "refill_us": 2112.666,
+          "refill_requests": 661
+        },
+        "busy": {
+          "retained": 5280608,
+          "peak": 5296776,
+          "after_full": 64,
+          "gen0": 0,
+          "gen1": 5,
+          "gen2": 0,
+          "elapsed_us": 10558.334,
+          "pause_max_us": 3.792,
+          "refill_us": 2142.791,
+          "refill_requests": 661
+        },
+        "partial": {
+          "retained": 5280608,
+          "peak": 5296336,
+          "after_full": 64,
+          "gen0": 0,
+          "gen1": 5,
+          "gen2": 0,
+          "elapsed_us": 5548.333,
+          "pause_max_us": 3.125,
+          "refill_us": 2421.792,
+          "refill_requests": 661
+        },
+        "idle": {
+          "retained": 5280512,
+          "peak": 5296336,
+          "after_full": 64,
+          "gen0": 0,
+          "gen1": 5,
+          "gen2": 0,
+          "elapsed_us": 2939.458,
+          "pause_max_us": 2.709,
+          "refill_us": 2308.708,
+          "refill_requests": 661
+        }
+      },
+      "opt": {
+        "mixed_slice": {
+          "digest": "5de0686ecc11bb41057f4083a277c7384a183621f7740ca3c774ae084fafe759",
+          "ns": 74.49083340664706,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 777.084,
+          "build_us": 2651.666,
+          "combined_us": 3428.75
+        },
+        "mixed_repeat": {
+          "digest": "1f78e52044d5f9e5d2966557e13487ce68ac666dda0e350bb0029b5ce956d43f",
+          "ns": 85.44804090086151,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1527.833,
+          "build_us": 2608.917,
+          "combined_us": 4136.75
+        },
+        "mixed_concat": {
+          "digest": "ceb7c534da0978ac1f459bb1c70417ac90457f33fa9f650c45a463393e9afc34",
+          "ns": 84.23937484622002,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1175.208,
+          "build_us": 1930.375,
+          "combined_us": 3105.583
+        },
+        "range1000": {
+          "digest": "a71868445f6137e0cf86ae61c68c4787c2a17fa478bb75318c645713e939c0da",
+          "ns": 9413.698135176674,
+          "count": 256,
+          "tracked": 256,
+          "gc_us": 1395.542,
+          "build_us": 1891.416,
+          "combined_us": 3286.9579999999996
+        },
+        "range8": {
+          "digest": "71347777824d00624b7723990c7d7bacc6090fc983b004759aebfbe32536fc31",
+          "ns": 134.4150693442386,
+          "count": 20000,
+          "tracked": 0,
+          "gc_us": 2.875,
+          "build_us": 3714.875,
+          "combined_us": 3717.75
+        },
+        "iterator": {
+          "digest": "d22b0938cbab1cb3dcbc19474252238951ef336135e7bbc9898711572be5088b",
+          "ns": 88.68176882970147,
+          "count": 20000,
+          "tracked": 0,
+          "gc_us": 2.0,
+          "build_us": 2886.958,
+          "combined_us": 2888.958
+        },
+        "stride": {
+          "digest": "f789caa0094510d5bcf4694d0b66512d35e5bc0dc53f4c98f2f1deb01e9337e9",
+          "ns": 84.38333364514013,
+          "count": 20000,
+          "tracked": 0,
+          "gc_us": 0.584,
+          "build_us": 1772.917,
+          "combined_us": 1773.501
+        },
+        "repeat": {
+          "digest": "3baefa35f70d6a86f7c7a40ecee9921b086f9fad93c4c56c579054738ec8ee10",
+          "ns": 85.48416488338262,
+          "count": 20000,
+          "tracked": 0,
+          "gc_us": 1.792,
+          "build_us": 1545.791,
+          "combined_us": 1547.5829999999999
+        },
+        "concat": {
+          "digest": "73ca8da716092b00e06564a110787e0ab4a19b01f1892ef01ca9b384f1af5c9e",
+          "ns": 62.99223221669143,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1265.125,
+          "build_us": 1413.334,
+          "combined_us": 2678.459
+        },
+        "pair": {
+          "digest": "70689ba7ab21f6de6ed47c33b1eb3ecfe1832d0e2c90e02e07b76098ca0a3d63",
+          "ns": 55.30080032678178,
+          "count": 20000,
+          "tracked": 0,
+          "gc_us": 2.0,
+          "build_us": 1524.833,
+          "combined_us": 1526.833
+        },
+        "parse": {
+          "total_us": 44016.583,
+          "candidates": 154,
+          "digest": "7bbc723f000737b4a387660f60626512e0c7c9247b989b311879731a3f936986",
+          "count": 80000
+        },
+        "columns": {
+          "total_us": 4150.375,
+          "candidates": 10,
+          "digest": "57598d7c3185399ccede8a061279af41531fc979565d6ac42b62e1d30e9fe5bd",
+          "count": 80000
+        },
+        "automatic": {
+          "retained": 342552,
+          "peak": 9318696,
+          "after_full": 64,
+          "gen0": 82,
+          "gen1": 7,
+          "gen2": 0,
+          "elapsed_us": 14469.792,
+          "pause_max_us": 0,
+          "refill_us": 2531.083,
+          "refill_requests": 38101
+        },
+        "busy": {
+          "retained": 5280608,
+          "peak": 5296776,
+          "after_full": 64,
+          "gen0": 0,
+          "gen1": 5,
+          "gen2": 0,
+          "elapsed_us": 10775.5,
+          "pause_max_us": 3.125,
+          "refill_us": 2641.5,
+          "refill_requests": 661
+        },
+        "partial": {
+          "retained": 1320608,
+          "peak": 5296336,
+          "after_full": 64,
+          "gen0": 0,
+          "gen1": 5,
+          "gen2": 0,
+          "elapsed_us": 5656.5,
+          "pause_max_us": 139.209,
+          "refill_us": 5144.708,
+          "refill_requests": 30661
+        },
+        "idle": {
+          "retained": 338432,
+          "peak": 5296336,
+          "after_full": 64,
+          "gen0": 0,
+          "gen1": 5,
+          "gen2": 0,
+          "elapsed_us": 7494.416,
+          "pause_max_us": 1040.25,
+          "refill_us": 4660.625,
+          "refill_requests": 38101
+        }
+      }
+    },
+    {
+      "opt": {
+        "pair": {
+          "digest": "70689ba7ab21f6de6ed47c33b1eb3ecfe1832d0e2c90e02e07b76098ca0a3d63",
+          "ns": 46.43445404676291,
+          "count": 20000,
+          "tracked": 0,
+          "gc_us": 4.541,
+          "build_us": 2033.958,
+          "combined_us": 2038.499
+        },
+        "concat": {
+          "digest": "73ca8da716092b00e06564a110787e0ab4a19b01f1892ef01ca9b384f1af5c9e",
+          "ns": 66.69279960492118,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1048.625,
+          "build_us": 1454.041,
+          "combined_us": 2502.666
+        },
+        "repeat": {
+          "digest": "3baefa35f70d6a86f7c7a40ecee9921b086f9fad93c4c56c579054738ec8ee10",
+          "ns": 60.752084827981896,
+          "count": 20000,
+          "tracked": 0,
+          "gc_us": 0.916,
+          "build_us": 1344.667,
+          "combined_us": 1345.5829999999999
+        },
+        "stride": {
+          "digest": "f789caa0094510d5bcf4694d0b66512d35e5bc0dc53f4c98f2f1deb01e9337e9",
+          "ns": 66.89722197026842,
+          "count": 20000,
+          "tracked": 0,
+          "gc_us": 1.875,
+          "build_us": 1599.833,
+          "combined_us": 1601.708
+        },
+        "iterator": {
+          "digest": "d22b0938cbab1cb3dcbc19474252238951ef336135e7bbc9898711572be5088b",
+          "ns": 98.3390629698988,
+          "count": 20000,
+          "tracked": 0,
+          "gc_us": 1.208,
+          "build_us": 2051.375,
+          "combined_us": 2052.583
+        },
+        "range8": {
+          "digest": "71347777824d00624b7723990c7d7bacc6090fc983b004759aebfbe32536fc31",
+          "ns": 134.15704642494137,
+          "count": 20000,
+          "tracked": 0,
+          "gc_us": 2.167,
+          "build_us": 2700.375,
+          "combined_us": 2702.542
+        },
+        "range1000": {
+          "digest": "a71868445f6137e0cf86ae61c68c4787c2a17fa478bb75318c645713e939c0da",
+          "ns": 6552.8906270628795,
+          "count": 256,
+          "tracked": 256,
+          "gc_us": 1474.708,
+          "build_us": 1775.542,
+          "combined_us": 3250.25
+        },
+        "mixed_concat": {
+          "digest": "ceb7c534da0978ac1f459bb1c70417ac90457f33fa9f650c45a463393e9afc34",
+          "ns": 59.29499980993569,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1267.584,
+          "build_us": 1582.0,
+          "combined_us": 2849.584
+        },
+        "mixed_repeat": {
+          "digest": "1f78e52044d5f9e5d2966557e13487ce68ac666dda0e350bb0029b5ce956d43f",
+          "ns": 83.03210591239964,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1393.375,
+          "build_us": 1644.125,
+          "combined_us": 3037.5
+        },
+        "mixed_slice": {
+          "digest": "5de0686ecc11bb41057f4083a277c7384a183621f7740ca3c774ae084fafe759",
+          "ns": 84.91972073291738,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 762.25,
+          "build_us": 1782.417,
+          "combined_us": 2544.667
+        },
+        "parse": {
+          "total_us": 47822.167,
+          "candidates": 154,
+          "digest": "7bbc723f000737b4a387660f60626512e0c7c9247b989b311879731a3f936986",
+          "count": 80000
+        },
+        "columns": {
+          "total_us": 4878.25,
+          "candidates": 10,
+          "digest": "57598d7c3185399ccede8a061279af41531fc979565d6ac42b62e1d30e9fe5bd",
+          "count": 80000
+        },
+        "idle": {
+          "retained": 338432,
+          "peak": 5296336,
+          "after_full": 64,
+          "gen0": 0,
+          "gen1": 5,
+          "gen2": 0,
+          "elapsed_us": 2815.459,
+          "pause_max_us": 111.583,
+          "refill_us": 2092.292,
+          "refill_requests": 38101
+        },
+        "partial": {
+          "retained": 1320608,
+          "peak": 5296336,
+          "after_full": 64,
+          "gen0": 0,
+          "gen1": 5,
+          "gen2": 0,
+          "elapsed_us": 5448.5,
+          "pause_max_us": 140.375,
+          "refill_us": 2273.916,
+          "refill_requests": 30661
+        },
+        "busy": {
+          "retained": 5280608,
+          "peak": 5296776,
+          "after_full": 64,
+          "gen0": 0,
+          "gen1": 5,
+          "gen2": 0,
+          "elapsed_us": 11240.709,
+          "pause_max_us": 4.5,
+          "refill_us": 2047.333,
+          "refill_requests": 661
+        },
+        "automatic": {
+          "retained": 342552,
+          "peak": 9318696,
+          "after_full": 64,
+          "gen0": 82,
+          "gen1": 7,
+          "gen2": 0,
+          "elapsed_us": 16116.0,
+          "pause_max_us": 0,
+          "refill_us": 2440.583,
+          "refill_requests": 38101
+        }
+      },
+      "base": {
+        "pair": {
+          "digest": "70689ba7ab21f6de6ed47c33b1eb3ecfe1832d0e2c90e02e07b76098ca0a3d63",
+          "ns": 43.853526809611,
+          "count": 20000,
+          "tracked": 0,
+          "gc_us": 2.959,
+          "build_us": 1526.125,
+          "combined_us": 1529.084
+        },
+        "concat": {
+          "digest": "73ca8da716092b00e06564a110787e0ab4a19b01f1892ef01ca9b384f1af5c9e",
+          "ns": 54.946590998125345,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1117.125,
+          "build_us": 1620.125,
+          "combined_us": 2737.25
+        },
+        "repeat": {
+          "digest": "3baefa35f70d6a86f7c7a40ecee9921b086f9fad93c4c56c579054738ec8ee10",
+          "ns": 57.507705059833825,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1459.833,
+          "build_us": 1420.0,
+          "combined_us": 2879.833
+        },
+        "stride": {
+          "digest": "f789caa0094510d5bcf4694d0b66512d35e5bc0dc53f4c98f2f1deb01e9337e9",
+          "ns": 72.26991066191759,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 623.0,
+          "build_us": 1590.667,
+          "combined_us": 2213.667
+        },
+        "iterator": {
+          "digest": "d22b0938cbab1cb3dcbc19474252238951ef336135e7bbc9898711572be5088b",
+          "ns": 77.30521247140132,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 648.625,
+          "build_us": 1817.458,
+          "combined_us": 2466.083
+        },
+        "range8": {
+          "digest": "71347777824d00624b7723990c7d7bacc6090fc983b004759aebfbe32536fc31",
+          "ns": 103.35993899319034,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1058.916,
+          "build_us": 2742.792,
+          "combined_us": 3801.7079999999996
+        },
+        "range1000": {
+          "digest": "a71868445f6137e0cf86ae61c68c4787c2a17fa478bb75318c645713e939c0da",
+          "ns": 6677.343772025779,
+          "count": 256,
+          "tracked": 256,
+          "gc_us": 1237.875,
+          "build_us": 1620.166,
+          "combined_us": 2858.041
+        },
+        "mixed_concat": {
+          "digest": "ceb7c534da0978ac1f459bb1c70417ac90457f33fa9f650c45a463393e9afc34",
+          "ns": 50.93979532830417,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1146.834,
+          "build_us": 1746.5,
+          "combined_us": 2893.334
+        },
+        "mixed_repeat": {
+          "digest": "1f78e52044d5f9e5d2966557e13487ce68ac666dda0e350bb0029b5ce956d43f",
+          "ns": 55.69632288397235,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1349.875,
+          "build_us": 1383.542,
+          "combined_us": 2733.417
+        },
+        "mixed_slice": {
+          "digest": "5de0686ecc11bb41057f4083a277c7384a183621f7740ca3c774ae084fafe759",
+          "ns": 69.90444613620639,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 810.083,
+          "build_us": 1551.75,
+          "combined_us": 2361.833
+        },
+        "parse": {
+          "total_us": 44280.708,
+          "candidates": 78180,
+          "digest": "7bbc723f000737b4a387660f60626512e0c7c9247b989b311879731a3f936986",
+          "count": 80000
+        },
+        "columns": {
+          "total_us": 7939.791,
+          "candidates": 78044,
+          "digest": "57598d7c3185399ccede8a061279af41531fc979565d6ac42b62e1d30e9fe5bd",
+          "count": 80000
+        },
+        "idle": {
+          "retained": 5280512,
+          "peak": 5296336,
+          "after_full": 64,
+          "gen0": 0,
+          "gen1": 5,
+          "gen2": 0,
+          "elapsed_us": 2270.917,
+          "pause_max_us": 2.292,
+          "refill_us": 2039.25,
+          "refill_requests": 661
+        },
+        "partial": {
+          "retained": 5280608,
+          "peak": 5296336,
+          "after_full": 64,
+          "gen0": 0,
+          "gen1": 5,
+          "gen2": 0,
+          "elapsed_us": 4297.084,
+          "pause_max_us": 1.0,
+          "refill_us": 2072.542,
+          "refill_requests": 661
+        },
+        "busy": {
+          "retained": 5280608,
+          "peak": 5296776,
+          "after_full": 64,
+          "gen0": 0,
+          "gen1": 5,
+          "gen2": 0,
+          "elapsed_us": 10556.291,
+          "pause_max_us": 0.625,
+          "refill_us": 2017.833,
+          "refill_requests": 661
+        },
+        "automatic": {
+          "retained": 5284632,
+          "peak": 14260776,
+          "after_full": 64,
+          "gen0": 82,
+          "gen1": 7,
+          "gen2": 0,
+          "elapsed_us": 11060.041,
+          "pause_max_us": 0,
+          "refill_us": 1941.875,
+          "refill_requests": 661
+        }
+      }
+    },
+    {
+      "base": {
+        "pair": {
+          "digest": "70689ba7ab21f6de6ed47c33b1eb3ecfe1832d0e2c90e02e07b76098ca0a3d63",
+          "ns": 55.81794584241624,
+          "count": 20000,
+          "tracked": 0,
+          "gc_us": 1.875,
+          "build_us": 1488.333,
+          "combined_us": 1490.208
+        },
+        "concat": {
+          "digest": "73ca8da716092b00e06564a110787e0ab4a19b01f1892ef01ca9b384f1af5c9e",
+          "ns": 59.158332243731074,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1065.667,
+          "build_us": 1636.292,
+          "combined_us": 2701.959
+        },
+        "repeat": {
+          "digest": "3baefa35f70d6a86f7c7a40ecee9921b086f9fad93c4c56c579054738ec8ee10",
+          "ns": 56.59312475472689,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1435.5,
+          "build_us": 1400.417,
+          "combined_us": 2835.917
+        },
+        "stride": {
+          "digest": "f789caa0094510d5bcf4694d0b66512d35e5bc0dc53f4c98f2f1deb01e9337e9",
+          "ns": 70.07291682788895,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 652.834,
+          "build_us": 1551.167,
+          "combined_us": 2204.0009999999997
+        },
+        "iterator": {
+          "digest": "d22b0938cbab1cb3dcbc19474252238951ef336135e7bbc9898711572be5088b",
+          "ns": 73.76875000772998,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 643.125,
+          "build_us": 1831.75,
+          "combined_us": 2474.875
+        },
+        "range8": {
+          "digest": "71347777824d00624b7723990c7d7bacc6090fc983b004759aebfbe32536fc31",
+          "ns": 106.26955369773967,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1029.208,
+          "build_us": 2438.417,
+          "combined_us": 3467.625
+        },
+        "range1000": {
+          "digest": "a71868445f6137e0cf86ae61c68c4787c2a17fa478bb75318c645713e939c0da",
+          "ns": 6577.968742931262,
+          "count": 256,
+          "tracked": 256,
+          "gc_us": 1235.958,
+          "build_us": 1643.666,
+          "combined_us": 2879.624
+        },
+        "mixed_concat": {
+          "digest": "ceb7c534da0978ac1f459bb1c70417ac90457f33fa9f650c45a463393e9afc34",
+          "ns": 52.697500213980675,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1147.833,
+          "build_us": 1486.792,
+          "combined_us": 2634.625
+        },
+        "mixed_repeat": {
+          "digest": "1f78e52044d5f9e5d2966557e13487ce68ac666dda0e350bb0029b5ce956d43f",
+          "ns": 54.60808820584241,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1290.791,
+          "build_us": 1387.541,
+          "combined_us": 2678.332
+        },
+        "mixed_slice": {
+          "digest": "5de0686ecc11bb41057f4083a277c7384a183621f7740ca3c774ae084fafe759",
+          "ns": 67.53749990214904,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 595.0,
+          "build_us": 1543.041,
+          "combined_us": 2138.041
+        },
+        "parse": {
+          "total_us": 42549.041,
+          "candidates": 78180,
+          "digest": "7bbc723f000737b4a387660f60626512e0c7c9247b989b311879731a3f936986",
+          "count": 80000
+        },
+        "columns": {
+          "total_us": 9277.834,
+          "candidates": 78044,
+          "digest": "57598d7c3185399ccede8a061279af41531fc979565d6ac42b62e1d30e9fe5bd",
+          "count": 80000
+        },
+        "idle": {
+          "retained": 5280512,
+          "peak": 5296336,
+          "after_full": 64,
+          "gen0": 0,
+          "gen1": 5,
+          "gen2": 0,
+          "elapsed_us": 2831.291,
+          "pause_max_us": 5.916,
+          "refill_us": 2493.333,
+          "refill_requests": 661
+        },
+        "partial": {
+          "retained": 5280608,
+          "peak": 5296336,
+          "after_full": 64,
+          "gen0": 0,
+          "gen1": 5,
+          "gen2": 0,
+          "elapsed_us": 4400.792,
+          "pause_max_us": 1.833,
+          "refill_us": 2075.041,
+          "refill_requests": 661
+        },
+        "busy": {
+          "retained": 5280608,
+          "peak": 5296776,
+          "after_full": 64,
+          "gen0": 0,
+          "gen1": 5,
+          "gen2": 0,
+          "elapsed_us": 12117.25,
+          "pause_max_us": 3.875,
+          "refill_us": 2398.125,
+          "refill_requests": 661
+        },
+        "automatic": {
+          "retained": 5284632,
+          "peak": 14260776,
+          "after_full": 64,
+          "gen0": 82,
+          "gen1": 7,
+          "gen2": 0,
+          "elapsed_us": 12792.459,
+          "pause_max_us": 0,
+          "refill_us": 2382.875,
+          "refill_requests": 661
+        }
+      },
+      "opt": {
+        "pair": {
+          "digest": "70689ba7ab21f6de6ed47c33b1eb3ecfe1832d0e2c90e02e07b76098ca0a3d63",
+          "ns": 43.59743459365116,
+          "count": 20000,
+          "tracked": 0,
+          "gc_us": 0.791,
+          "build_us": 1289.625,
+          "combined_us": 1290.416
+        },
+        "concat": {
+          "digest": "73ca8da716092b00e06564a110787e0ab4a19b01f1892ef01ca9b384f1af5c9e",
+          "ns": 52.73314520970664,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1028.75,
+          "build_us": 1258.291,
+          "combined_us": 2287.041
+        },
+        "repeat": {
+          "digest": "3baefa35f70d6a86f7c7a40ecee9921b086f9fad93c4c56c579054738ec8ee10",
+          "ns": 52.92270507197827,
+          "count": 20000,
+          "tracked": 0,
+          "gc_us": 0.75,
+          "build_us": 1376.75,
+          "combined_us": 1377.5
+        },
+        "stride": {
+          "digest": "f789caa0094510d5bcf4694d0b66512d35e5bc0dc53f4c98f2f1deb01e9337e9",
+          "ns": 64.84097232007318,
+          "count": 20000,
+          "tracked": 0,
+          "gc_us": 0.709,
+          "build_us": 1577.167,
+          "combined_us": 1577.876
+        },
+        "iterator": {
+          "digest": "d22b0938cbab1cb3dcbc19474252238951ef336135e7bbc9898711572be5088b",
+          "ns": 73.12656234716997,
+          "count": 20000,
+          "tracked": 0,
+          "gc_us": 0.667,
+          "build_us": 1705.208,
+          "combined_us": 1705.875
+        },
+        "range8": {
+          "digest": "71347777824d00624b7723990c7d7bacc6090fc983b004759aebfbe32536fc31",
+          "ns": 104.35288467516119,
+          "count": 20000,
+          "tracked": 0,
+          "gc_us": 1.25,
+          "build_us": 2405.5,
+          "combined_us": 2406.75
+        },
+        "range1000": {
+          "digest": "a71868445f6137e0cf86ae61c68c4787c2a17fa478bb75318c645713e939c0da",
+          "ns": 5705.0000032177195,
+          "count": 256,
+          "tracked": 256,
+          "gc_us": 1241.542,
+          "build_us": 1534.125,
+          "combined_us": 2775.667
+        },
+        "mixed_concat": {
+          "digest": "ceb7c534da0978ac1f459bb1c70417ac90457f33fa9f650c45a463393e9afc34",
+          "ns": 54.047920275479555,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1031.292,
+          "build_us": 1269.625,
+          "combined_us": 2300.917
+        },
+        "mixed_repeat": {
+          "digest": "1f78e52044d5f9e5d2966557e13487ce68ac666dda0e350bb0029b5ce956d43f",
+          "ns": 56.74313562100424,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1404.917,
+          "build_us": 1416.167,
+          "combined_us": 2821.084
+        },
+        "mixed_slice": {
+          "digest": "5de0686ecc11bb41057f4083a277c7384a183621f7740ca3c774ae084fafe759",
+          "ns": 69.8716666859885,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 636.042,
+          "build_us": 1611.375,
+          "combined_us": 2247.417
+        },
+        "parse": {
+          "total_us": 39778.833,
+          "candidates": 154,
+          "digest": "7bbc723f000737b4a387660f60626512e0c7c9247b989b311879731a3f936986",
+          "count": 80000
+        },
+        "columns": {
+          "total_us": 3898.083,
+          "candidates": 10,
+          "digest": "57598d7c3185399ccede8a061279af41531fc979565d6ac42b62e1d30e9fe5bd",
+          "count": 80000
+        },
+        "idle": {
+          "retained": 338432,
+          "peak": 5296336,
+          "after_full": 64,
+          "gen0": 0,
+          "gen1": 5,
+          "gen2": 0,
+          "elapsed_us": 2767.75,
+          "pause_max_us": 108.792,
+          "refill_us": 2217.708,
+          "refill_requests": 38101
+        },
+        "partial": {
+          "retained": 1320608,
+          "peak": 5296336,
+          "after_full": 64,
+          "gen0": 0,
+          "gen1": 5,
+          "gen2": 0,
+          "elapsed_us": 4978.0,
+          "pause_max_us": 105.875,
+          "refill_us": 2267.0,
+          "refill_requests": 30661
+        },
+        "busy": {
+          "retained": 5280608,
+          "peak": 5296776,
+          "after_full": 64,
+          "gen0": 0,
+          "gen1": 5,
+          "gen2": 0,
+          "elapsed_us": 11035.958,
+          "pause_max_us": 6.667,
+          "refill_us": 2005.333,
+          "refill_requests": 661
+        },
+        "automatic": {
+          "retained": 342552,
+          "peak": 9318696,
+          "after_full": 64,
+          "gen0": 82,
+          "gen1": 7,
+          "gen2": 0,
+          "elapsed_us": 12266.375,
+          "pause_max_us": 0,
+          "refill_us": 2236.917,
+          "refill_requests": 38101
+        }
+      }
+    },
+    {
+      "opt": {
+        "mixed_slice": {
+          "digest": "5de0686ecc11bb41057f4083a277c7384a183621f7740ca3c774ae084fafe759",
+          "ns": 77.98694695035617,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 688.5,
+          "build_us": 1804.417,
+          "combined_us": 2492.917
+        },
+        "mixed_repeat": {
+          "digest": "1f78e52044d5f9e5d2966557e13487ce68ac666dda0e350bb0029b5ce956d43f",
+          "ns": 59.99313571545132,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1330.042,
+          "build_us": 1425.5,
+          "combined_us": 2755.542
+        },
+        "mixed_concat": {
+          "digest": "ceb7c534da0978ac1f459bb1c70417ac90457f33fa9f650c45a463393e9afc34",
+          "ns": 67.05167004838586,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1097.125,
+          "build_us": 1239.042,
+          "combined_us": 2336.167
+        },
+        "range1000": {
+          "digest": "a71868445f6137e0cf86ae61c68c4787c2a17fa478bb75318c645713e939c0da",
+          "ns": 7199.609317467548,
+          "count": 256,
+          "tracked": 256,
+          "gc_us": 1244.5,
+          "build_us": 1590.458,
+          "combined_us": 2834.958
+        },
+        "range8": {
+          "digest": "71347777824d00624b7723990c7d7bacc6090fc983b004759aebfbe32536fc31",
+          "ns": 124.04999982279081,
+          "count": 20000,
+          "tracked": 0,
+          "gc_us": 3.916,
+          "build_us": 3990.083,
+          "combined_us": 3993.9990000000003
+        },
+        "iterator": {
+          "digest": "d22b0938cbab1cb3dcbc19474252238951ef336135e7bbc9898711572be5088b",
+          "ns": 116.13854367169552,
+          "count": 20000,
+          "tracked": 0,
+          "gc_us": 1.083,
+          "build_us": 1862.25,
+          "combined_us": 1863.333
+        },
+        "stride": {
+          "digest": "f789caa0094510d5bcf4694d0b66512d35e5bc0dc53f4c98f2f1deb01e9337e9",
+          "ns": 88.88842744959724,
+          "count": 20000,
+          "tracked": 0,
+          "gc_us": 4.875,
+          "build_us": 2830.5,
+          "combined_us": 2835.375
+        },
+        "repeat": {
+          "digest": "3baefa35f70d6a86f7c7a40ecee9921b086f9fad93c4c56c579054738ec8ee10",
+          "ns": 81.63478982169181,
+          "count": 20000,
+          "tracked": 0,
+          "gc_us": 2.042,
+          "build_us": 1485.292,
+          "combined_us": 1487.3339999999998
+        },
+        "concat": {
+          "digest": "73ca8da716092b00e06564a110787e0ab4a19b01f1892ef01ca9b384f1af5c9e",
+          "ns": 67.12386384606361,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1097.0,
+          "build_us": 2328.25,
+          "combined_us": 3425.25
+        },
+        "pair": {
+          "digest": "70689ba7ab21f6de6ed47c33b1eb3ecfe1832d0e2c90e02e07b76098ca0a3d63",
+          "ns": 62.57099627803725,
+          "count": 20000,
+          "tracked": 0,
+          "gc_us": 5.708,
+          "build_us": 1672.875,
+          "combined_us": 1678.583
+        },
+        "parse": {
+          "total_us": 53602.166,
+          "candidates": 154,
+          "digest": "7bbc723f000737b4a387660f60626512e0c7c9247b989b311879731a3f936986",
+          "count": 80000
+        },
+        "columns": {
+          "total_us": 4312.875,
+          "candidates": 10,
+          "digest": "57598d7c3185399ccede8a061279af41531fc979565d6ac42b62e1d30e9fe5bd",
+          "count": 80000
+        },
+        "automatic": {
+          "retained": 342552,
+          "peak": 9318696,
+          "after_full": 64,
+          "gen0": 82,
+          "gen1": 7,
+          "gen2": 0,
+          "elapsed_us": 13394.0,
+          "pause_max_us": 0,
+          "refill_us": 2421.542,
+          "refill_requests": 38101
+        },
+        "busy": {
+          "retained": 5280608,
+          "peak": 5296776,
+          "after_full": 64,
+          "gen0": 0,
+          "gen1": 5,
+          "gen2": 0,
+          "elapsed_us": 13674.292,
+          "pause_max_us": 6.292,
+          "refill_us": 2608.208,
+          "refill_requests": 661
+        },
+        "partial": {
+          "retained": 1320608,
+          "peak": 5296336,
+          "after_full": 64,
+          "gen0": 0,
+          "gen1": 5,
+          "gen2": 0,
+          "elapsed_us": 7580.958,
+          "pause_max_us": 224.333,
+          "refill_us": 2128.292,
+          "refill_requests": 30661
+        },
+        "idle": {
+          "retained": 338432,
+          "peak": 5296336,
+          "after_full": 64,
+          "gen0": 0,
+          "gen1": 5,
+          "gen2": 0,
+          "elapsed_us": 2748.667,
+          "pause_max_us": 128.125,
+          "refill_us": 2231.083,
+          "refill_requests": 38101
+        }
+      },
+      "base": {
+        "mixed_slice": {
+          "digest": "5de0686ecc11bb41057f4083a277c7384a183621f7740ca3c774ae084fafe759",
+          "ns": 72.43193996449311,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 680.959,
+          "build_us": 1910.291,
+          "combined_us": 2591.25
+        },
+        "mixed_repeat": {
+          "digest": "1f78e52044d5f9e5d2966557e13487ce68ac666dda0e350bb0029b5ce956d43f",
+          "ns": 64.87720632268226,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 2419.334,
+          "build_us": 1733.959,
+          "combined_us": 4153.293
+        },
+        "mixed_concat": {
+          "digest": "ceb7c534da0978ac1f459bb1c70417ac90457f33fa9f650c45a463393e9afc34",
+          "ns": 67.04937492031604,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1108.083,
+          "build_us": 1674.166,
+          "combined_us": 2782.249
+        },
+        "range1000": {
+          "digest": "a71868445f6137e0cf86ae61c68c4787c2a17fa478bb75318c645713e939c0da",
+          "ns": 7296.6662992257625,
+          "count": 256,
+          "tracked": 256,
+          "gc_us": 1394.041,
+          "build_us": 1819.0,
+          "combined_us": 3213.041
+        },
+        "range8": {
+          "digest": "71347777824d00624b7723990c7d7bacc6090fc983b004759aebfbe32536fc31",
+          "ns": 146.5589775202366,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1251.875,
+          "build_us": 2752.416,
+          "combined_us": 4004.291
+        },
+        "iterator": {
+          "digest": "d22b0938cbab1cb3dcbc19474252238951ef336135e7bbc9898711572be5088b",
+          "ns": 83.97812562179752,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 730.417,
+          "build_us": 2105.25,
+          "combined_us": 2835.667
+        },
+        "stride": {
+          "digest": "f789caa0094510d5bcf4694d0b66512d35e5bc0dc53f4c98f2f1deb01e9337e9",
+          "ns": 77.90277789657314,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 703.208,
+          "build_us": 1872.375,
+          "combined_us": 2575.583
+        },
+        "repeat": {
+          "digest": "3baefa35f70d6a86f7c7a40ecee9921b086f9fad93c4c56c579054738ec8ee10",
+          "ns": 67.41166522260755,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1593.25,
+          "build_us": 1761.833,
+          "combined_us": 3355.083
+        },
+        "concat": {
+          "digest": "73ca8da716092b00e06564a110787e0ab4a19b01f1892ef01ca9b384f1af5c9e",
+          "ns": 64.64772741310298,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1169.958,
+          "build_us": 1736.25,
+          "combined_us": 2906.208
+        },
+        "pair": {
+          "digest": "70689ba7ab21f6de6ed47c33b1eb3ecfe1832d0e2c90e02e07b76098ca0a3d63",
+          "ns": 57.716184528544545,
+          "count": 20000,
+          "tracked": 0,
+          "gc_us": 4.625,
+          "build_us": 1401.292,
+          "combined_us": 1405.917
+        },
+        "parse": {
+          "total_us": 52922.0,
+          "candidates": 78180,
+          "digest": "7bbc723f000737b4a387660f60626512e0c7c9247b989b311879731a3f936986",
+          "count": 80000
+        },
+        "columns": {
+          "total_us": 10476.5,
+          "candidates": 78044,
+          "digest": "57598d7c3185399ccede8a061279af41531fc979565d6ac42b62e1d30e9fe5bd",
+          "count": 80000
+        },
+        "automatic": {
+          "retained": 5284632,
+          "peak": 14260776,
+          "after_full": 64,
+          "gen0": 82,
+          "gen1": 7,
+          "gen2": 0,
+          "elapsed_us": 14419.042,
+          "pause_max_us": 0,
+          "refill_us": 2246.709,
+          "refill_requests": 661
+        },
+        "busy": {
+          "retained": 5280608,
+          "peak": 5296776,
+          "after_full": 64,
+          "gen0": 0,
+          "gen1": 5,
+          "gen2": 0,
+          "elapsed_us": 13939.333,
+          "pause_max_us": 5.75,
+          "refill_us": 2157.834,
+          "refill_requests": 661
+        },
+        "partial": {
+          "retained": 5280608,
+          "peak": 5296336,
+          "after_full": 64,
+          "gen0": 0,
+          "gen1": 5,
+          "gen2": 0,
+          "elapsed_us": 5362.167,
+          "pause_max_us": 3.166,
+          "refill_us": 2219.5,
+          "refill_requests": 661
+        },
+        "idle": {
+          "retained": 5280512,
+          "peak": 5296336,
+          "after_full": 64,
+          "gen0": 0,
+          "gen1": 5,
+          "gen2": 0,
+          "elapsed_us": 2698.291,
+          "pause_max_us": 1.416,
+          "refill_us": 2107.875,
+          "refill_requests": 661
+        }
+      }
+    },
+    {
+      "base": {
+        "mixed_slice": {
+          "digest": "5de0686ecc11bb41057f4083a277c7384a183621f7740ca3c774ae084fafe759",
+          "ns": 75.09999986117086,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 680.083,
+          "build_us": 1907.375,
+          "combined_us": 2587.458
+        },
+        "mixed_repeat": {
+          "digest": "1f78e52044d5f9e5d2966557e13487ce68ac666dda0e350bb0029b5ce956d43f",
+          "ns": 56.66838260367513,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1291.583,
+          "build_us": 1427.25,
+          "combined_us": 2718.833
+        },
+        "mixed_concat": {
+          "digest": "ceb7c534da0978ac1f459bb1c70417ac90457f33fa9f650c45a463393e9afc34",
+          "ns": 58.56624979060143,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1273.125,
+          "build_us": 1518.083,
+          "combined_us": 2791.208
+        },
+        "range1000": {
+          "digest": "a71868445f6137e0cf86ae61c68c4787c2a17fa478bb75318c645713e939c0da",
+          "ns": 7827.916269889102,
+          "count": 256,
+          "tracked": 256,
+          "gc_us": 1418.5,
+          "build_us": 1797.208,
+          "combined_us": 3215.708
+        },
+        "range8": {
+          "digest": "71347777824d00624b7723990c7d7bacc6090fc983b004759aebfbe32536fc31",
+          "ns": 139.45576949761463,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1158.958,
+          "build_us": 3170.333,
+          "combined_us": 4329.291
+        },
+        "iterator": {
+          "digest": "d22b0938cbab1cb3dcbc19474252238951ef336135e7bbc9898711572be5088b",
+          "ns": 83.5468752484303,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 677.167,
+          "build_us": 2185.667,
+          "combined_us": 2862.834
+        },
+        "stride": {
+          "digest": "f789caa0094510d5bcf4694d0b66512d35e5bc0dc53f4c98f2f1deb01e9337e9",
+          "ns": 75.265739320053,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 696.583,
+          "build_us": 1747.459,
+          "combined_us": 2444.042
+        },
+        "repeat": {
+          "digest": "3baefa35f70d6a86f7c7a40ecee9921b086f9fad93c4c56c579054738ec8ee10",
+          "ns": 62.69666540902108,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1412.75,
+          "build_us": 1386.875,
+          "combined_us": 2799.625
+        },
+        "concat": {
+          "digest": "73ca8da716092b00e06564a110787e0ab4a19b01f1892ef01ca9b384f1af5c9e",
+          "ns": 51.72499963505702,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1049.791,
+          "build_us": 1375.75,
+          "combined_us": 2425.541
+        },
+        "pair": {
+          "digest": "70689ba7ab21f6de6ed47c33b1eb3ecfe1832d0e2c90e02e07b76098ca0a3d63",
+          "ns": 41.61458435611656,
+          "count": 20000,
+          "tracked": 0,
+          "gc_us": 0.583,
+          "build_us": 1312.875,
+          "combined_us": 1313.458
+        },
+        "parse": {
+          "total_us": 42358.833,
+          "candidates": 78180,
+          "digest": "7bbc723f000737b4a387660f60626512e0c7c9247b989b311879731a3f936986",
+          "count": 80000
+        },
+        "columns": {
+          "total_us": 7830.791,
+          "candidates": 78044,
+          "digest": "57598d7c3185399ccede8a061279af41531fc979565d6ac42b62e1d30e9fe5bd",
+          "count": 80000
+        },
+        "automatic": {
+          "retained": 5284632,
+          "peak": 14260776,
+          "after_full": 64,
+          "gen0": 82,
+          "gen1": 7,
+          "gen2": 0,
+          "elapsed_us": 10703.208,
+          "pause_max_us": 0,
+          "refill_us": 2059.792,
+          "refill_requests": 661
+        },
+        "busy": {
+          "retained": 5280608,
+          "peak": 5296776,
+          "after_full": 64,
+          "gen0": 0,
+          "gen1": 5,
+          "gen2": 0,
+          "elapsed_us": 10568.708,
+          "pause_max_us": 4.166,
+          "refill_us": 2056.375,
+          "refill_requests": 661
+        },
+        "partial": {
+          "retained": 5280608,
+          "peak": 5296336,
+          "after_full": 64,
+          "gen0": 0,
+          "gen1": 5,
+          "gen2": 0,
+          "elapsed_us": 4161.584,
+          "pause_max_us": 1.666,
+          "refill_us": 1875.333,
+          "refill_requests": 661
+        },
+        "idle": {
+          "retained": 5280512,
+          "peak": 5296336,
+          "after_full": 64,
+          "gen0": 0,
+          "gen1": 5,
+          "gen2": 0,
+          "elapsed_us": 2440.125,
+          "pause_max_us": 1.792,
+          "refill_us": 1905.167,
+          "refill_requests": 661
+        }
+      },
+      "opt": {
+        "mixed_slice": {
+          "digest": "5de0686ecc11bb41057f4083a277c7384a183621f7740ca3c774ae084fafe759",
+          "ns": 69.93833386028807,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 655.416,
+          "build_us": 1754.792,
+          "combined_us": 2410.208
+        },
+        "mixed_repeat": {
+          "digest": "1f78e52044d5f9e5d2966557e13487ce68ac666dda0e350bb0029b5ce956d43f",
+          "ns": 58.481864877702556,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1379.208,
+          "build_us": 1630.542,
+          "combined_us": 3009.75
+        },
+        "mixed_concat": {
+          "digest": "ceb7c534da0978ac1f459bb1c70417ac90457f33fa9f650c45a463393e9afc34",
+          "ns": 59.32083004154265,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 997.708,
+          "build_us": 1405.0,
+          "combined_us": 2402.708
+        },
+        "range1000": {
+          "digest": "a71868445f6137e0cf86ae61c68c4787c2a17fa478bb75318c645713e939c0da",
+          "ns": 6262.448150664568,
+          "count": 256,
+          "tracked": 256,
+          "gc_us": 1237.959,
+          "build_us": 1576.416,
+          "combined_us": 2814.375
+        },
+        "range8": {
+          "digest": "71347777824d00624b7723990c7d7bacc6090fc983b004759aebfbe32536fc31",
+          "ns": 105.83782299923209,
+          "count": 20000,
+          "tracked": 0,
+          "gc_us": 0.875,
+          "build_us": 2429.542,
+          "combined_us": 2430.417
+        },
+        "iterator": {
+          "digest": "d22b0938cbab1cb3dcbc19474252238951ef336135e7bbc9898711572be5088b",
+          "ns": 82.2898444312159,
+          "count": 20000,
+          "tracked": 0,
+          "gc_us": 1.542,
+          "build_us": 1944.625,
+          "combined_us": 1946.167
+        },
+        "stride": {
+          "digest": "f789caa0094510d5bcf4694d0b66512d35e5bc0dc53f4c98f2f1deb01e9337e9",
+          "ns": 76.57824446343713,
+          "count": 20000,
+          "tracked": 0,
+          "gc_us": 1.875,
+          "build_us": 1618.166,
+          "combined_us": 1620.041
+        },
+        "repeat": {
+          "digest": "3baefa35f70d6a86f7c7a40ecee9921b086f9fad93c4c56c579054738ec8ee10",
+          "ns": 71.16458495147526,
+          "count": 20000,
+          "tracked": 0,
+          "gc_us": 0.625,
+          "build_us": 1313.75,
+          "combined_us": 1314.375
+        },
+        "concat": {
+          "digest": "73ca8da716092b00e06564a110787e0ab4a19b01f1892ef01ca9b384f1af5c9e",
+          "ns": 51.650568440725856,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1021.333,
+          "build_us": 1272.917,
+          "combined_us": 2294.25
+        },
+        "pair": {
+          "digest": "70689ba7ab21f6de6ed47c33b1eb3ecfe1832d0e2c90e02e07b76098ca0a3d63",
+          "ns": 41.4735574920017,
+          "count": 20000,
+          "tracked": 0,
+          "gc_us": 0.625,
+          "build_us": 1195.208,
+          "combined_us": 1195.833
+        },
+        "parse": {
+          "total_us": 37763.416,
+          "candidates": 154,
+          "digest": "7bbc723f000737b4a387660f60626512e0c7c9247b989b311879731a3f936986",
+          "count": 80000
+        },
+        "columns": {
+          "total_us": 3521.208,
+          "candidates": 10,
+          "digest": "57598d7c3185399ccede8a061279af41531fc979565d6ac42b62e1d30e9fe5bd",
+          "count": 80000
+        },
+        "automatic": {
+          "retained": 342552,
+          "peak": 9318696,
+          "after_full": 64,
+          "gen0": 82,
+          "gen1": 7,
+          "gen2": 0,
+          "elapsed_us": 10287.708,
+          "pause_max_us": 0,
+          "refill_us": 2052.25,
+          "refill_requests": 38101
+        },
+        "busy": {
+          "retained": 5280608,
+          "peak": 5296776,
+          "after_full": 64,
+          "gen0": 0,
+          "gen1": 5,
+          "gen2": 0,
+          "elapsed_us": 9388.0,
+          "pause_max_us": 1.542,
+          "refill_us": 1834.375,
+          "refill_requests": 661
+        },
+        "partial": {
+          "retained": 1320608,
+          "peak": 5296336,
+          "after_full": 64,
+          "gen0": 0,
+          "gen1": 5,
+          "gen2": 0,
+          "elapsed_us": 4733.0,
+          "pause_max_us": 114.583,
+          "refill_us": 2288.875,
+          "refill_requests": 30661
+        },
+        "idle": {
+          "retained": 338432,
+          "peak": 5296336,
+          "after_full": 64,
+          "gen0": 0,
+          "gen1": 5,
+          "gen2": 0,
+          "elapsed_us": 2749.875,
+          "pause_max_us": 129.125,
+          "refill_us": 2299.208,
+          "refill_requests": 38101
+        }
+      }
+    },
+    {
+      "opt": {
+        "pair": {
+          "digest": "70689ba7ab21f6de6ed47c33b1eb3ecfe1832d0e2c90e02e07b76098ca0a3d63",
+          "ns": 38.61361899628089,
+          "count": 20000,
+          "tracked": 0,
+          "gc_us": 1.25,
+          "build_us": 1094.25,
+          "combined_us": 1095.5
+        },
+        "concat": {
+          "digest": "73ca8da716092b00e06564a110787e0ab4a19b01f1892ef01ca9b384f1af5c9e",
+          "ns": 65.00132254917513,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 947.583,
+          "build_us": 1204.416,
+          "combined_us": 2151.999
+        },
+        "repeat": {
+          "digest": "3baefa35f70d6a86f7c7a40ecee9921b086f9fad93c4c56c579054738ec8ee10",
+          "ns": 48.09416481293738,
+          "count": 20000,
+          "tracked": 0,
+          "gc_us": 0.667,
+          "build_us": 1241.708,
+          "combined_us": 1242.375
+        },
+        "stride": {
+          "digest": "f789caa0094510d5bcf4694d0b66512d35e5bc0dc53f4c98f2f1deb01e9337e9",
+          "ns": 61.07291685313814,
+          "count": 20000,
+          "tracked": 0,
+          "gc_us": 0.5,
+          "build_us": 1541.75,
+          "combined_us": 1542.25
+        },
+        "iterator": {
+          "digest": "d22b0938cbab1cb3dcbc19474252238951ef336135e7bbc9898711572be5088b",
+          "ns": 68.28254990978166,
+          "count": 20000,
+          "tracked": 0,
+          "gc_us": 0.667,
+          "build_us": 1555.417,
+          "combined_us": 1556.0839999999998
+        },
+        "range8": {
+          "digest": "71347777824d00624b7723990c7d7bacc6090fc983b004759aebfbe32536fc31",
+          "ns": 105.55096221371339,
+          "count": 20000,
+          "tracked": 0,
+          "gc_us": 0.916,
+          "build_us": 2468.958,
+          "combined_us": 2469.8740000000003
+        },
+        "range1000": {
+          "digest": "a71868445f6137e0cf86ae61c68c4787c2a17fa478bb75318c645713e939c0da",
+          "ns": 6313.671838142909,
+          "count": 256,
+          "tracked": 256,
+          "gc_us": 1105.334,
+          "build_us": 1473.0,
+          "combined_us": 2578.334
+        },
+        "mixed_concat": {
+          "digest": "ceb7c534da0978ac1f459bb1c70417ac90457f33fa9f650c45a463393e9afc34",
+          "ns": 47.224999871104956,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 967.375,
+          "build_us": 1115.834,
+          "combined_us": 2083.209
+        },
+        "mixed_repeat": {
+          "digest": "1f78e52044d5f9e5d2966557e13487ce68ac666dda0e350bb0029b5ce956d43f",
+          "ns": 49.57303582855007,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1161.292,
+          "build_us": 1247.375,
+          "combined_us": 2408.667
+        },
+        "mixed_slice": {
+          "digest": "5de0686ecc11bb41057f4083a277c7384a183621f7740ca3c774ae084fafe759",
+          "ns": 67.12693953886628,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 681.666,
+          "build_us": 1590.583,
+          "combined_us": 2272.2490000000003
+        },
+        "parse": {
+          "total_us": 38427.583,
+          "candidates": 154,
+          "digest": "7bbc723f000737b4a387660f60626512e0c7c9247b989b311879731a3f936986",
+          "count": 80000
+        },
+        "columns": {
+          "total_us": 3477.5,
+          "candidates": 10,
+          "digest": "57598d7c3185399ccede8a061279af41531fc979565d6ac42b62e1d30e9fe5bd",
+          "count": 80000
+        },
+        "idle": {
+          "retained": 338432,
+          "peak": 5296336,
+          "after_full": 64,
+          "gen0": 0,
+          "gen1": 5,
+          "gen2": 0,
+          "elapsed_us": 2525.917,
+          "pause_max_us": 92.75,
+          "refill_us": 2116.791,
+          "refill_requests": 38101
+        },
+        "partial": {
+          "retained": 1320608,
+          "peak": 5296336,
+          "after_full": 64,
+          "gen0": 0,
+          "gen1": 5,
+          "gen2": 0,
+          "elapsed_us": 4198.333,
+          "pause_max_us": 162.458,
+          "refill_us": 1951.625,
+          "refill_requests": 30661
+        },
+        "busy": {
+          "retained": 5280608,
+          "peak": 5296776,
+          "after_full": 64,
+          "gen0": 0,
+          "gen1": 5,
+          "gen2": 0,
+          "elapsed_us": 11140.042,
+          "pause_max_us": 1.125,
+          "refill_us": 2164.666,
+          "refill_requests": 661
+        },
+        "automatic": {
+          "retained": 342552,
+          "peak": 9318696,
+          "after_full": 64,
+          "gen0": 82,
+          "gen1": 7,
+          "gen2": 0,
+          "elapsed_us": 10211.375,
+          "pause_max_us": 0,
+          "refill_us": 2149.167,
+          "refill_requests": 38101
+        }
+      },
+      "base": {
+        "pair": {
+          "digest": "70689ba7ab21f6de6ed47c33b1eb3ecfe1832d0e2c90e02e07b76098ca0a3d63",
+          "ns": 53.45929217023345,
+          "count": 20000,
+          "tracked": 0,
+          "gc_us": 1.792,
+          "build_us": 1448.25,
+          "combined_us": 1450.042
+        },
+        "concat": {
+          "digest": "73ca8da716092b00e06564a110787e0ab4a19b01f1892ef01ca9b384f1af5c9e",
+          "ns": 50.576895327222616,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1085.958,
+          "build_us": 1360.208,
+          "combined_us": 2446.166
+        },
+        "repeat": {
+          "digest": "3baefa35f70d6a86f7c7a40ecee9921b086f9fad93c4c56c579054738ec8ee10",
+          "ns": 57.54104000516236,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1433.541,
+          "build_us": 1320.625,
+          "combined_us": 2754.166
+        },
+        "stride": {
+          "digest": "f789caa0094510d5bcf4694d0b66512d35e5bc0dc53f4c98f2f1deb01e9337e9",
+          "ns": 70.18680593723224,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 684.125,
+          "build_us": 1513.584,
+          "combined_us": 2197.709
+        },
+        "iterator": {
+          "digest": "d22b0938cbab1cb3dcbc19474252238951ef336135e7bbc9898711572be5088b",
+          "ns": 77.00546921114437,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 625.958,
+          "build_us": 1835.084,
+          "combined_us": 2461.042
+        },
+        "range8": {
+          "digest": "71347777824d00624b7723990c7d7bacc6090fc983b004759aebfbe32536fc31",
+          "ns": 103.20513079372736,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1055.542,
+          "build_us": 2461.625,
+          "combined_us": 3517.167
+        },
+        "range1000": {
+          "digest": "a71868445f6137e0cf86ae61c68c4787c2a17fa478bb75318c645713e939c0da",
+          "ns": 6754.270652891137,
+          "count": 256,
+          "tracked": 256,
+          "gc_us": 1224.125,
+          "build_us": 1690.0,
+          "combined_us": 2914.125
+        },
+        "mixed_concat": {
+          "digest": "ceb7c534da0978ac1f459bb1c70417ac90457f33fa9f650c45a463393e9afc34",
+          "ns": 50.91395985800773,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1103.167,
+          "build_us": 1360.375,
+          "combined_us": 2463.542
+        },
+        "mixed_repeat": {
+          "digest": "1f78e52044d5f9e5d2966557e13487ce68ac666dda0e350bb0029b5ce956d43f",
+          "ns": 55.4335824049571,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 1240.458,
+          "build_us": 1397.125,
+          "combined_us": 2637.583
+        },
+        "mixed_slice": {
+          "digest": "5de0686ecc11bb41057f4083a277c7384a183621f7740ca3c774ae084fafe759",
+          "ns": 66.1438936367631,
+          "count": 20000,
+          "tracked": 20000,
+          "gc_us": 594.625,
+          "build_us": 1565.291,
+          "combined_us": 2159.916
+        },
+        "parse": {
+          "total_us": 43313.625,
+          "candidates": 78180,
+          "digest": "7bbc723f000737b4a387660f60626512e0c7c9247b989b311879731a3f936986",
+          "count": 80000
+        },
+        "columns": {
+          "total_us": 8353.167,
+          "candidates": 78044,
+          "digest": "57598d7c3185399ccede8a061279af41531fc979565d6ac42b62e1d30e9fe5bd",
+          "count": 80000
+        },
+        "idle": {
+          "retained": 5280512,
+          "peak": 5296336,
+          "after_full": 64,
+          "gen0": 0,
+          "gen1": 5,
+          "gen2": 0,
+          "elapsed_us": 2322.5,
+          "pause_max_us": 1.875,
+          "refill_us": 1959.666,
+          "refill_requests": 661
+        },
+        "partial": {
+          "retained": 5280608,
+          "peak": 5296336,
+          "after_full": 64,
+          "gen0": 0,
+          "gen1": 5,
+          "gen2": 0,
+          "elapsed_us": 4435.708,
+          "pause_max_us": 2.958,
+          "refill_us": 2113.334,
+          "refill_requests": 661
+        },
+        "busy": {
+          "retained": 5280608,
+          "peak": 5296776,
+          "after_full": 64,
+          "gen0": 0,
+          "gen1": 5,
+          "gen2": 0,
+          "elapsed_us": 10812.125,
+          "pause_max_us": 3.042,
+          "refill_us": 1954.666,
+          "refill_requests": 661
+        },
+        "automatic": {
+          "retained": 5284632,
+          "peak": 14260776,
+          "after_full": 64,
+          "gen0": 82,
+          "gen1": 7,
+          "gen2": 0,
+          "elapsed_us": 11755.584,
+          "pause_max_us": 0,
+          "refill_us": 2125.959,
+          "refill_requests": 661
+        }
+      }
+    }
+  ]
+}

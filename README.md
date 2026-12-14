@@ -27,7 +27,22 @@ Times are medians from 12 pairs of fresh processes. Percentages come from the pa
 
 ## Memory use
 
-The five memory updates target [temporary buffers](benchmarks/memory/m01/README.md), [repeated JSON values](benchmarks/memory/m02/README.md), [container capacity](benchmarks/memory/m03/README.md), [temporary copies](benchmarks/memory/m04/README.md) and [object storage](benchmarks/memory/m05/README.md). Each comparison uses the previous build as its baseline on the same Apple M4.
+The six memory updates target [temporary buffers](benchmarks/memory/m01/README.md), [repeated JSON values](benchmarks/memory/m02/README.md), [container capacity](benchmarks/memory/m03/README.md), [temporary copies](benchmarks/memory/m04/README.md), [object storage](benchmarks/memory/m05/README.md) and [garbage collection and tuple caches](benchmarks/memory/m06/README.md). Each comparison uses the previous build as its baseline on the same Apple M4.
+
+### M06 · Garbage collection and tuple caches
+
+In the GIL build, generation 1 collections now release idle tuple storage gradually, based on how many cached blocks the program reused. Both builds skip tracking more tuples that cannot participate in reference cycles.
+
+The benchmark fills the caches with 2,000 tuples of each length from 1 to 20. The automatic GC workload then creates and drops 140,000 lists. The table shows additional memory measured by `tracemalloc` on the GIL build.
+
+| Measurement | M05 | M06 | Change |
+| --- | ---: | ---: | ---: |
+| Peak with automatic GC | 13.60 MiB | 8.89 MiB | -34.66% |
+| Retained after automatic GC | 5.04 MiB | 0.33 MiB | -93.52% |
+| Retained after reusing 500 entries per size between collections | 5.04 MiB | 1.26 MiB | -74.99% |
+| Retained after reusing all 2,000 per size between collections | 5.04 MiB | 5.04 MiB | 0.00% |
+
+With automatic GC, peak process RSS fell from **37.98 to 33.07 MiB**. After the workload, RSS was similar. An immediate refill of the entire idle cache took 6.93–11.13% longer. Parsing rows of eight integers took 5.35–7.15% less time. [M06 timings, pauses and reproduction steps](benchmarks/memory/m06/README.md)
 
 ### M05 · Compact objects
 
@@ -241,7 +256,8 @@ Both the release build and the free-threaded debug build passed the checks below
 | [M03 container capacity](benchmarks/memory/m03/README.md#reproduce) | [M02](https://github.com/DimaSerebrich/python-on-steroids/commit/244573f797d5a270c6ef088eb774e29308b7f884) | 8,765 | Dictionary views, mixed keys, range boundaries and container mutations |
 | [M04 temporary copies](benchmarks/memory/m04/README.md#reproduce) | [M03](https://github.com/DimaSerebrich/python-on-steroids/commit/66859488796a2898d3fe53fc622ea5ac23c44c7d) | 18,500 | Slice mutations, quoted-printable flags and malformed data, query fields and fallback behavior |
 | [M05 compact objects](benchmarks/memory/m05/README.md#reproduce) | [M04](https://github.com/DimaSerebrich/python-on-steroids/commit/dcd73dc01605eec5ad0af459b4996d3989418004) | 15,800 | Attribute order and dictionary lifetime, regex captures and offsets, range slicing and large integers |
+| [M06 GC and tuple caches](benchmarks/memory/m06/README.md#reproduce) | [M05](https://github.com/DimaSerebrich/python-on-steroids/commit/035e3e46f5fe2c3fbde2387cc60723c5cc1d8b60) | 12,917 | Tuple values, shared mutable elements, cached storage reuse and reference cycles |
 
-All five memory updates passed targeted reference leak checks. For M02, eight workers also shared one JSON decoder across 2,000 calls per build. Each report links to the scripts, raw samples and commands for reproducing its measurements.
+All six memory updates passed targeted reference leak checks. For M02, eight workers also shared one JSON decoder across 2,000 calls per build. Each report links to the scripts, raw samples and commands for reproducing its measurements.
 
 [Upstream CPython documentation](README.rst) · [License](LICENSE)

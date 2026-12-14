@@ -5,6 +5,7 @@
 #include "Python.h"
 #include "pycore_ceval.h"         // _Py_set_eval_breaker_bit()
 #include "pycore_dict.h"          // _PyInlineValuesSize()
+#include "pycore_freelist.h"      // _PyObject_TrimTupleFreeLists()
 #include "pycore_initconfig.h"    // _PyStatus_OK()
 #include "pycore_context.h"
 #include "pycore_interp.h"        // PyInterpreterState.gc
@@ -1651,10 +1652,12 @@ gc_collect_main(PyThreadState *tstate, int generation, _PyGC_Reason reason)
     handle_legacy_finalizers(tstate, gcstate, &finalizers, old);
     validate_list(old, collecting_clear_unreachable_clear);
 
-    /* Clear free list only during the collection of the highest
-     * generation */
+    /* Only a full collection clears all free lists. */
     if (generation == NUM_GENERATIONS-1) {
         _PyGC_ClearAllFreeLists(tstate->interp);
+    }
+    else if (generation == 1) {
+        _PyObject_TrimTupleFreeLists(&tstate->interp->object_state.freelists);
     }
 
     if (_PyErr_Occurred(tstate)) {

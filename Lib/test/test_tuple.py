@@ -379,6 +379,21 @@ class TupleTest(seq_tests.CommonTest):
         self.check_track_dynamic(tuple, False)
 
     @support.cpython_only
+    def test_track_derived_tuples(self):
+        with support.disable_gc():
+            for size in (1, 7, 8, 20):
+                self._not_tracked_instantly(tuple(iter(range(size))))
+            for size in (1, 7, 8, 20, 21, 100):
+                values = tuple(list(range(size)))
+                self._not_tracked_instantly(values * 3)
+                self._not_tracked_instantly(values[::-1])
+
+            items = ([],)
+            for result in (tuple(iter(items)), values + items, items + values,
+                           items * 3, items[::-1], tuple(iter([0] * 30 + [[]]))):
+                self.assertTrue(gc.is_tracked(result))
+
+    @support.cpython_only
     def test_track_subtypes(self):
         # Tuple subtypes must always be tracked
         class MyTuple(tuple):

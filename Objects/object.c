@@ -928,6 +928,33 @@ free_object(void *obj)
     Py_DECREF(tp);
 }
 
+#ifndef Py_GIL_DISABLED
+/* A low-water mark of N means the cache could have served every request
+   since the previous sample with N fewer entries. Keep a small reserve
+   and bound the amount of work added to each generation 1 collection. */
+void
+_PyObject_TrimTupleFreeLists(struct _Py_freelists *freelists)
+{
+    enum { RESERVE = 128, MAX_TRIM = 512 };
+    static_assert(Py_tuple_MAXFREELIST <= UINT16_MAX,
+                  "tuple free list depth must fit in uint16_t");
+    for (int i = 0; i < PyTuple_MAXSAVESIZE; i++) {
+        struct _Py_freelist *fl = &freelists->tuples[i];
+        if (fl->size <= RESERVE) {
+            freelists->tuple_low_water[i] = 0;
+            continue;
+        }
+        Py_ssize_t idle = freelists->tuple_low_water[i];
+        Py_ssize_t trim = Py_MIN(idle, fl->size - RESERVE);
+        trim = Py_MIN(trim, MAX_TRIM);
+        while (trim-- > 0) {
+            free_object(_PyFreeList_PopNoStats(fl));
+        }
+        freelists->tuple_low_water[i] = (uint16_t)fl->size;
+    }
+}
+#endif
+
 void
 _PyObject_ClearFreeLists(struct _Py_freelists *freelists, int is_finalization)
 {
@@ -937,6 +964,9 @@ _PyObject_ClearFreeLists(struct _Py_freelists *freelists, int is_finalization)
     clear_freelist(&freelists->complexes, is_finalization, free_object);
     for (Py_ssize_t i = 0; i < PyTuple_MAXSAVESIZE; i++) {
         clear_freelist(&freelists->tuples[i], is_finalization, free_object);
+#ifndef Py_GIL_DISABLED
+        freelists->tuple_low_water[i] = 0;
+#endif
     }
     clear_freelist(&freelists->lists, is_finalization, free_object);
     clear_freelist(&freelists->list_iters, is_finalization, free_object);

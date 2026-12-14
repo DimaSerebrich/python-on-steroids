@@ -107,6 +107,53 @@ class GCTests(unittest.TestCase):
         del l
         self.assertEqual(gc.collect(), 2)
 
+    def test_derived_tuple_cycles(self):
+        class Node:
+            pass
+
+        for build in (lambda t: tuple(iter(t)), lambda t: (1,) + t,
+                      lambda t: t + (1,), lambda t: t * 2, lambda t: t[::-1]):
+            node = Node()
+            ref = weakref.ref(node)
+            node.link = build((node,))
+            del node
+            gc.collect()
+            self.assertIsNone(ref())
+
+    @cpython_only
+    @requires_subprocess()
+    @unittest.skipIf(Py_GIL_DISABLED, 'requires generational GC')
+    def test_trim_idle_tuple_freelists(self):
+        # Use a fresh interpreter to control free list contents. Exercise
+        # two buckets, reusing one of them between generation 1 collections.
+        code = textwrap.dedent("""
+            import gc, sys
+            gc.disable()
+            gc.collect()
+            def burst(size):
+                return [tuple(range(size)) for _ in range(1000)]
+            burst(16)
+            burst(17)
+            gc.collect(1)
+            for _ in range(5):
+                burst(16)
+                gc.collect(1)
+            sys._debugmallocstats()
+            gc.collect(2)
+            sys._debugmallocstats()
+        """)
+        _, _, err = assert_python_ok('-S', '-c', code)
+
+        def counts(size):
+            prefix = f'free {size}-sized PyTupleObjects'.encode()
+            return [int(line.split()[0]) for line in err.splitlines()
+                    if prefix in line]
+        self.assertEqual(counts(16), [1000, 0])
+        idle, cleared = counts(17)
+        self.assertGreater(idle, 0)
+        self.assertLess(idle, 1000)
+        self.assertEqual(cleared, 0)
+
     def test_class(self):
         class A:
             pass
