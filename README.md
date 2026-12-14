@@ -237,7 +237,7 @@ This repository also pins three **optional library forks**. You can install them
 
 These comparisons isolate the library changes on the same stock interpreter. Their percentages cannot be added to the interpreter results. [Library benchmarks and trade-offs](libraries/README.md)
 
-[Beautiful Soup 4.15.0](https://github.com/DimaSerebrich/bs4-on-steroids) builds a tree from a 100-product catalogue in **8.15% less time on stock CPython 3.15.3 and 7.50% less on this fork** with `html.parser`. With lxml HTML the reductions were 16.20% and 16.51%. [Tree construction, allocation counts and separate search experiment](benchmarks/applications/bs4/README.md)
+[BS4 on Steroids](https://github.com/DimaSerebrich/bs4-on-steroids) speeds up tree construction and simple `find()` calls. Parsing and reading 100 products with `html.parser` took **16.85% less time on stock CPython 3.15.3 and 16.25% less on this fork** compared with Beautiful Soup 4.15.0. With lxml HTML the reductions were 26.07% and 26.36%. [Benchmarks](benchmarks/applications/bs4/README.md) · [Books to Scrape example and charts](https://github.com/DimaSerebrich/bs4-on-steroids#scrape-a-book-catalogue)
 
 With your chosen virtual environment active, run these commands from the fork checkout. To install only one library, pass just its directory to pip.
 

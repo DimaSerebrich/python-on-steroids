@@ -1,8 +1,27 @@
 # Beautiful Soup on two CPython 3.15.3 builds
 
-## Tree construction
+## Current fork
 
-[BS4 on Steroids](https://github.com/DimaSerebrich/bs4-on-steroids) is pinned to [9d07d65](https://github.com/DimaSerebrich/bs4-on-steroids/commit/9d07d65381ab7ad5524d89bb436ee49e51930d22). The [parser changes](https://github.com/DimaSerebrich/bs4-on-steroids/commit/8fbd165a8ce0c81bf6cd8a5a6547851b449d0155) initialize ordinary text nodes once, reuse the data buffer and avoid temporary collections for common attributes. The lxml builder reuses the first mutable dictionary when attribute names need no namespace conversion.
+[BS4 on Steroids](https://github.com/DimaSerebrich/bs4-on-steroids/tree/f7cd1b1188541ecf36cec457d67dcfcf8479bbfe) includes both tree construction and [first-match search improvements](https://github.com/DimaSerebrich/bs4-on-steroids/commit/85a3f9e05127017dab08d6975225bda6596b1c84). Each change below compares two BS4 versions on the same interpreter over 32 paired blocks. Negative values mean less elapsed time. Modified Python is M06.
+
+| Workload | Baseline | Stock | Modified |
+| --- | --- | ---: | ---: |
+| `find("title")` | Previous fork | −70.64% | −70.50% |
+| `find("footer")` | Previous fork | −56.34% | −56.81% |
+| `find(id="p99")` | Previous fork | −70.70% | −70.95% |
+| Read 100 products from a parsed tree | Previous fork | −54.97% | −55.28% |
+| Parse and read 100 products, html.parser | Upstream 4.15.0 | −16.85% | −16.25% |
+| Parse and read 100 products, lxml HTML | Upstream 4.15.0 | −26.07% | −26.36% |
+| Parse and read 20 books, html.parser | Upstream 4.15.0 | −10.24% | −10.44% |
+| Parse and read 20 books, lxml HTML | Upstream 4.15.0 | −17.59% | −17.56% |
+
+The [previous fork](https://github.com/DimaSerebrich/bs4-on-steroids/commit/9d07d65381ab7ad5524d89bb436ee49e51930d22) uses the same tree builder. Simple `find()` calls skip both `SoupStrainer` and `ResultSet`. Reading 100 products now creates one pair for `find_all()`, down from 201 pairs. The regex control showed no clear timing change. The 20-book example uses a saved copy of [Books to Scrape](https://books.toscrape.com/) and excludes network time.
+
+Both interpreters passed 912 tests with seven upstream skips and matched 16,128 first-match results against the release. [Charts and runnable example](https://github.com/DimaSerebrich/bs4-on-steroids/blob/f7cd1b1188541ecf36cec457d67dcfcf8479bbfe/README.md) · [Timings, intervals, allocation counts and call trees](https://github.com/DimaSerebrich/bs4-on-steroids/blob/f7cd1b1188541ecf36cec457d67dcfcf8479bbfe/benchmarks/find/README.md)
+
+## Earlier tree construction experiment
+
+The [parser changes](https://github.com/DimaSerebrich/bs4-on-steroids/commit/8fbd165a8ce0c81bf6cd8a5a6547851b449d0155) initialize ordinary text nodes once, reuse the data buffer and avoid temporary collections for common attributes. The lxml builder reuses the first mutable dictionary when attribute names need no namespace conversion.
 
 Each percentage compares the fork with upstream Beautiful Soup 4.15.0 on the same interpreter. Negative values mean less time. The 32 paired blocks used stock CPython 3.15.3 and the M06 revision of Python on Steroids.
 
@@ -32,11 +51,11 @@ On 100 product cards, changing only the interpreter showed no clear gain across 
 | Read 100 products from a warm tree | +3.12% | −10.71% | −12.73% |
 | Parse with html.parser and read 100 products | +3.64% | −1.58% | −3.72% |
 
-The last row varied across runs. Most of the full job is tree construction. The next candidates are attribute normalization and text node initialization in the builder. Per-build tests passed for the release (898) and the prototype (902), with seven upstream skips each. The differential check matched 2,216 observations on each build.
+The last row varied across runs. Most of the full job is tree construction. Per-build tests passed for the release (898) and the prototype (902), with seven upstream skips each. The differential check matched 2,216 observations on each build.
 
 [Full comparison, inputs and raw measurements](https://github.com/DimaSerebrich/bs4-on-steroids/blob/8478b86018a7570b91b11d8eb4dea03348c7b1dd/benchmarks/README.md) · [Stock call stacks](https://github.com/DimaSerebrich/bs4-on-steroids/blob/8478b86018a7570b91b11d8eb4dea03348c7b1dd/benchmarks/results/classic-upstream.txt) · [Modified call stacks](https://github.com/DimaSerebrich/bs4-on-steroids/blob/8478b86018a7570b91b11d8eb4dea03348c7b1dd/benchmarks/results/modified-upstream.txt)
 
-## Reproduce the tree comparison
+## Reproduce
 
 From the Python checkout on macOS with the [build dependencies](../../../README.md#macos-and-linux), run the following in Bash. Both configurations use the same compiler and OpenSSL. A separate source tree for each build ensures that each executable loads the intended standard library.
 
@@ -59,7 +78,9 @@ done
 export CLASSIC="$lab/classic/out/python.exe" MODIFIED="$lab/modified/out/python.exe"
 export COUNTER="$PWD/benchmarks/memory/m02/count.c"
 cd libraries/bs4
+"$CLASSIC" -I -S benchmarks/compare.py report benchmarks/find/find-{samples,repeat}.json
+"$CLASSIC" -I -S benchmarks/compare.py report benchmarks/find/combined-{samples,repeat}.json
 "$CLASSIC" -I -S benchmarks/compare.py report benchmarks/trees/{samples,repeat}.json
 ```
 
-The last command summarizes the recorded data. To collect new samples and allocator counts, run the [tree benchmark commands](https://github.com/DimaSerebrich/bs4-on-steroids/blob/9d07d65381ab7ad5524d89bb436ee49e51930d22/benchmarks/trees/README.md#reproduce) in the same shell.
+The last three commands summarize the recorded data. To collect new samples and allocator counts, run the [find and combined benchmarks](https://github.com/DimaSerebrich/bs4-on-steroids/blob/f7cd1b1188541ecf36cec457d67dcfcf8479bbfe/benchmarks/find/README.md#reproduce) or the [earlier tree benchmarks](https://github.com/DimaSerebrich/bs4-on-steroids/blob/9d07d65381ab7ad5524d89bb436ee49e51930d22/benchmarks/trees/README.md#reproduce) in the same shell.
