@@ -4,7 +4,7 @@ Each directory under `libraries/` is a Git submodule pointing to a commit in the
 
 ## Beautiful Soup on CPython 3.15.3
 
-[bs4-on-steroids](https://github.com/DimaSerebrich/bs4-on-steroids) optimizes text node creation, attribute handling and simple `find()` queries on `codex/bs4-4.15.0`. [Compare the library versions on stock and modified CPython](../benchmarks/applications/bs4/README.md) or [try the Books to Scrape example](https://github.com/DimaSerebrich/bs4-on-steroids#scrape-a-book-catalogue).
+[bs4-on-steroids](https://github.com/DimaSerebrich/bs4-on-steroids) optimizes tree construction, first matches with `find()` and attribute searches with `find_all()` on `codex/bs4-4.15.0`. [Compare the library versions on stock and modified CPython](../benchmarks/applications/bs4/README.md) or [try the Books to Scrape example](https://github.com/DimaSerebrich/bs4-on-steroids#scrape-20-books).
 
 ## Benchmarks on standard CPython
 

@@ -2,6 +2,27 @@
 
 ## Current fork
 
+[BS4 on Steroids](https://github.com/DimaSerebrich/bs4-on-steroids/tree/c39485ab6941df8d6dc70c882de08d7a02110326) builds trees faster, returns simple first matches directly and collects `find_all()` matches in one `ResultSet`. The latest [attribute search changes](https://github.com/DimaSerebrich/bs4-on-steroids/commit/8afbfe372e430100f1feb21757e47c2c4df47ab3) narrow the search by local tag name before applying complex attribute rules.
+
+Each row compares two BS4 versions on the same interpreter over 32 paired blocks. Negative changes mean less elapsed time. Modified Python is M06. The [previous fork](https://github.com/DimaSerebrich/bs4-on-steroids/commit/f7cd1b1188541ecf36cec457d67dcfcf8479bbfe) includes the same parser and direct `find()` implementation.
+
+| Workload | Baseline | Stock | Modified |
+| --- | --- | ---: | ---: |
+| `find_all("article", class_="sale")` | Previous fork | −62.41% | −62.12% |
+| `find_all(id="p99")` | Previous fork | −69.88% | −70.01% |
+| `find_all("a", href=True)` | Previous fork | −58.70% | −58.39% |
+| `find_all("a", class_="title", href=True)` | Previous fork | −43.45% | −42.82% |
+| Read 100 products from a parsed tree | Previous fork | −27.86% | −27.77% |
+| Read 100 products from a parsed tree | Upstream 4.15.0 | −67.52% | −67.51% |
+| Parse and read 100 products, html.parser | Upstream 4.15.0 | −19.14% | −19.89% |
+| Parse and read 100 products, lxml HTML | Upstream 4.15.0 | −29.20% | −29.46% |
+| Parse and read 20 books, html.parser | Upstream 4.15.0 | −12.38% | −12.58% |
+| Parse and read 20 books, lxml HTML | Upstream 4.15.0 | −19.18% | −19.36% |
+
+The ID query used 56 Python allocation requests, down from 3,696. Each build passed 921 tests with seven upstream skips. The new differential check matched 96,768 observations per interpreter. The 20-book example excludes download time. [Charts and example](https://github.com/DimaSerebrich/bs4-on-steroids/blob/c39485ab6941df8d6dc70c882de08d7a02110326/README.md) · [Absolute timings, intervals, allocation counts and call trees](https://github.com/DimaSerebrich/bs4-on-steroids/blob/c39485ab6941df8d6dc70c882de08d7a02110326/benchmarks/find_all/README.md)
+
+## Earlier first-match experiment
+
 [BS4 on Steroids](https://github.com/DimaSerebrich/bs4-on-steroids/tree/f7cd1b1188541ecf36cec457d67dcfcf8479bbfe) includes both tree construction and [first-match search improvements](https://github.com/DimaSerebrich/bs4-on-steroids/commit/85a3f9e05127017dab08d6975225bda6596b1c84). Each change below compares two BS4 versions on the same interpreter over 32 paired blocks. Negative values mean less elapsed time. Modified Python is M06.
 
 | Workload | Baseline | Stock | Modified |
@@ -78,9 +99,11 @@ done
 export CLASSIC="$lab/classic/out/python.exe" MODIFIED="$lab/modified/out/python.exe"
 export COUNTER="$PWD/benchmarks/memory/m02/count.c"
 cd libraries/bs4
+"$CLASSIC" -I -S benchmarks/compare.py report benchmarks/find_all/find_all-{samples,repeat}.json
+"$CLASSIC" -I -S benchmarks/compare.py report benchmarks/find_all/combined-{samples,repeat}.json
 "$CLASSIC" -I -S benchmarks/compare.py report benchmarks/find/find-{samples,repeat}.json
 "$CLASSIC" -I -S benchmarks/compare.py report benchmarks/find/combined-{samples,repeat}.json
 "$CLASSIC" -I -S benchmarks/compare.py report benchmarks/trees/{samples,repeat}.json
 ```
 
-The last three commands summarize the recorded data. To collect new samples and allocator counts, run the [find and combined benchmarks](https://github.com/DimaSerebrich/bs4-on-steroids/blob/f7cd1b1188541ecf36cec457d67dcfcf8479bbfe/benchmarks/find/README.md#reproduce) or the [earlier tree benchmarks](https://github.com/DimaSerebrich/bs4-on-steroids/blob/9d07d65381ab7ad5524d89bb436ee49e51930d22/benchmarks/trees/README.md#reproduce) in the same shell.
+The five reports summarize the recorded data. To collect new samples and allocator counts, run the [current find_all and combined benchmarks](https://github.com/DimaSerebrich/bs4-on-steroids/blob/c39485ab6941df8d6dc70c882de08d7a02110326/benchmarks/find_all/README.md#reproduce), [first-match benchmarks](https://github.com/DimaSerebrich/bs4-on-steroids/blob/f7cd1b1188541ecf36cec457d67dcfcf8479bbfe/benchmarks/find/README.md#reproduce) or [tree benchmarks](https://github.com/DimaSerebrich/bs4-on-steroids/blob/9d07d65381ab7ad5524d89bb436ee49e51930d22/benchmarks/trees/README.md#reproduce) in the same shell.
