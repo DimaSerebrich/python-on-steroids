@@ -228,7 +228,7 @@ In the same PowerShell session, switch to your project directory and run the fol
 
 ## Libraries
 
-This repository also pins two **optional library forks**. You can install them on standard Python 3.10+ or use them with this interpreter. Applications keep using `import requests` and `import jinja2`.
+This repository also pins three **optional library forks**. You can install them on standard Python 3.10+ or use them with this interpreter. Applications keep using `import requests`, `import jinja2` and `import bs4`.
 
 | Library | What the fork changes | Time saved on stock CPython 3.12.9 |
 | --- | --- | ---: |
@@ -237,11 +237,13 @@ This repository also pins two **optional library forks**. You can install them o
 
 These comparisons isolate the library changes on the same stock interpreter. Their percentages cannot be added to the interpreter results. [Library benchmarks and trade-offs](libraries/README.md)
 
+[Beautiful Soup 4.15.0](https://github.com/DimaSerebrich/bs4-on-steroids) is pinned to the upstream package with benchmark tools. On stock and modified CPython 3.15.3, a separate search prototype cut the time to extract 100 products from a parsed tree by 10.71% and 12.73%, respectively. [Call stacks and comparisons](benchmarks/applications/bs4/README.md)
+
 With your chosen virtual environment active, run these commands from the fork checkout. To install only one library, pass just its directory to pip.
 
 ```sh
 git submodule update --init --recursive
-python -m pip install ./libraries/requests ./libraries/jinja2
+python -m pip install ./libraries/requests ./libraries/jinja2 ./libraries/bs4
 ```
 
 ## Verification

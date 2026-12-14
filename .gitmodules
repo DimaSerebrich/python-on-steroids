@@ -6,3 +6,7 @@
 	path = libraries/jinja2
 	url = https://github.com/DimaSerebrich/jinja2-on-steroids.git
 	branch = codex/jinja2-3.1.6
+[submodule "libraries/bs4"]
+	path = libraries/bs4
+	url = https://github.com/DimaSerebrich/bs4-on-steroids.git
+	branch = codex/bs4-4.15.0

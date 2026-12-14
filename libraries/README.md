@@ -2,6 +2,10 @@
 
 Each directory under `libraries/` is a Git submodule pointing to a commit in the library's own GitHub repository. The CPython sources and cross-project benchmarks live in the parent checkout. [Installation and library list](../README.md#libraries)
 
+## Beautiful Soup on CPython 3.15.3
+
+[bs4-on-steroids](https://github.com/DimaSerebrich/bs4-on-steroids) keeps the upstream 4.15.0 package on `codex/bs4-4.15.0`. The `codex/bs4-search` branch contains a prototype for limited name searches and attribute filters. [Compare both library versions on stock and modified CPython](../benchmarks/applications/bs4/README.md).
+
 ## Benchmarks on standard CPython
 
 These runs used the same stock CPython 3.12.9 executable on an Apple M4 for each upstream package and its fork. Times are medians. The last column reports the median of the paired time changes.
