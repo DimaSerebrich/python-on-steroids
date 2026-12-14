@@ -27,7 +27,23 @@ Times are medians from 12 pairs of fresh processes. Percentages come from the pa
 
 ## Memory use
 
-The four memory updates target [temporary buffers](benchmarks/memory/m01/README.md), [repeated JSON values](benchmarks/memory/m02/README.md), [container capacity](benchmarks/memory/m03/README.md) and [temporary copies](benchmarks/memory/m04/README.md). Each comparison uses the previous build as its baseline on the same Apple M4.
+The five memory updates target [temporary buffers](benchmarks/memory/m01/README.md), [repeated JSON values](benchmarks/memory/m02/README.md), [container capacity](benchmarks/memory/m03/README.md), [temporary copies](benchmarks/memory/m04/README.md) and [object storage](benchmarks/memory/m05/README.md). Each comparison uses the previous build as its baseline on the same Apple M4.
+
+### M05 · Compact objects
+
+Small instances can use spare space in the dictionary header to track attribute order. Regular expression matches store shorter offsets when the search end fits in a signed 32-bit integer. For `range(n)` with a nonnegative stop, the interpreter reuses `n` as the length.
+
+The table shows **whole-process resident memory** while the results are alive. Each row uses six pairs of fresh processes on the same Apple M4.
+
+| Workload | M04 | M05 | RSS change |
+| --- | ---: | ---: | ---: |
+| 300,000 instances with two attributes | 56.94 MiB | 52.53 MiB | **−7.67%** |
+| 300,000 three-field dataclasses | 57.02 MiB | 57.15 MiB | +0.36% |
+| 200,000 matches with four captures | 63.42 MiB | 51.35 MiB | **−18.95%** |
+| 100,000 matches with 16 captures | 63.12 MiB | 47.71 MiB | **−24.34%** |
+| 300,000 `range(10000)` objects | 52.20 MiB | 43.36 MiB | **−16.97%** |
+
+The three-field dataclass used eight fewer bytes per allocation, with no measurable RSS saving. Creating `range(10000)` took 23.45–24.20% less time. Creating a match with 16 captures took 0.62–4.20% longer. [M05 measurements, trade-offs and reproduction steps](benchmarks/memory/m05/README.md)
 
 ### M04 · Fewer temporary copies
 
@@ -224,7 +240,8 @@ Both the release build and the free-threaded debug build passed the checks below
 | [M02 JSON decoding](benchmarks/memory/m02/README.md#reproduce) | [M01](https://github.com/DimaSerebrich/python-on-steroids/commit/bd1a26834560cabda434c7d2937f88ea543a505d) | 12,790 | Repeated values, hooks, offsets, malformed input and escape boundaries |
 | [M03 container capacity](benchmarks/memory/m03/README.md#reproduce) | [M02](https://github.com/DimaSerebrich/python-on-steroids/commit/244573f797d5a270c6ef088eb774e29308b7f884) | 8,765 | Dictionary views, mixed keys, range boundaries and container mutations |
 | [M04 temporary copies](benchmarks/memory/m04/README.md#reproduce) | [M03](https://github.com/DimaSerebrich/python-on-steroids/commit/66859488796a2898d3fe53fc622ea5ac23c44c7d) | 18,500 | Slice mutations, quoted-printable flags and malformed data, query fields and fallback behavior |
+| [M05 compact objects](benchmarks/memory/m05/README.md#reproduce) | [M04](https://github.com/DimaSerebrich/python-on-steroids/commit/dcd73dc01605eec5ad0af459b4996d3989418004) | 15,800 | Attribute order and dictionary lifetime, regex captures and offsets, range slicing and large integers |
 
-All four memory updates passed targeted reference leak checks. For M02, eight workers also shared one JSON decoder across 2,000 calls per build. Each report links to the scripts, raw samples and commands for reproducing its measurements.
+All five memory updates passed targeted reference leak checks. For M02, eight workers also shared one JSON decoder across 2,000 calls per build. Each report links to the scripts, raw samples and commands for reproducing its measurements.
 
 [Upstream CPython documentation](README.rst) · [License](LICENSE)

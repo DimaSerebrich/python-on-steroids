@@ -1067,6 +1067,35 @@ class DictTest(unittest.TestCase):
         return dicts
 
     @support.cpython_only
+    def test_small_split_order(self):
+        for n in range(1, 7):
+            class Record:
+                pass
+
+            keys = [f'field{i}' for i in range(n)]
+
+            def build():
+                obj = Record()
+                for i, key in enumerate(keys):
+                    setattr(obj, key, i)
+                return obj
+
+            # Exercise both sides of the inline order capacity boundary.
+            for _ in range(40):
+                build()
+            obj = build()
+            delattr(obj, keys[0])
+            setattr(obj, keys[0], -1)
+            order = keys[1:] + keys[:1]
+            d = obj.__dict__
+            self.assertEqual(list(d), order)
+            self.assertEqual(list(d.copy()), order)
+            obj.__dict__ = {}
+            del obj
+            self.assertEqual(list(reversed(d)), order[::-1])
+            d[0] = None
+            self.assertEqual(list(d), order + [0])
+
     def test_splittable_setdefault(self):
         """split table must keep correct insertion
         order when attributes are adding using setdefault()"""

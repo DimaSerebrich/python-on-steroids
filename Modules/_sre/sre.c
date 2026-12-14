@@ -2302,6 +2302,41 @@ match_dealloc(PyObject *self)
     Py_DECREF(tp);
 }
 
+/* All captured offsets are bounded by the original search end, even
+   when the subject is a buffer that changes size after matching. */
+static inline int
+match_compact(Py_ssize_t endpos)
+{
+    return sizeof(Py_ssize_t) > 4 && endpos <= INT32_MAX;
+}
+
+static inline void
+match_set_span(MatchObject *self, Py_ssize_t group,
+               Py_ssize_t start, Py_ssize_t end)
+{
+    assert(-1 <= start && start <= end && end <= self->endpos);
+#if SIZEOF_SIZE_T > 4
+    if (match_compact(self->endpos)) {
+        self->mark[group].pair[0] = (int32_t)start;
+        self->mark[group].pair[1] = (int32_t)end;
+        return;
+    }
+#endif
+    self->mark[2 * group].offset = start;
+    self->mark[2 * group + 1].offset = end;
+}
+
+static inline Py_ssize_t
+match_offset(const MatchObject *self, Py_ssize_t group, int end)
+{
+#if SIZEOF_SIZE_T > 4
+    if (match_compact(self->endpos)) {
+        return self->mark[group].pair[end];
+    }
+#endif
+    return self->mark[2 * group + end].offset;
+}
+
 static PyObject*
 match_getslice_by_index(MatchObject* self, Py_ssize_t index, PyObject* def)
 {
@@ -2312,10 +2347,9 @@ match_getslice_by_index(MatchObject* self, Py_ssize_t index, PyObject* def)
     const void* ptr;
     Py_ssize_t i, j;
 
-    assert(0 <= index && index < self->groups);
-    index *= 2;
-
-    if (self->string == Py_None || self->mark[index] < 0) {
+    assert(0 <= index && index <= self->pattern->groups);
+    i = match_offset(self, index, 0);
+    if (self->string == Py_None || i < 0) {
         /* return default value if the string or group is undefined */
         return Py_NewRef(def);
     }
@@ -2324,8 +2358,7 @@ match_getslice_by_index(MatchObject* self, Py_ssize_t index, PyObject* def)
     if (ptr == NULL)
         return NULL;
 
-    i = self->mark[index];
-    j = self->mark[index+1];
+    j = match_offset(self, index, 1);
     i = Py_MIN(i, length);
     j = Py_MIN(j, length);
     result = getslice(isbytes, ptr, self->string, i, j);
@@ -2356,7 +2389,7 @@ match_getindex(MatchObject* self, PyObject* index)
             }
         }
     }
-    if (i < 0 || i >= self->groups) {
+    if (i < 0 || i > self->pattern->groups) {
         /* raise IndexError if we were given a bad group number */
         if (!PyErr_Occurred()) {
             PyErr_SetString(PyExc_IndexError, "no such group");
@@ -2463,11 +2496,11 @@ _sre_SRE_Match_groups_impl(MatchObject *self, PyObject *default_value)
     PyObject* result;
     Py_ssize_t index;
 
-    result = PyTuple_New(self->groups-1);
+    result = PyTuple_New(self->pattern->groups);
     if (!result)
         return NULL;
 
-    for (index = 1; index < self->groups; index++) {
+    for (index = 1; index <= self->pattern->groups; index++) {
         PyObject* item;
         item = match_getslice_by_index(self, index, default_value);
         if (!item) {
@@ -2548,7 +2581,7 @@ _sre_SRE_Match_start_impl(MatchObject *self, PyObject *group)
     }
 
     /* mark is -1 if group is undefined */
-    return self->mark[index*2];
+    return match_offset(self, index, 0);
 }
 
 /*[clinic input]
@@ -2571,7 +2604,7 @@ _sre_SRE_Match_end_impl(MatchObject *self, PyObject *group)
     }
 
     /* mark is -1 if group is undefined */
-    return self->mark[index*2+1];
+    return match_offset(self, index, 1);
 }
 
 LOCAL(PyObject*)
@@ -2611,7 +2644,7 @@ _sre_SRE_Match_span_impl(MatchObject *self, PyObject *group)
     }
 
     /* marks are -1 if group is undefined */
-    return _pair(self->mark[index*2], self->mark[index*2+1]);
+    return _pair(match_offset(self, index, 0), match_offset(self, index, 1));
 }
 
 static PyObject*
@@ -2621,12 +2654,12 @@ match_regs(MatchObject* self)
     PyObject* item;
     Py_ssize_t index;
 
-    regs = PyTuple_New(self->groups);
+    regs = PyTuple_New(self->pattern->groups + 1);
     if (!regs)
         return NULL;
 
-    for (index = 0; index < self->groups; index++) {
-        item = _pair(self->mark[index*2], self->mark[index*2+1]);
+    for (index = 0; index <= self->pattern->groups; index++) {
+        item = _pair(match_offset(self, index, 0), match_offset(self, index, 1));
         if (!item) {
             Py_DECREF(regs);
             return NULL;
@@ -2720,7 +2753,7 @@ match_repr(PyObject *op)
     result = PyUnicode_FromFormat(
             "<%s object; span=(%zd, %zd), match=%.50R>",
             Py_TYPE(self)->tp_name,
-            self->mark[0], self->mark[1], group0);
+            match_offset(self, 0, 0), match_offset(self, 0, 1), group0);
     Py_DECREF(group0);
     return result;
 }
@@ -2736,16 +2769,12 @@ pattern_new_match(_sremodulestate* module_state,
 
     MatchObject* match;
     Py_ssize_t i, j;
-    char* base;
-    int n;
 
     if (status > 0) {
 
-        /* create match object (with room for extra group marks) */
-        /* coverity[ampersand_in_size] */
-        match = PyObject_GC_NewVar(MatchObject,
-                                   module_state->Match_Type,
-                                   2*(pattern->groups+1));
+        Py_ssize_t groups = pattern->groups + 1;
+        Py_ssize_t words = match_compact(state->endpos) ? groups : 2 * groups;
+        match = PyObject_GC_NewVar(MatchObject, module_state->Match_Type, words);
         if (!match)
             return NULL;
 
@@ -2755,34 +2784,34 @@ pattern_new_match(_sremodulestate* module_state,
         match->string = Py_NewRef(state->string);
 
         match->regs = NULL;
-        match->groups = pattern->groups+1;
+        match->pos = state->pos;
+        match->endpos = state->endpos;
 
         /* fill in group slices */
 
-        base = (char*) state->beginning;
-        n = state->charsize;
+        const char *base = state->beginning;
+        /* Convert byte offsets to character indices. The subject uses
+           1, 2 or 4 bytes per character, corresponding to shifts 0, 1, 2. */
+        assert(state->charsize == 1 || state->charsize == 2 || state->charsize == 4);
+        int shift = state->charsize / 2;
 
-        match->mark[0] = ((char*) state->start - base) / n;
-        match->mark[1] = ((char*) state->ptr - base) / n;
-
-        for (i = j = 0; i < pattern->groups; i++, j+=2)
+        match_set_span(match, 0, ((const char *)state->start - base) >> shift,
+                       ((const char *)state->ptr - base) >> shift);
+        for (i = 0, j = 0; i < pattern->groups; i++, j += 2) {
+            Py_ssize_t start = -1, end = -1;
             if (j+1 <= state->lastmark && state->mark[j] && state->mark[j+1]) {
-                match->mark[j+2] = ((char*) state->mark[j] - base) / n;
-                match->mark[j+3] = ((char*) state->mark[j+1] - base) / n;
-
-                /* check wrong span */
-                if (match->mark[j+2] > match->mark[j+3]) {
+                start = ((const char *)state->mark[j] - base) >> shift;
+                end = ((const char *)state->mark[j+1] - base) >> shift;
+                if (start > end) {
                     PyErr_SetString(PyExc_SystemError,
                                     "The span of capturing group is wrong,"
                                     " please report a bug for the re module.");
                     Py_DECREF(match);
                     return NULL;
                 }
-            } else
-                match->mark[j+2] = match->mark[j+3] = -1; /* undefined */
-
-        match->pos = state->pos;
-        match->endpos = state->endpos;
+            }
+            match_set_span(match, i + 1, start, end);
+        }
 
         match->lastindex = state->lastindex;
 
@@ -3054,7 +3083,7 @@ expand_template(TemplateObject *self, MatchObject *match)
     out[count++] = Py_NewRef(self->literal);
     for (Py_ssize_t i = 0; i < Py_SIZE(self); i++) {
         Py_ssize_t index = self->items[i].index;
-        if (index >= match->groups) {
+        if (index > match->pattern->groups) {
             PyErr_SetString(PyExc_IndexError, "no such group");
             goto cleanup;
         }
@@ -3295,8 +3324,8 @@ static PyType_Slot match_slots[] = {
 
 static PyType_Spec match_spec = {
     .name = "re.Match",
-    .basicsize = sizeof(MatchObject),
-    .itemsize = sizeof(Py_ssize_t),
+    .basicsize = offsetof(MatchObject, mark),
+    .itemsize = sizeof(SRE_MATCH_MARK),
     .flags = (Py_TPFLAGS_DEFAULT | Py_TPFLAGS_IMMUTABLETYPE |
               Py_TPFLAGS_DISALLOW_INSTANTIATION | Py_TPFLAGS_HAVE_GC),
     .slots = match_slots,

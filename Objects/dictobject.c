@@ -863,16 +863,6 @@ free_keys_object(PyDictKeysObject *keys, bool use_qsbr)
     }
 }
 
-static size_t
-values_size_from_count(size_t count)
-{
-    assert(count >= 1);
-    size_t suffix_size = _Py_SIZE_ROUND_UP(count, sizeof(PyObject *));
-    assert(suffix_size < 128);
-    assert(suffix_size % sizeof(PyObject *) == 0);
-    return (count + 1) * sizeof(PyObject *) + suffix_size;
-}
-
 #define CACHED_KEYS(tp) (((PyHeapTypeObject*)tp)->ht_cached_keys)
 
 static inline PyDictValues*

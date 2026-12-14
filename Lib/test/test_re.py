@@ -544,6 +544,30 @@ class ReTests(unittest.TestCase):
                          (None, 'b', None))
         self.assertEqual(pat.match('ac').group(1, 'b2', 3), ('a', None, 'c'))
 
+    def test_group_offsets_by_character_width(self):
+        pattern = re.compile(r'(?<=(.))(?P<pair>..)(z)?')
+        for ch in ('a', 'é', '€', '😀'):
+            text = ch * 70003
+            m = pattern.search(text, 70000, 70002)
+            self.assertEqual(m.regs, ((70000, 70002), (69999, 70000),
+                                      (70000, 70002), (-1, -1)))
+            self.assertEqual(m.groups(), (ch, ch * 2, None))
+            self.assertEqual(m['pair'], ch * 2)
+
+    def test_saved_group_offsets(self):
+        text = bytearray(b'x' * 70000 + b'ab')
+        m = re.compile(rb'(?<=(x))(?P<letter>a)(z)?(?=(b))').search(text, 70000)
+        spans = ((70000, 70001), (69999, 70000), (70000, 70001),
+                 (-1, -1), (70001, 70002))
+        self.assertEqual(m.groups(), (b'x', b'a', None, b'b'))
+        self.assertEqual(m.expand(rb'\g<letter>\4'), b'ab')
+        text.clear()
+        self.assertEqual(m.regs, spans)
+        for i, expected in enumerate(spans):
+            self.assertEqual((m.start(i), m.end(i)), expected)
+            self.assertEqual(m.span(i), expected)
+        self.assertEqual(m.group('letter'), b'')
+
     def test_group(self):
         class Index:
             def __init__(self, value):

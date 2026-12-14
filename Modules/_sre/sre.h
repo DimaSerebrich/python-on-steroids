@@ -46,6 +46,13 @@ typedef struct {
 
 #define PatternObject_GetCode(o) (((PatternObject*)(o))->code)
 
+typedef union {
+    Py_ssize_t offset;
+#if SIZEOF_SIZE_T > 4
+    int32_t pair[2];
+#endif
+} SRE_MATCH_MARK;
+
 typedef struct {
     PyObject_VAR_HEAD
     PyObject* string; /* link to the target string (must be first) */
@@ -53,8 +60,7 @@ typedef struct {
     PatternObject* pattern; /* link to the regex (pattern) object */
     Py_ssize_t pos, endpos; /* current target slice */
     Py_ssize_t lastindex; /* last index marker seen by the engine (-1 if none) */
-    Py_ssize_t groups; /* number of groups (start/end marks) */
-    Py_ssize_t mark[1];
+    SRE_MATCH_MARK mark[1]; /* variable-length spans, including group 0 */
 } MatchObject;
 
 typedef struct {

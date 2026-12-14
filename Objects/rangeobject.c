@@ -259,6 +259,11 @@ compute_range_length(PyObject *start, PyObject *stop, PyObject *step)
     assert(PyLong_Check(stop));
     assert(PyLong_Check(step));
 
+    /* range(n) already owns the exact integer needed for its length. */
+    if (start == zero && step == one) {
+        return Py_NewRef(_PyLong_IsNegative((PyLongObject *)stop) ? zero : stop);
+    }
+
     /* fast path when all arguments fit into a long integer */
     long len = compute_range_length_long(start, stop, step);
     if (len >= 0) {

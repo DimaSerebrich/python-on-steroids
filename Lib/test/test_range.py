@@ -104,6 +104,18 @@ class RangeTest(unittest.TestCase):
         ):
             range(1, 2, 3, 4, 5, 6)
 
+    def test_unit_step_length(self):
+        for n in (-10**100, -1, 0, 1, 10000, sys.maxsize, 10**100):
+            for r in (range(n), range(0, n, 1)):
+                if n > sys.maxsize:
+                    with self.assertRaises(OverflowError):
+                        len(r)
+                else:
+                    self.assertEqual(len(r), max(0, n))
+                self.assertEqual(bool(r), n > 0)
+                self.assertEqual(r[-2:], range(max(0, n - 2), max(0, n)))
+                self.assertEqual(r, pickle.loads(pickle.dumps(r)))
+
     def test_large_operands(self):
         x = range(10**20, 10**20+10, 3)
         self.assertEqual(len(x), 4)

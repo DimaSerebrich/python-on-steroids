@@ -254,19 +254,39 @@ struct _dictkeysobject {
 #define SHARED_KEYS_MAX_SIZE 30
 #define NEXT_LOG2_SHARED_KEYS_MAX_SIZE 6
 
-/* Layout of dict values:
- *
- * The PyObject *values are preceded by an array of bytes holding
- * the insertion order and size.
- * [-1] = prefix size. [-2] = used size. size[-2-n...] = insertion order.
- */
+/* On 64-bit builds the four bytes before the first aligned pointer can
+ * hold the insertion order for small split dictionaries. Larger orders
+ * follow the value pointers, as do all orders on 32-bit builds. */
 struct _dictvalues {
     uint8_t capacity;
     uint8_t size;
     uint8_t embedded;
     uint8_t valid;
+#if SIZEOF_VOID_P == 8
+    uint8_t order[4];
+#endif
     PyObject *values[1];
 };
+
+static inline int
+values_order_fits_header(size_t count)
+{
+#if SIZEOF_VOID_P == 8
+    return count <= sizeof(((PyDictValues *)0)->order);
+#else
+    return 0;
+#endif
+}
+
+static inline size_t
+values_size_from_count(size_t count)
+{
+    size_t size = offsetof(PyDictValues, values) + count * sizeof(PyObject *);
+    if (!values_order_fits_header(count)) {
+        size += _Py_SIZE_ROUND_UP(count, sizeof(PyObject *));
+    }
+    return size;
+}
 
 #define DK_LOG_SIZE(dk)  _Py_RVALUE((dk)->dk_log2_size)
 #if SIZEOF_VOID_P > 4
@@ -337,6 +357,11 @@ PyAPI_FUNC(PyObject *)_PyDict_FromItems(
 static inline uint8_t *
 get_insertion_order_array(PyDictValues *values)
 {
+#if SIZEOF_VOID_P == 8
+    if (values_order_fits_header(values->capacity)) {
+        return values->order;
+    }
+#endif
     return (uint8_t *)&values->values[values->capacity];
 }
 
@@ -376,10 +401,7 @@ _PyInlineValuesSize(PyTypeObject *tp)
 {
     PyDictKeysObject *keys = ((PyHeapTypeObject*)tp)->ht_cached_keys;
     assert(keys != NULL);
-    size_t size = shared_keys_usable_size(keys);
-    size_t prefix_size = _Py_SIZE_ROUND_UP(size, sizeof(PyObject *));
-    assert(prefix_size < 256);
-    return prefix_size + (size + 1) * sizeof(PyObject *);
+    return values_size_from_count(shared_keys_usable_size(keys));
 }
 
 int
