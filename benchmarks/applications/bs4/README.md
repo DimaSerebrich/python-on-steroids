@@ -1,6 +1,18 @@
-# Beautiful Soup on two CPython 3.15.3 builds
+# Beautiful Soup 4.15.0 vs BS4 on Steroids
 
-## Current fork
+The [current charts](https://github.com/DimaSerebrich/bs4-on-steroids/blob/9f81a334687b2146fa95fbfe384c97ae1de8f77b/README.md) compare the two libraries on one standard CPython 3.15.3 executable. Each workload ran in 32 pairs. The time columns show medians and the final column gives the median percentage saved within pairs.
+
+| Operation | Beautiful Soup 4.15.0 | BS4 on Steroids | Time saved |
+| --- | ---: | ---: | ---: |
+| `find("title")` | 3.31 µs | 0.95 µs | 71.31% |
+| `find_all("article", class_="sale")` | 255.31 µs | 96.98 µs | 61.86% |
+| Parse and read 100 products, html.parser | 5.596 ms | 4.473 ms | 19.41% |
+| Parse and read 100 products, lxml HTML | 4.357 ms | 3.075 ms | 29.36% |
+| Read 20 books from a parsed tree | 0.586 ms | 0.240 ms | 59.02% |
+
+[Raw samples and instructions for the standard CPython comparison](https://github.com/DimaSerebrich/bs4-on-steroids/blob/9f81a334687b2146fa95fbfe384c97ae1de8f77b/benchmarks/stock/README.md)
+
+## Earlier attribute search experiment on two builds
 
 [BS4 on Steroids](https://github.com/DimaSerebrich/bs4-on-steroids/tree/c39485ab6941df8d6dc70c882de08d7a02110326) builds trees faster, returns simple first matches directly and collects `find_all()` matches in one `ResultSet`. The latest [attribute search changes](https://github.com/DimaSerebrich/bs4-on-steroids/commit/8afbfe372e430100f1feb21757e47c2c4df47ab3) narrow the search by local tag name before applying complex attribute rules.
 
